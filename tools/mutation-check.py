@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+"""Do the tests catch small errors? Put one error at a time into the code, run a test suite, count new failures.
+
+Usage:
+  python3 mutation-check.py <config.json> <repo-dir> <suite> [<id>,<id>...] [--no-baseline] [--env=<name>]
+
+- config.json: the suites (Gradle tasks and their result folders) and the items: errors put into the code
+  and reverted fixes of past bugs. Each item: id, file (from the repo root), from (exact text in the file),
+  to (what it becomes), what (one line).
+- repo-dir: a scratch clone at the commit to check (git clone --shared <repo> <dir>; git -C <dir> checkout <commit>).
+  The script changes one file at a time and restores it after the run; never point it at a working copy.
+- suite: a key of "suites" in the config (for example unit or it).
+- A baseline run first: tests that already fail are not counted. --no-baseline reuses the saved one.
+- env: environment variables for the build (JAVA_HOME); when the two commits need different ones,
+  "env" holds named sets and --env=<name> picks one.
+
+An item is caught when at least one test fails that did not fail in the baseline.
+Results: <repo-dir>-<suite>-results.json, printed line by line as well.
+"""
+import glob
+import json
+import os
+import subprocess
+import sys
+import time
+import xml.etree.ElementTree as ET
+
+
+def failing(repo, suite):
+    out, total = set(), 0
+    for pattern in suite["results"]:
+        for f in glob.glob(os.path.join(repo, pattern, "*.xml"), recursive=True):
+            for tc in ET.parse(f).getroot().iter("testcase"):
+                total += 1
+                if tc.find("failure") is not None or tc.find("error") is not None:
+                    out.add(tc.get("classname") + "#" + tc.get("name"))
+    return out, total
+
+
+def run(repo, suite, env):
+    if suite.get("clean", False):
+        for pattern in suite["results"]:
+            for d in glob.glob(os.path.join(repo, pattern), recursive=True):
+                subprocess.run(["rm", "-rf", d])
+    start = time.time()
+    p = subprocess.run(suite["command"], cwd=repo, env=env, capture_output=True, text=True)
+    text = p.stdout + p.stderr
+    compiled = not any(s in text for s in ("Compilation failed", "compileJava FAILED", "compileTestJava FAILED"))
+    return round(time.time() - start), compiled, text
+
+
+def main():
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    config = json.load(open(args[0]))
+    repo, suite_name = os.path.abspath(args[1]), args[2]
+    ids = args[3].split(",") if len(args) > 3 else None
+    suite = config["suites"][suite_name]
+    env = dict(os.environ)
+    env_name = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--env=")), None)
+    for k, v in config.get("env", {}).get(env_name, {}).items() if env_name else config.get("env", {}).items():
+        env[k] = os.path.expanduser(v)
+    out_file = f"{repo}-{suite_name}-results.json"
+    base_file = f"{repo}-{suite_name}-baseline.txt"
+    results = json.load(open(out_file)) if os.path.exists(out_file) else {}
+
+    if "--no-baseline" in sys.argv and os.path.exists(base_file):
+        base = set(open(base_file).read().split())
+    else:
+        secs, compiled, text = run(repo, suite, env)
+        base, total = failing(repo, suite)
+        open(base_file, "w").write("\n".join(sorted(base)))
+        results["baseline"] = {"tests": total, "failing": len(base), "secs": secs, "compiled": compiled}
+        print("baseline", results["baseline"], flush=True)
+        if not compiled:
+            print(text[-3000:])
+            sys.exit(1)
+
+    for item in config["items"]:
+        if ids and item["id"] not in ids:
+            continue
+        path = os.path.join(repo, item["file"])
+        original = open(path).read()
+        if original.count(item["from"]) < 1:
+            results[item["id"]] = {"what": item["what"], "error": "text not found"}
+            print(item["id"], "text not found", flush=True)
+            continue
+        open(path, "w").write(original.replace(item["from"], item["to"], 1))
+        try:
+            secs, compiled, text = run(repo, suite, env)
+        finally:
+            open(path, "w").write(original)
+        now, total = failing(repo, suite)
+        new = sorted(now - base)
+        results[item["id"]] = {"what": item["what"], "caught": len(new) > 0, "failed": len(new), "tests": total,
+                               "compiled": compiled, "secs": secs, "by": new[:5]}
+        print(item["id"], "caught" if new else "NOT caught", len(new), total, f"{secs}s",
+              "" if compiled else "COMPILE ERROR", new[:2], flush=True)
+        json.dump(results, open(out_file, "w"), indent=1)
+    json.dump(results, open(out_file, "w"), indent=1)
+    print("done")
+
+
+if __name__ == "__main__":
+    main()
