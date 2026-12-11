@@ -21,7 +21,8 @@
       "Bash(git grep *)", "Bash(git blame *)",
       "Bash(git -C * status*)", "Bash(git -C * log *)", "Bash(git -C * diff *)", "Bash(git -C * show *)",
       "Bash(ls *)", "Bash(grep *)", "Bash(head *)", "Bash(tail *)", "Bash(wc *)", "Bash(sed -n *)", "Bash(test -f *)",
-      "Bash(docker ps*)", "Bash(docker images*)"
+      "Bash(docker ps*)", "Bash(docker images*)",
+      "Bash(python3 -I */tools/test-docs.py *)"
     ]
   }
 }
@@ -31,6 +32,7 @@
 - `./gradlew *` — сборка, тесты, покрытие; полная сборка перед коммитом — тоже.
 - git — только чтение: история, различия, файлы коммита.
 - `docker ps`, `docker images` — проверить, что Docker для интеграционных тестов жив.
+- `test-docs.py` — документы тестов: имена, переименования, «Итого» плана.
 - Репозиторий на диске Windows, а работа из WSL → то же для Windows-git: `Bash(cmd.exe /c "git status*)` и т. д.
 
 ## 2. Анализ качества: mutation testing

@@ -25,9 +25,9 @@
    ```
 
 2. Попросите AI: «пиши бэкенд-тесты по `<путь>/ai-test-manager/en/backend/backend-test-flow.md`». Дальше он идёт по
-   шагам сам; свои документы — план, отчёты, найденные баги — заводит в проекте, где — сказано в `documents.md`.
-3. По желанию — скопируйте пять файлов правил из `en/backend/` в `docs/` проекта, чтобы команда видела их рядом с
-   кодом: `terms.md`, `key-parts-flow.md`, `backend-test-flow.md`, `backend-test-rules.md`, `documents.md`.
+   шагам сам; свои документы — план, отчёты, найденные баги — заводит в проекте, где — сказано в `en/documents.md`.
+3. По желанию — скопируйте файлы правил в `docs/` проекта, чтобы команда видела их рядом с кодом: `en/documents.md`,
+   `en/terms.md` и из `en/backend/` — `backend-test-flow.md`, `backend-test-rules.md`.
 4. Хотите, чтобы AI работал без вас, например ночью? → [какие разрешения дать](ru/backend/permissions.md)
 
 Как это всё устроено, по шагам — [ru/backend/README.md](ru/backend/README.md).
@@ -38,19 +38,27 @@
 |---|---|
 | [ru/](ru/backend/README.md) | исходный текст, на русском |
 | [en/](en/backend/README.md) | английская версия, собирается из `ru/` на релизе |
-| [tools/](tools/) | скрипты анализа качества: метрики по git, mutation testing |
+| [tools/](tools/) | скрипты: метрики по git, mutation testing, документы тестов (имена, переименования, «Итого», порядок проблем) |
 
-Внутри языка: `backend/` — правила и результаты, `quality/` — как анализировать качество тестов, `skills/` — скиллы
-Claude Code.
+Внутри языка: `documents.md` и `terms.md` — где в проекте какие документы и термины, общие для всех видов тестов;
+`backend/` — правила и результаты; `e2e/` — правила e2e, черновик; `quality/` — как анализировать качество тестов;
+`skills/` — скиллы Claude Code.
 
 ## 🧰 Скиллы Claude Code
 
-- `/tests-quality backend` — оценить качество тестов проекта.
-- `/tests-release` — внутренний, для тех, кто ведёт этот репозиторий: собирает релиз на английском, `en/` из `ru/`.
+Документы тестов — по одному скиллу на документ; где лежит файл, скиллу передаёт flow:
+- `/tests-plan` — план работ;
+- `/tests-violations` — отчёт по нарушениям;
+- `/tests-main` — главный файл тестов;
+- `/tests-issues` — список проблем проекта;
+- `/tests-key-parts` — ключевые части системы и основные пути;
+- `/tests-quality` — качество тестов.
 
-Подключаются ссылкой на папку:
+`/tests-release` — внутренний, для тех, кто ведёт этот репозиторий: собирает релиз на английском, `en/` из `ru/`.
+
+Скиллы не подключены — не беда: flow велит AI прочитать `SKILL.md` нужного скилла и сделать по нему. Подключить —
+ссылками на папки:
 
 ```text
-ln -s <путь>/ai-test-manager/<ru|en>/skills/tests-quality ~/.claude/skills/tests-quality
-ln -s <путь>/ai-test-manager/ru/skills/tests-release ~/.claude/skills/tests-release
+for s in <путь>/ai-test-manager/<ru|en>/skills/*; do ln -s "$s" ~/.claude/skills/; done
 ```
