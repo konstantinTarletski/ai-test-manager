@@ -1,4 +1,4 @@
-<!-- BUILD из src/terms.md.j2. Правим в src/, собираем tools/ai-build.py compile. -->
+<!-- BUILD копия src/terms.md, без шаблона. Правим в src/. -->
 # Термины
 
 Общие для правил проекта: ключевые части (скилл `/tests-key-parts`), flow и правила тестов всех видов.

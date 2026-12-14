@@ -1,0 +1,75 @@
+# 🔐 Разрешения{% block title %}{% endblock %}: чтобы работало без вопросов
+{# Общие разрешения всех видов тестов; вид дописывает свои блоки. Фронтенд потом — src/frontend/permissions.md.j2. #}
+
+Без разрешений Claude Code спрашивает на каждую команду, и работа по шагам стоит, пока человек не ответит. Ниже —
+что разрешить, чтобы AI {% block who required %}{% endblock %} сам, и что запретить.
+
+⚠️ {% block status required %}{% endblock %}; целиком этот набор ещё не проверяли.
+
+Куда: `.claude/settings.json` проекта (общие, в git) или `.claude/settings.local.json` (свои, не в git). Разрешения —
+в `permissions.allow`, запреты — в `permissions.deny`; запрет сильнее разрешения.
+
+## 1. Основное: AI пишет {% block tests %}тесты{% endblock %}, человек коммитит
+
+```json
+{
+  "permissions": {
+    "defaultMode": "acceptEdits",
+    "allow": [
+{% block allow_build required %}{% endblock %}
+      "Bash(git status*)", "Bash(git log *)", "Bash(git diff *)", "Bash(git show *)", "Bash(git branch *)",
+      "Bash(git ls-files *)", "Bash(git ls-tree *)", "Bash(git cat-file *)", "Bash(git rev-parse *)",
+      "Bash(git grep *)", "Bash(git blame *)",
+      "Bash(git -C * status*)", "Bash(git -C * log *)", "Bash(git -C * diff *)", "Bash(git -C * show *)",
+      "Bash(ls *)", "Bash(grep *)", "Bash(head *)", "Bash(tail *)", "Bash(wc *)", "Bash(sed -n *)", "Bash(test -f *)",
+{% block allow_more %}{% endblock %}
+      "Bash(python3 -I */tools/test-docs.py *)"
+    ]
+  }
+}
+```
+
+- `acceptEdits` — правки файлов без вопроса: тесты, {% block edits required %}{% endblock %}, документы тестов.
+{% block allow_build_notes required %}{% endblock %}
+- git — только чтение: история, различия, файлы коммита.
+{% block allow_more_notes %}{% endblock %}
+- `test-docs.py` — документы тестов: имена, переименования, «Итого» плана.
+- Репозиторий на диске Windows, а работа из WSL → то же для Windows-git: `Bash(cmd.exe /c "git status*)` и т. д.
+
+## 2. Анализ качества: mutation testing
+
+```json
+"Bash(git clone --shared *)", "Bash(git -C * checkout *)"{% if self.quality_allow().strip() %},{% endif +%}
+{% block quality_allow %}{% endblock %}
+```
+
+- Клон на каждую точку и переход на её коммит. `checkout` — только в клонах: в рабочей копии он сменил бы ветку.
+{% block quality_notes %}{% endblock %}
+
+## 3. Без человека: ночью или в выходные
+
+```json
+"Bash(git add *)", "Bash(git commit *)"
+```
+
+- Коммиты в рабочую ветку после {% block commit_after required %}{% endblock %}. Push — всегда человек.
+- Днём, когда человек рядом, эти два лучше не давать: коммит — точка проверки.
+
+## 4. Запретить
+
+```json
+"deny": [
+  "Bash(git push*)", "Bash(git -C * push*)", "Bash(git reset --hard*)", "Bash(git clean*)", "Bash(rm -rf*)",
+  "Read(**/.env)", "Read(**/.env.*)"{% if self.deny_more().strip() %},{% endif +%}
+{% block deny_more %}{% endblock %}
+]
+```
+
+- Push, откат и удаление — только человек.
+{% block deny_notes required %}{% endblock %}
+
+## Чего не давать
+
+{% block dont_give required %}{% endblock %}
+- Доступ к трекеру и wiki на запись — только по просьбе человека.
+{% block dont_more %}{% endblock %}

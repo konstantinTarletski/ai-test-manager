@@ -1,0 +1,66 @@
+---
+name: ai-build
+description: Building the ai-test-manager repository - compile builds the Russian Jinja2 templates from src/ into the Russian build/, release translates the changed files of build/ into English in release/ by hashes. Use when asked to "build", "compile", "release", "release a version", "translate what changed". Invoked as /ai-build compile or /ai-build release [<version>], for example /ai-build release or /ai-build release v1.1.
+---
+
+# /ai-build - building ai-test-manager
+
+The root of the repository - three levels above the real skill folder (`readlink -f`). The script -
+`tools/ai-build.py`; what is where and how it is built - at its top.
+
+- `src/` - sources: Russian templates `*.md.j2`, plain `*.md` and the variables `vars.toml`. We edit only here.
+  A template - only if the file has variables or blocks; none - a plain `.md`, it is copied into `build/` as it is.
+  A template with `_` at the start of the name is shared ("abstract class"), it is not compiled on its own: the
+  templates of the kinds extend it.
+- `build/` - the compiled Russian: people and AI read it, we do not edit it by hand. Source marks - where what came
+  from, HTML comments `<!-- ... -->` (the exact form - at the top of `tools/ai-build.py`):
+  - `BUILD` at the top - which templates the file is built from;
+  - `FROM src/<file>, block <name>` and `/FROM <name>` around text - the text of a block of that file;
+  - `FROM vars.toml: <name>` and `/FROM` around a value - a value from `vars.toml`;
+  - text outside `FROM` marks - from the first template in `BUILD`.
+  The human says what to fix by `build/` -> we fix the place from the mark in `src/` -> `compile` at once.
+- `release/` - the English clean copy without marks, and `hashes.json`: from which text of `build/` (without marks)
+  each file was translated.
+
+## compile
+
+1. `python3 -I tools/ai-build.py compile`. Failed (a variable is missing, a kind did not fill a required block) ->
+   show the error and the place; do not work around it.
+2. The script listed files of `build/` without a source -> show them; delete - only after "yes".
+3. Check what was compiled: lines not longer than 120 characters (except the build comments), links lead to existing
+   files and headings, no `{{`, `{%`, `{#` left in the text.
+4. Summary for the human: what was compiled and what changed in `build/` (`git diff --stat -- build/`).
+
+## release
+
+Release - only the English clean copy: `release/`, `doc/en/`, `README.md`. It does not copy into projects ("To
+projects").
+
+Only on the human's word. A version (`v1.1`) - only if the human named it; not named - a release without a version
+and without a tag, do not ask.
+
+1. `compile` (above).
+2. `python3 -I tools/ai-build.py changed` - what to translate, in pairs "Russian -> English": `build/` -> `release/`,
+   `doc/ru/` -> `doc/en/`, `README.ru.md` -> `README.md`; `new`, `changed`, `removed`. Show the list and wait for
+   "yes".
+3. **Translation.** Every `new` and `changed` Russian file -> its English file, one to one: the same sections, items,
+   table rows, order, code blocks; change nothing, do not shorten and do not retell. A `build/` file - without marks:
+   `python3 -I tools/ai-build.py strip build/<path>`. Style: plain words, ASCII punctuation (`-` instead of dashes,
+   straight quotes). Labels that `tools/test-docs.py` reads (plan columns, issue fields, "Open") - exactly the
+   English ones from the top of the script. Links to `doc/ru/` -> to `doc/en/`, to `build/` -> to `release/`, to
+   `README.ru.md` -> to `README.md`; the link to the other language (`README.ru.md` <-> `README.md`, "Russian" written
+   in Russian / "English") stays.
+4. After each translated file - `python3 -I tools/ai-build.py mark <Russian file>` (path from the root).
+5. `removed` -> delete the English file only after "yes".
+6. **Check:** `changed` is empty; no marks and no Cyrillic in `release/`, `doc/en/` and `README.md`, except the link
+   "Russian" (written in Russian) to `README.ru.md`
+   (`grep -rlP '\p{Cyrillic}|<!-- (BUILD|/?FROM)' release/ doc/en/ README.md`); links lead to existing files.
+7. **Summary for the human:** the files for the commit and the commit message `release: <what changed, briefly>`, with
+   a version - `release <version>: ...`. The human does the commit and push; the tag `<version>` - also the human, and
+   only with a version.
+
+## To projects
+
+Only on the human's word, separately from release. Files that are copied into projects: `release/documents.md`,
+`release/terms.md`, `release/<kind>/<kind>-test-flow.md`, `release/<kind>/<kind>-test-rules.md`. Say in which
+projects the old copies are and which of them differ, and copy - only after "yes".

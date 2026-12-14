@@ -2,13 +2,15 @@
 """ai-build: the kit is written as Russian Jinja2 templates (src/), compiled into Russian Markdown (build/)
 and translated into English (release/).
 
-src/      templates *.md.j2 and vars.toml - the only place to edit. A template whose name starts with "_" is
+src/      templates *.md.j2, plain *.md and vars.toml - the only place to edit. A file is a template only when it
+          uses variables or blocks, otherwise it is plain .md. A template whose name starts with "_" is
           only extended or included, it is not compiled on its own. Any other file is copied as it is.
 build/    compile output, the same tree with .md.j2 -> .md, with source marks (HTML comments) for the reader:
             <!-- BUILD ... -->                          on top: the templates the file is built from
             <!-- FROM src/<file>, блок <name> --> ... <!-- /FROM <name> -->   text of a block of that file
             <!-- FROM vars.toml: <name> -->...<!-- /FROM -->               a value from vars.toml
-          Text outside FROM marks comes from the first template of BUILD.
+          Text outside FROM marks comes from the first template of BUILD. Marks never go inside code: a `code`
+          span or a fenced code block with parts from elsewhere gets them around it, naming every source.
 release/  English files of build/ without the marks, translated by the ai-build skill.
 doc/      documentation: doc/ru/ written in Russian, doc/en/ - its English translation, one to one.
 
@@ -116,17 +118,26 @@ def from_var(context, value, expression):
 
 
 CODE_SPAN = re.compile(r"`[^`\n]*`")
+CODE_FENCE = re.compile(r"^([ \t]*)```[^\n]*\n.*?^[ \t]*```[ \t]*$", re.M | re.S)
 FROM_TEXT = re.compile(r"<!-- FROM ((?:(?!-->).)*) -->")
 
 
 def marks_out_of_code(text):
-    """Marks inside `code` would show as text in a preview: put them around the code span instead."""
-    def move(span):
-        names = FROM_TEXT.findall(span[0])
+    """Marks inside code would show as text in a preview and be copied with the code: put them around it instead -
+    on lines of their own around a fenced block, inline around a `code` span."""
+    def fence(block):
+        names = FROM_TEXT.findall(block[0])
         if not names:
-            return span[0]
-        return f"<!-- FROM {'; '.join(names)} -->{MARK_INLINE.sub('', span[0])}<!-- /FROM -->"
-    return CODE_SPAN.sub(move, text)
+            return block[0]
+        code = MARK_INLINE.sub("", MARK_LINE.sub("", block[0]))
+        return f"{block[1]}<!-- FROM {'; '.join(names)}: строки в коде -->\n{code}\n{block[1]}<!-- /FROM -->"
+
+    def span(code):
+        names = FROM_TEXT.findall(code[0])
+        if not names:
+            return code[0]
+        return f"<!-- FROM {'; '.join(names)} -->{MARK_INLINE.sub('', code[0])}<!-- /FROM -->"
+    return CODE_SPAN.sub(span, CODE_FENCE.sub(fence, text))
 
 
 def strip(text):

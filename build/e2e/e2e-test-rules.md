@@ -1,4 +1,4 @@
-<!-- BUILD из src/e2e/e2e-test-rules.md.j2. Правим в src/, собираем tools/ai-build.py compile. -->
+<!-- BUILD копия src/e2e/e2e-test-rules.md, без шаблона. Правим в src/. -->
 # E2e-тесты — как должно быть
 
 Термины — `TERMS`; как прийти — `FLOW`. Отличия для проекта — в главном файле части (`MAIN`).
