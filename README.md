@@ -14,7 +14,7 @@ On three projects:
 - 🐞 about 125 real bugs were found;
 - 🤷 just asking AI to "improve the tests" would have given very little.
 
-→ [How it was tested and all the numbers](en/backend/results/README.md)
+→ [How it was tested and all the numbers](doc/en/backend-tests-results-v1.0/README.md)
 
 ## 🚀 How to start
 

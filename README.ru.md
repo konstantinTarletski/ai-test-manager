@@ -14,7 +14,7 @@
 - 🐞 нашли около 125 настоящих багов;
 - 🤷 просто попросить AI «улучши тесты» дало бы совсем немного.
 
-→ [Как проверяли и все цифры](ru/backend/results/README.md)
+→ [Как проверяли и все цифры](doc/ru/backend-tests-results-v1.0/README.md)
 
 ## 🚀 Как начать
 
@@ -24,24 +24,27 @@
    git clone https://github.com/konstantinTarletski/ai-test-manager.git
    ```
 
-2. Попросите AI: «пиши бэкенд-тесты по `<путь>/ai-test-manager/en/backend/backend-test-flow.md`». Дальше он идёт по
-   шагам сам; свои документы — план, отчёты, найденные баги — заводит в проекте, где — сказано в `en/documents.md`.
-3. По желанию — скопируйте файлы правил в `docs/` проекта, чтобы команда видела их рядом с кодом: `en/documents.md`,
-   `en/terms.md` и из `en/backend/` — `backend-test-flow.md`, `backend-test-rules.md`.
-4. Хотите, чтобы AI работал без вас, например ночью? → [какие разрешения дать](ru/backend/permissions.md)
+2. Попросите AI: «пиши бэкенд-тесты по `<путь>/ai-test-manager/release/backend/backend-test-flow.md`». Дальше он
+   идёт по шагам сам; свои документы — план, отчёты, найденные баги — заводит в проекте, где — сказано в
+   `release/documents.md`.
+3. По желанию — скопируйте файлы правил в `docs/` проекта, чтобы команда видела их рядом с кодом:
+   `release/documents.md`, `release/terms.md` и из `release/backend/` — `backend-test-flow.md`, `backend-test-rules.md`.
+4. Хотите, чтобы AI работал без вас, например ночью? → [какие разрешения дать](build/backend/permissions.md)
 
-Как это всё устроено, по шагам — [ru/backend/README.md](ru/backend/README.md).
+Как это всё устроено, по шагам — [build/backend/README.md](build/backend/README.md).
 
 ## 📁 Что где
 
 | Папка | Что там |
 |---|---|
-| [ru/](ru/backend/README.md) | исходный текст, на русском |
-| [en/](en/backend/README.md) | английская версия, собирается из `ru/` на релизе |
-| [tools/](tools/) | скрипты: метрики по git, mutation testing, документы тестов (имена, переименования, «Итого», порядок проблем) |
+| [src/](src/) | исходники: русские шаблоны Jinja2 и переменные `vars.toml` — правим только здесь |
+| [build/](build/backend/README.md) | собранный русский — читаем здесь; метки `FROM` в тексте файла — откуда что взято |
+| `release/` | английская версия без меток, собирается из `build/` на релизе |
+| [doc/](doc/ru/backend-tests-results-v1.0/README.md) | результаты по версиям: `doc/ru/` и перевод один в один — `doc/en/` |
+| [tools/](tools/) | скрипты: сборка (`ai-build.py`), метрики по git, mutation testing, документы тестов (имена, переименования, «Итого», порядок проблем) |
 
-Внутри языка: `documents.md` и `terms.md` — где в проекте какие документы и термины, общие для всех видов тестов;
-`backend/` — правила и результаты; `e2e/` — правила e2e, черновик; `quality/` — как анализировать качество тестов;
+Внутри `build/` и `release/`: `documents.md` и `terms.md` — где в проекте какие документы и термины, общие для всех
+видов тестов; `backend/` — правила; `e2e/` — правила e2e, черновик; `quality/` — как анализировать качество тестов;
 `skills/` — скиллы Claude Code.
 
 ## 🧰 Скиллы Claude Code
@@ -54,11 +57,12 @@
 - `/tests-key-parts` — ключевые части системы и основные пути;
 - `/tests-quality` — качество тестов.
 
-`/tests-release` — внутренний, для тех, кто ведёт этот репозиторий: собирает релиз на английском, `en/` из `ru/`.
+`/ai-build` — внутренний, для тех, кто ведёт этот репозиторий: `compile` собирает `build/` из `src/`, `release` —
+английский `release/` из `build/`.
 
 Скиллы не подключены — не беда: flow велит AI прочитать `SKILL.md` нужного скилла и сделать по нему. Подключить —
 ссылками на папки:
 
 ```text
-for s in <путь>/ai-test-manager/<ru|en>/skills/*; do ln -s "$s" ~/.claude/skills/; done
+for s in <путь>/ai-test-manager/<build|release>/skills/*; do ln -s "$s" ~/.claude/skills/; done
 ```

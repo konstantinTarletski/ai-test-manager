@@ -1,0 +1,286 @@
+#!/usr/bin/env python3
+"""ai-build: the kit is written as Russian Jinja2 templates (src/), compiled into Russian Markdown (build/)
+and translated into English (release/).
+
+src/      templates *.md.j2 and vars.toml - the only place to edit. A template whose name starts with "_" is
+          only extended or included, it is not compiled on its own. Any other file is copied as it is.
+build/    compile output, the same tree with .md.j2 -> .md, with source marks (HTML comments) for the reader:
+            <!-- BUILD ... -->                          on top: the templates the file is built from
+            <!-- FROM src/<file>, блок <name> --> ... <!-- /FROM <name> -->   text of a block of that file
+            <!-- FROM vars.toml: <name> -->...<!-- /FROM -->               a value from vars.toml
+          Text outside FROM marks comes from the first template of BUILD.
+release/  English files of build/ without the marks, translated by the ai-build skill.
+doc/      documentation: doc/ru/ written in Russian, doc/en/ - its English translation, one to one.
+
+Release translates three things, each source into its English file:
+  build/<path>  -> release/<path>        doc/ru/<path> -> doc/en/<path>        README.ru.md -> README.md
+release/hashes.json - for each source (path from the repository root) the hash of the text, without the marks, its
+English file was translated from: a source with another hash is translated again.
+
+The first folder of a template under src/ is its kind when vars.toml has [kinds.<folder>]: the template then gets
+the variable kind with those values and kind.code = <folder>.
+
+Usage (the repository root is the parent of tools/):
+  python3 -I tools/ai-build.py compile
+      compile src/ into build/; an undefined variable or a required block left empty stops the build;
+      files in build/ without a source are listed, not deleted
+  python3 -I tools/ai-build.py strip <build file>
+      print the file without the source marks: the text to translate
+  python3 -I tools/ai-build.py changed
+      sources whose hash differs from release/hashes.json, with their English file: what to translate
+  python3 -I tools/ai-build.py mark <source>...
+      after translating: record the hash of each given source in release/hashes.json
+"""
+
+import hashlib
+import json
+import re
+import shutil
+import sys
+import tomllib
+from pathlib import Path
+
+from jinja2 import Environment, FileSystemLoader, StrictUndefined, TemplateError, nodes, pass_context
+
+ROOT = Path(__file__).resolve().parent.parent
+SRC = ROOT / "src"
+BUILD = ROOT / "build"
+RELEASE = ROOT / "release"
+DOC_RU = ROOT / "doc" / "ru"
+DOC_EN = ROOT / "doc" / "en"
+README_RU = ROOT / "README.ru.md"
+VARS = SRC / "vars.toml"
+HASHES = RELEASE / "hashes.json"
+
+# Source marks: blocks of a compiled template go through the filter own, every {{ ... }} through from_var.
+BLOCK_OPEN = re.compile(r"\{%(-?)\s*block\s+(\w+)((?:\s+\w+)*?)\s*(-?)%\}")
+BLOCK_CLOSE = re.compile(r"\{%(-?)\s*endblock(?:\s+\w+)?\s*(-?)%\}")
+VARIABLE = re.compile(r"\{\{(-?)\s*(.+?)\s*(-?)\}\}")
+MARK = r"<!-- (?:BUILD|FROM|/FROM)\b(?:(?!-->).)*-->"
+MARK_LINE = re.compile(rf"^[ \t]*{MARK}[ \t]*\n", re.M)
+MARK_INLINE = re.compile(MARK)
+
+# Variables the build counts itself: name -> where the value comes from (for the FROM mark).
+METHOD = SRC / "quality" / "method.md.j2"
+COMPUTED = {"criteria": "число строк таблицы признаков в src/quality/method.md.j2"}
+
+
+def computed():
+    text = METHOD.read_text(encoding="utf-8") if METHOD.exists() else ""
+    return {"criteria": len(re.findall(r"^\| \d+ \|", text, re.M))}
+
+
+class Loader(FileSystemLoader):
+    def get_source(self, environment, template):
+        source, filename, uptodate = super().get_source(environment, template)
+        source = VARIABLE.sub(lambda m: "{{%s from_var(%s, %r) %s}}" % (m[1], m[2], m[2], m[3]), source)
+        if not Path(template).name.startswith("_"):
+            source = BLOCK_OPEN.sub(r'{%\1 block \2\3 %}{% filter own("\2") \4%}', source)
+            source = BLOCK_CLOSE.sub(r"{%\1 endfilter %}{% endblock \2%}", source)
+        return source, filename, uptodate
+
+
+@pass_context
+def own(context, text, block):
+    """Block text between FROM marks; a multi-line block gets them on lines of their own, indented like its text."""
+    if not text.strip():
+        return text
+    start, end = f"<!-- FROM src/{context.name}, блок {block} -->", f"<!-- /FROM {block} -->"
+    if "\n" not in text:
+        return f"{start}{text}{end}"
+    body = text.lstrip("\n")
+    lead = text[: len(text) - len(body)]
+    first = body.splitlines()[0]
+    indent = first[: len(first) - len(first.lstrip())]
+    if not lead and first.startswith("- "):
+        indent = "  "  # list items right after a list: a comment at column 0 would end that list
+    close = f"{indent}{end}\n" if body.endswith("\n") else end
+    return f"{lead}{indent}{start}\n{body}{close}"
+
+
+@pass_context
+def from_var(context, value, expression):
+    """A value between FROM marks naming where it comes from (the variable without its filters: a "|" would split
+    a Markdown table row)."""
+    expression = expression.split("|")[0].strip()
+    if expression in COMPUTED:
+        where = COMPUTED[expression]
+    elif expression == "kind.code":
+        where = f"имя папки вида, src/{value}/"
+    else:
+        kind = context.get("kind")
+        if kind and expression.startswith("kind."):
+            expression = f"kinds.{kind['code']}.{expression[5:]}"
+        where = f"vars.toml: {expression}"
+    return f"<!-- FROM {where} -->{value}<!-- /FROM -->"
+
+
+CODE_SPAN = re.compile(r"`[^`\n]*`")
+FROM_TEXT = re.compile(r"<!-- FROM ((?:(?!-->).)*) -->")
+
+
+def marks_out_of_code(text):
+    """Marks inside `code` would show as text in a preview: put them around the code span instead."""
+    def move(span):
+        names = FROM_TEXT.findall(span[0])
+        if not names:
+            return span[0]
+        return f"<!-- FROM {'; '.join(names)} -->{MARK_INLINE.sub('', span[0])}<!-- /FROM -->"
+    return CODE_SPAN.sub(move, text)
+
+
+def strip(text):
+    """Text without the source marks: what is translated and hashed."""
+    return MARK_INLINE.sub("", MARK_LINE.sub("", text))
+
+
+def example(path, kind="backend", date=None):
+    """A default path from vars.toml as it looks in a sample project: both document folders are docs/."""
+    path = path.replace("<docs части>", "docs").replace("<docs>", "docs").replace("<вид>", kind)
+    return path.replace("<ГГГГ-ММ-ДД>", date) if date else path
+
+
+def environment():
+    env = Environment(
+        loader=Loader(str(SRC)),
+        undefined=StrictUndefined,
+        trim_blocks=True,
+        lstrip_blocks=True,
+        keep_trailing_newline=True,
+        autoescape=False,
+    )
+    env.filters["own"] = own
+    env.globals["from_var"] = from_var
+    env.filters["example"] = example
+    env.filters["basename"] = lambda path: path.rstrip("/").rsplit("/", 1)[-1]
+    return env
+
+
+def chain(env, name):
+    """The template and the templates it extends, base first."""
+    names = [name]
+    while True:
+        tree = env.parse(env.loader.get_source(env, names[-1])[0])
+        parent = next(iter(tree.find_all(nodes.Extends)), None)
+        if parent is None or not isinstance(parent.template, nodes.Const):
+            return list(reversed(names))
+        names.append(parent.template.value)
+
+
+def with_header(text, header):
+    """The BUILD mark on top; a skill must start with its front matter, so there it goes right after it, and the
+    front matter itself gets no marks (they would end up in the skill description)."""
+    end = text.find("\n---\n", 4) + 5 if text.startswith("---\n") else 0
+    return strip(text[:end]) + header + text[end:]
+
+
+def digest(path):
+    text = strip(path.read_text(encoding="utf-8").replace("\r\n", "\n"))
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def build_files():
+    return {p.relative_to(BUILD).as_posix(): p for p in sorted(BUILD.rglob("*")) if p.is_file()}
+
+
+def compile_all():
+    variables = tomllib.loads(VARS.read_text(encoding="utf-8")) | computed()
+    kinds = variables.get("kinds", {})
+    env = environment()
+    built = set()
+    for path in sorted(SRC.rglob("*")):
+        rel = path.relative_to(SRC)
+        if path.is_dir() or path == VARS or path.name.startswith("_"):
+            continue
+        out = BUILD / (rel.with_suffix("") if path.suffix == ".j2" else rel)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        built.add(out.relative_to(BUILD).as_posix())
+        if path.suffix == ".md":
+            text = path.read_text(encoding="utf-8").replace("\r\n", "\n")
+            header = f"<!-- BUILD копия src/{rel.as_posix()}, без шаблона. Правим в src/. -->\n"
+            out.write_text(with_header(text, header), encoding="utf-8", newline="\n")
+            print(f"copied    {out.relative_to(ROOT).as_posix()}")
+            continue
+        if path.suffix != ".j2":
+            shutil.copyfile(path, out)
+            print(f"copied    {out.relative_to(ROOT).as_posix()}")
+            continue
+        name = rel.as_posix()
+        context = dict(variables)
+        if len(rel.parts) > 1 and rel.parts[0] in kinds:
+            context["kind"] = {**kinds[rel.parts[0]], "code": rel.parts[0]}
+        try:
+            text = marks_out_of_code(env.get_template(name).render(context))
+        except TemplateError as error:
+            sys.exit(f"{name}: {error}")
+        names = chain(env, name)
+        sources = " + ".join(f"src/{n}" for n in names)
+        rest = f"; текст вне меток FROM — из src/{names[0]}" if len(names) > 1 else ""
+        header = f"<!-- BUILD из {sources}{rest}. Правим в src/, собираем tools/ai-build.py compile. -->\n"
+        out.write_text(with_header(text, header), encoding="utf-8", newline="\n")
+        print(f"compiled  {out.relative_to(ROOT).as_posix()}")
+    for rel in sorted(set(build_files()) - built):
+        print(f"no source build/{rel} - delete it or add its source")
+
+
+def load_hashes():
+    return json.loads(HASHES.read_text(encoding="utf-8")) if HASHES.exists() else {}
+
+
+def translations():
+    """Every source release translates -> its English file."""
+    pairs = {}
+    for source, target in ((BUILD, RELEASE), (DOC_RU, DOC_EN)):
+        for path in sorted(source.rglob("*")):
+            if path.is_file():
+                pairs[path] = target / path.relative_to(source)
+    if README_RU.exists():
+        pairs[README_RU] = ROOT / "README.md"
+    return pairs
+
+
+def name(path):
+    return path.relative_to(ROOT).as_posix()
+
+
+def changed():
+    hashes = load_hashes()
+    pairs = translations()
+    for source, target in pairs.items():
+        if name(source) not in hashes:
+            print(f"new       {name(source)} -> {name(target)}")
+        elif hashes[name(source)] != digest(source):
+            print(f"changed   {name(source)} -> {name(target)}")
+    for gone in sorted(set(hashes) - {name(source) for source in pairs}):
+        print(f"removed   {gone}")
+
+
+def mark(args):
+    hashes = load_hashes()
+    pairs = translations()
+    for arg in args:
+        path = Path(arg).resolve() if Path(arg).is_absolute() else (ROOT / arg).resolve()
+        if path not in pairs:
+            sys.exit(f"not a source release translates: {arg}")
+        hashes[name(path)] = digest(path)
+        print(f"marked    {name(path)}")
+    RELEASE.mkdir(exist_ok=True)
+    HASHES.write_text(json.dumps(hashes, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+
+
+def main():
+    command, args = (sys.argv[1], sys.argv[2:]) if len(sys.argv) > 1 else ("", [])
+    if command == "compile" and not args:
+        compile_all()
+    elif command == "strip" and len(args) == 1:
+        sys.stdout.write(strip(Path(args[0]).read_text(encoding="utf-8").replace("\r\n", "\n")))
+    elif command == "changed" and not args:
+        changed()
+    elif command == "mark" and args:
+        mark(args)
+    else:
+        sys.exit(__doc__)
+
+
+if __name__ == "__main__":
+    main()

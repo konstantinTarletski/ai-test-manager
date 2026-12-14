@@ -1,0 +1,36 @@
+# Переменные шаблонов src/: в шаблоне — {{ имя }}, вложенные — {{ kind.norm.unit }}.
+# Только то, что меняют и что должно совпадать в нескольких местах.
+# [kinds.<папка>] — значения вида: шаблон из src/<папка>/ получает их как {{ kind.* }}, а {{ kind.code }} = <папка>;
+# из других шаблонов — {{ kinds.<папка>.* }}.
+
+# Объём одного плана: flow (4.3), скилл tests-main, README бэкенда.
+plan_size = "3–4 ч"
+
+# Пути документов и папок проекта по умолчанию: documents.md (1. Где что лежит) и примеры в README бэкенда
+# (фильтр example: <docs> и <docs части> → docs, <вид> → backend). В шаблоне — {{ docs.MAIN }}, {{ docs["KEY-PARTS"] }}.
+[docs]
+TERMS = "<docs>/terms.md"
+KEY-PARTS = "<docs>/key-parts.md"
+ISSUES-COMMON = "<docs>/project-issues-common.md"
+ISSUES = "<docs части>/project-issues-<вид>.md"
+AUDIT = "<docs>/project-audits/audit-report-<ГГГГ-ММ-ДД>.md"
+FLOW = "<docs>/<вид>-test-flow.md"
+RULES = "<docs>/<вид>-test-rules.md"
+TESTS-README = "<docs>/tests/README.md"
+MAIN = "<docs части>/tests/<вид>-testing.md"
+PLAN = "<docs части>/tests/<вид>-testing-plan-<ГГГГ-ММ-ДД>.md"
+VIOLATIONS = "<docs части>/tests/<вид>-testing-violations-<ГГГГ-ММ-ДД>.md"
+QUALITY = "<docs части>/tests/<вид>-testing-quality.md"
+STAND = "<REPO[e2e]>/stand/"
+
+[kinds.backend]
+title = "Бэкенд-тесты"
+
+# Нормы покрытия юнит-тестами, %: правила (1. Покрытие) и примеры в скиллах tests-main, tests-violations.
+[kinds.backend.norm]
+unit = 60
+business = 80
+key_parts = 80
+
+[kinds.e2e]
+title = "E2e-тесты"
