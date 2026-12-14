@@ -6,8 +6,8 @@ description: Key parts of the system - find the parts, their importance and the 
 # /tests-key-parts - key parts of the system
 
 Parameter - the path of the result file (key `KEY-PARTS` in `documents.md`); none - ask. Terms - key part,
-importance, main path - `terms.md` of the ai-test-manager repository (the root - three levels above the real skill
-folder, `readlink -f`). When to make and update it - by the flow of the test kind ("0. Documents -> 0.4"); here -
+importance, main path - `terms.md`: two levels above the real skill folder (`readlink -f`), next to the `skills/`
+folder. When to make and update it - by the flow of the test kind ("0. Documents -> 0.4"); here -
 what to write inside.
 
 ## How to make the list

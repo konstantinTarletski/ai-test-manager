@@ -26,12 +26,12 @@
    git clone https://github.com/konstantinTarletski/ai-test-manager.git
    ```
 
-3. Попросите AI: «пиши бэкенд-тесты по `<путь>/ai-test-manager/release/backend/backend-test-flow.md`». Дальше он
+3. Попросите AI: «пиши бэкенд-тесты по `<путь>/ai-test-manager/release/backend-test-flow.md`». Дальше он
    идёт по шагам сам; свои документы — план, отчёты, найденные баги — заводит в проекте, где — сказано в
    `release/documents.md`.
 4. По желанию — скопируйте файлы правил в `docs/` проекта, чтобы команда видела их рядом с кодом:
-   `release/documents.md`, `release/terms.md` и из `release/backend/` — `backend-test-flow.md`, `backend-test-rules.md`.
-5. Хотите, чтобы AI работал без вас, например ночью? → [какие разрешения дать](build/backend/permissions.md)
+   `release/documents.md`, `release/terms.md`, `release/backend-test-flow.md`, `release/backend-test-rules.md`.
+5. Хотите, чтобы AI работал без вас, например ночью? → [какие разрешения дать](build/backend-permissions.md)
 
 Как это всё устроено, по шагам — [build/backend/README.md](build/backend/README.md).
 

@@ -2,8 +2,8 @@
 
 Coverage shows which code the tests run, but does not say whether the tests are good. This analysis answers three
 questions: did the tests get better, was the work worth it and what to do next. The criteria in plain words, for
-people - [doc/en/test-quality-criteria.md](../../doc/en/test-quality-criteria.md).
-Backend results - [doc/en/backend-tests-results-v1.0](../../doc/en/backend-tests-results-v1.0/test-quality.md).
+people - [doc/en/test-quality-criteria.md](../doc/en/test-quality-criteria.md).
+Backend results - [doc/en/backend-tests-results-v1.0](../doc/en/backend-tests-results-v1.0/test-quality.md).
 
 ## Points
 
@@ -46,7 +46,7 @@ table:
 | 9 | Stability | the result does not depend on the run, the order and the day | repeated runs, random order, calls of the current time, skipped tests |
 | 10 | Honest result | a test failed - a red result: of the build or of the run | `ignoreFailures` and the like, how many failing and skipped tests hid behind a green build, what runs in CI |
 | 11 | Close to real | the real application, database and access rights; mocks only for external systems | how the integration tests start; `testmetrics.py`: mocks of own beans in integration tests |
-| 12 | Important checked | the main paths are checked from start to end - as a chain of calls or through the screens | the main paths from the project's `KEY-PARTS` (keys - `documents.md`; how to make it - skill [`/tests-key-parts`](../skills/tests-key-parts/SKILL.md)): how many are checked as a chain |
+| 12 | Important checked | the main paths are checked from start to end - as a chain of calls or through the screens | the main paths from the project's `KEY-PARTS` (keys - `documents.md`; how to make it - skill [`/tests-key-parts`](skills/tests-key-parts/SKILL.md)): how many are checked as a chain |
 | 13 | Security | access rights and login are checked | security check findings that have a test; access rights tests |
 | 14 | Tests catch errors | a test notices when a small error is put into the code | mutation testing, below |
 | 15 | Would catch past bugs | real past bugs would not get through | reverted fixes, below |
@@ -55,10 +55,10 @@ table:
 ## Metrics from git
 
 ```text
-python3 -I <ai-test-manager>/tools/testmetrics.py <repo> <commit> --dump <file.json>
+python3 -I <root>/tools/testmetrics.py <repo> <commit> --dump <file.json>
 ```
 
-The script - [tools/testmetrics.py](../../tools/testmetrics.py).
+The script - [tools/testmetrics.py](../tools/testmetrics.py).
 Reads straight from git, without checkout: the number of tests, checks, empty tests, name schemes, copies, `verify`,
 mocks in integration tests, setup lines, base classes. The paths (`/src/test/`, `/src/integrationTest/`) are for Java
 and Gradle; for another project fix the patterns at the start of the file.
@@ -78,10 +78,10 @@ and Gradle; for another project fix the patterns at the start of the file.
   with the integration ones:
 
   ```text
-  python3 -I <ai-test-manager>/tools/mutation-check.py <config.json> <clone> <suite> [<id>,<id>...]
+  python3 -I <root>/tools/mutation-check.py <config.json> <clone> <suite> [<id>,<id>...]
   ```
 
-- The script - [tools/mutation-check.py](../../tools/mutation-check.py), how to use it - at its start.
+- The script - [tools/mutation-check.py](../tools/mutation-check.py), how to use it - at its start.
 - **Caught** - at least one test failed that did not fail in the base run.
 - **Score:** the share caught, roughly a tenth of the percentage: 12 of 12 - 10, 10 of 12 - 8, 6 of 12 - 5, 2 of 12 - 2.
 
@@ -98,5 +98,5 @@ and Gradle; for another project fix the patterns at the start of the file.
   with "why" for each criterion, "Worse than before:" if there is any, and "what to do next".
 - The overall result without project names - for those who maintain this repository, only on request:
   `doc/ru/<kind>-tests-results-<version>/test-quality.md` (backend -
-  [doc/en/backend-tests-results-v1.0](../../doc/en/backend-tests-results-v1.0/test-quality.md)), the short result - in
+  [doc/en/backend-tests-results-v1.0](../doc/en/backend-tests-results-v1.0/test-quality.md)), the short result - in
   `README.md` of the same folder; English - in `doc/en/`, one to one.

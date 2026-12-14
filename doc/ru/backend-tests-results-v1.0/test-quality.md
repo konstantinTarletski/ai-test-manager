@@ -13,7 +13,7 @@
 из 160.
 
 Что за 16 признаков — [test-quality-criteria.md](../test-quality-criteria.md), откуда цифры —
-[build/backend/backend-test-quality-method.md](../../../build/backend/backend-test-quality-method.md). Итог — [README.md](README.md).
+[build/backend-test-quality-method.md](../../../build/backend-test-quality-method.md). Итог — [README.md](README.md).
 
 📊 **Оценки** (было / сам / с правилами):
 

@@ -8,12 +8,11 @@ its number in quotes (**example:** "3.2"), to an item of the rules - with the ke
 ## 0. Documents
 
 What to write inside a document - the skill; we pass it the document path as a parameter. Skills - in
-[`../skills/`](../skills/) of the ai-test-manager repository; not connected - read the `SKILL.md` of the one you need
-and follow it.
+[`skills/`](skills/) next to this file; not connected - read the `SKILL.md` of the one you need and follow it.
 
 Creating, renaming and deleting - only here, only with the script
-`python3 -I <ai-test-manager>/tools/test-docs.py <command> ...` (below - `test-docs.py`); `<ai-test-manager>` - the
-root of the repository the skills are connected from: three levels above the real skill folder (`readlink -f`).
+`python3 -I <root>/tools/test-docs.py <command> ...` (below - `test-docs.py`); `<root>` - three levels above the
+real skill folder (`readlink -f`): the ai-test-manager repository or the project the kit is copied into.
 `<VIOLATIONS>`, `<PLAN>` in the commands - the path without the date, as in `documents.md`. The text in `--title` and
 `--note` - in single quotes; every `close` - with `--links=<part docs>`: the script fixes the links to the renamed file
 in all `.md` files of this folder. Closed documents are not edited - only the links to renamed files, and the script
@@ -21,7 +20,7 @@ fixes those.
 
 ### 0.1 Main file - `MAIN`
 
-Skill `/tests-main <MAIN> <PLAN> <VIOLATIONS>`; key and path - [`documents.md` -> 1.2 Tests](../documents.md#12-tests).
+Skill `/tests-main <MAIN> <PLAN> <VIOLATIONS>`; key and path - [`documents.md` -> 1.2 Tests](documents.md#12-tests).
 
 The current state and all general agreements; always exists. We update it after every plan ("3.3") and after every
 full run ("3.2"). Coverage - the same numbers as in the analysis ("2. Analysis" -> 2): "At the start" - the
@@ -33,7 +32,7 @@ measurement of step 0, "Goal" - the norm from `RULES -> 1. Coverage` or a lowere
 
 ### 0.2 Violations report - `VIOLATIONS`
 
-Skill `/tests-violations <VIOLATIONS>`; key and path - [`documents.md` -> 1.2 Tests](../documents.md#12-tests).
+Skill `/tests-violations <VIOLATIONS>`; key and path - [`documents.md` -> 1.2 Tests](documents.md#12-tests).
 
 Exists while there are violations: one is active - without `-invalid`; there is no such one - there are no violations.
 Coverage and missing tests (groups 1, 5, 6, 7) after step 0 - in the main file ("0.1"), not here.
@@ -57,7 +56,7 @@ Coverage and missing tests (groups 1, 5, 6, 7) after step 0 - in the main file (
 ### 0.3 Issues list - `ISSUES`
 
 Skill `/tests-issues <ISSUES> <ISSUES-COMMON>`; keys and paths -
-[`documents.md` -> 1.1 General](../documents.md#11-general).
+[`documents.md` -> 1.1 General](documents.md#11-general).
 
 Issues of the part - `ISSUES`, issues of several parts at once - `ISSUES-COMMON`.
 In there - bugs the tests found ("1. Before you start") and tests to delete ("3.2"). Always exists.
@@ -70,7 +69,7 @@ In there - bugs the tests found ("1. Before you start") and tests to delete ("3.
 
 ### 0.4 Key parts - `KEY-PARTS`
 
-Skill `/tests-key-parts <KEY-PARTS>`; key and path - [`documents.md` -> 1.1 General](../documents.md#11-general).
+Skill `/tests-key-parts <KEY-PARTS>`; key and path - [`documents.md` -> 1.1 General](documents.md#11-general).
 
 - **Creating** - before the work starts ("1. Before you start"), if the project has no list yet, or on request:
   `key-parts.md`, one for the whole system.
@@ -83,7 +82,7 @@ Skill `/tests-key-parts <KEY-PARTS>`; key and path - [`documents.md` -> 1.1 Gene
 
 ### 0.5 Test quality - `QUALITY`
 
-Skill `/tests-quality backend <QUALITY>`; key and path - [`documents.md` -> 1.2 Tests](../documents.md#12-tests).
+Skill `/tests-quality backend <QUALITY>`; key and path - [`documents.md` -> 1.2 Tests](documents.md#12-tests).
 
 Two measurements: at the start ("2. Analysis" -> 5) and the final one ("4. Checking quality"); there were no tests at
 the start - one, "with rules".
@@ -94,7 +93,7 @@ the start - one, "with rules".
 
 ### 0.6 Plan - `PLAN`
 
-Skill `/tests-plan <PLAN>`; key and path - [`documents.md` -> 1.2 Tests](../documents.md#12-tests).
+Skill `/tests-plan <PLAN>`; key and path - [`documents.md` -> 1.2 Tests](documents.md#12-tests).
 
 How we plan the work - "3.3". One is active - without `-success` and `-invalid`.
 

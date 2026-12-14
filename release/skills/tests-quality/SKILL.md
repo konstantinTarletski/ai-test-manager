@@ -8,10 +8,10 @@ description: Score the quality of the project's tests by 16 criteria - "before" 
 Parameters - the test kind (`backend`, `e2e` or `frontend`) and the path of the result file (key `QUALITY` in
 `documents.md`); none - ask.
 
-1. Find the method. The skill folder is usually linked; the real location - `readlink -f <skill folder>`. The
-   language folder (`build/` or `release/`) is two levels up, the method -
-   `<language folder>/<kind>/<kind>-test-quality-method.md`, the scripts - `tools/` at the root of the repository.
-   Read the whole method and follow it, for the test kind from the parameter.
+1. Find the method. The real location of the skill folder - `readlink -f <skill folder>`. The kit folder (`build/` or
+   `release/` of the ai-test-manager repository, `docs/` of the project the kit is copied into) is two levels up, the
+   method - `<kit folder>/<kind>-test-quality-method.md`, the scripts - `tools/` one level above the kit folder. Read
+   the whole method and follow it, for the test kind from the parameter.
 2. Take the start point from the project's main test file; none - ask. The end point - the current commit of the
    working branch.
 3. Before heavy runs (mutation testing, full builds) - say how long it will take and wait for "yes". Runs - only in

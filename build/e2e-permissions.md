@@ -1,17 +1,17 @@
-<!-- BUILD из src/_permissions.md.j2 + src/e2e/permissions.md.j2; текст вне меток FROM — из src/_permissions.md.j2. Правим в src/, собираем tools/ai-build.py compile. -->
-# 🔐 Разрешения<!-- FROM src/e2e/permissions.md.j2, блок title --> для e2e<!-- /FROM title -->: чтобы работало без вопросов
+<!-- BUILD из src/_permissions.md.j2 + src/e2e-permissions.md.j2; текст вне меток FROM — из src/_permissions.md.j2. Правим в src/, собираем tools/ai-build.py compile. -->
+# 🔐 Разрешения<!-- FROM src/e2e-permissions.md.j2, блок title --> для e2e<!-- /FROM title -->: чтобы работало без вопросов
 
 Без разрешений Claude Code спрашивает на каждую команду, и работа по шагам стоит, пока человек не ответит. Ниже —
-что разрешить, чтобы AI <!-- FROM src/e2e/permissions.md.j2, блок who -->писал e2e-тесты<!-- /FROM who --> сам, и что запретить.
+что разрешить, чтобы AI <!-- FROM src/e2e-permissions.md.j2, блок who -->писал e2e-тесты<!-- /FROM who --> сам, и что запретить.
 
-⚠️ <!-- FROM src/e2e/permissions.md.j2, блок status -->Собирается по ходу работы над первым проектом<!-- /FROM status -->; целиком этот набор ещё не проверяли.
+⚠️ <!-- FROM src/e2e-permissions.md.j2, блок status -->Собирается по ходу работы над первым проектом<!-- /FROM status -->; целиком этот набор ещё не проверяли.
 
 Куда: `.claude/settings.json` проекта (общие, в git) или `.claude/settings.local.json` (свои, не в git). Разрешения —
 в `permissions.allow`, запреты — в `permissions.deny`; запрет сильнее разрешения.
 
-## 1. Основное: AI пишет <!-- FROM src/e2e/permissions.md.j2, блок tests -->e2e-тесты<!-- /FROM tests -->, человек коммитит
+## 1. Основное: AI пишет <!-- FROM src/e2e-permissions.md.j2, блок tests -->e2e-тесты<!-- /FROM tests -->, человек коммитит
 
-<!-- FROM src/e2e/permissions.md.j2, блок allow_build; src/e2e/permissions.md.j2, блок allow_more: строки в коде -->
+<!-- FROM src/e2e-permissions.md.j2, блок allow_build; src/e2e-permissions.md.j2, блок allow_more: строки в коде -->
 ```json
 {
   "permissions": {
@@ -32,12 +32,12 @@
 ```
 <!-- /FROM -->
 
-- `acceptEdits` — правки файлов без вопроса: тесты, <!-- FROM src/e2e/permissions.md.j2, блок edits -->классы экранов<!-- /FROM edits -->, документы тестов.
-  <!-- FROM src/e2e/permissions.md.j2, блок allow_build_notes -->
+- `acceptEdits` — правки файлов без вопроса: тесты, <!-- FROM src/e2e-permissions.md.j2, блок edits -->классы экранов<!-- /FROM edits -->, документы тестов.
+  <!-- FROM src/e2e-permissions.md.j2, блок allow_build_notes -->
 - `npm ci` — зависимости тестов; `npx playwright *` — прогон, отчёт, браузеры; `npm run *` — скрипты из `package.json`.
   <!-- /FROM allow_build_notes -->
 - git — только чтение: история, различия, файлы коммита.
-  <!-- FROM src/e2e/permissions.md.j2, блок allow_more_notes -->
+  <!-- FROM src/e2e-permissions.md.j2, блок allow_more_notes -->
 - `docker compose *` — поднять, остановить и посмотреть свой стенд, прогнать тесты в контейнере.
 - `up.sh` — скрипт стенда: собрать и поднять всё одной командой; бэкенд и фронтенд собираются внутри Docker.
 - `test.sh` — прогнать тесты в контейнере Playwright на поднятом стенде.
@@ -59,12 +59,12 @@
 "Bash(git add *)", "Bash(git commit *)"
 ```
 
-- Коммиты в рабочую ветку после <!-- FROM src/e2e/permissions.md.j2, блок commit_after -->полного прогона<!-- /FROM commit_after -->. Push — всегда человек.
+- Коммиты в рабочую ветку после <!-- FROM src/e2e-permissions.md.j2, блок commit_after -->полного прогона<!-- /FROM commit_after -->. Push — всегда человек.
 - Днём, когда человек рядом, эти два лучше не давать: коммит — точка проверки.
 
 ## 4. Запретить
 
-<!-- FROM src/e2e/permissions.md.j2, блок deny_more: строки в коде -->
+<!-- FROM src/e2e-permissions.md.j2, блок deny_more: строки в коде -->
 ```json
 "deny": [
   "Bash(git push*)", "Bash(git -C * push*)", "Bash(git reset --hard*)", "Bash(git clean*)", "Bash(rm -rf*)",
@@ -75,17 +75,17 @@
 <!-- /FROM -->
 
 - Push, откат и удаление — только человек.
-  <!-- FROM src/e2e/permissions.md.j2, блок deny_notes -->
+  <!-- FROM src/e2e-permissions.md.j2, блок deny_notes -->
 - `.env` — логины и пароли стенда; `playwright/.auth/` — сохранённая сессия входа. AI их не читает.
   <!-- /FROM deny_notes -->
 
 ## Чего не давать
 
-  <!-- FROM src/e2e/permissions.md.j2, блок dont_give -->
+  <!-- FROM src/e2e-permissions.md.j2, блок dont_give -->
 - `Bash(npx *)`, `Bash(curl *)`, `Bash(python3 *)`, `Bash(docker run *)` целиком — это любая программа или любой
   запрос наружу. Разрешать по одной команде, как выше.
   <!-- /FROM dont_give -->
 - Доступ к трекеру и wiki на запись — только по просьбе человека.
-  <!-- FROM src/e2e/permissions.md.j2, блок dont_more -->
+  <!-- FROM src/e2e-permissions.md.j2, блок dont_more -->
 - Прогон на общем стенде с записью данных — только по просьбе человека.
   <!-- /FROM dont_more -->

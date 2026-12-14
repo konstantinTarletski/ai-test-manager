@@ -2,7 +2,7 @@
 {# Бэкенд — «реализация» общего метода: откуда цифры и свои разделы, остальное — из _test-quality.md.j2. #}
 
 {% block results %}
-Результаты бэкенда — [doc/ru/backend-tests-results-v1.0](../../doc/ru/backend-tests-results-v1.0/test-quality.md).
+Результаты бэкенда — [doc/ru/backend-tests-results-v1.0](../doc/ru/backend-tests-results-v1.0/test-quality.md).
 {% endblock %}
 
 {% block source_1 %}`testmetrics.py`: доля тестов в пакете своего класса, базовые классы; чтение{% endblock %}
@@ -16,7 +16,7 @@
 {% block source_9 %}повторные прогоны, случайный порядок, вызовы текущего времени, пропущенные тесты{% endblock %}
 {% block source_10 %}`ignoreFailures` и похожее, сколько падающих и пропущенных пряталось за зелёной сборкой, что идёт в CI{% endblock %}
 {% block source_11 %}как стартуют интеграционные тесты; `testmetrics.py`: моки своих бинов в интеграционных{% endblock %}
-{% block source_12 %}основные пути из `KEY-PARTS` проекта (ключи — `documents.md`; как составить — скилл [`/tests-key-parts`](../skills/tests-key-parts/SKILL.md)): сколько проверено цепочкой{% endblock %}
+{% block source_12 %}основные пути из `KEY-PARTS` проекта (ключи — `documents.md`; как составить — скилл [`/tests-key-parts`](skills/tests-key-parts/SKILL.md)): сколько проверено цепочкой{% endblock %}
 {% block source_13 %}находки проверки безопасности, у которых есть тест; тесты прав{% endblock %}
 {% block source_14 %}mutation testing, ниже{% endblock %}
 {% block source_15 %}откат исправлений, ниже{% endblock %}
@@ -26,10 +26,10 @@
 ## Метрики по git
 
 ```text
-python3 -I <ai-test-manager>/tools/testmetrics.py <repo> <commit> --dump <file.json>
+python3 -I <корень>/tools/testmetrics.py <repo> <commit> --dump <file.json>
 ```
 
-Скрипт — [tools/testmetrics.py](../../tools/testmetrics.py).
+Скрипт — [tools/testmetrics.py](../tools/testmetrics.py).
 Читает прямо из git, без checkout: число тестов, проверки, пустышки, схемы имён, копии, `verify`, моки в
 интеграционных, строки подготовки, базовые классы. Пути (`/src/test/`, `/src/integrationTest/`) — для Java и
 Gradle; у другого проекта поправить шаблоны в начале файла.
@@ -46,10 +46,10 @@ Gradle; у другого проекта поправить шаблоны в н
   копию не трогать. Сначала быстрый набор (юнит-тесты модулей), для выживших — все тесты, с интеграционными:
 
   ```text
-  python3 -I <ai-test-manager>/tools/mutation-check.py <config.json> <clone> <suite> [<id>,<id>...]
+  python3 -I <корень>/tools/mutation-check.py <config.json> <clone> <suite> [<id>,<id>...]
   ```
 
-- Скрипт — [tools/mutation-check.py](../../tools/mutation-check.py), как им пользоваться — в его начале.
+- Скрипт — [tools/mutation-check.py](../tools/mutation-check.py), как им пользоваться — в его начале.
 - **Пойман** — упал хотя бы один тест, который не падал в базовом прогоне.
 - **Балл:** доля пойманных, примерно десятая часть процента: 12 из 12 — 10, 10 из 12 — 8, 6 из 12 — 5, 2 из 12 — 2.
 

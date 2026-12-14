@@ -1,4 +1,4 @@
-<!-- BUILD из src/backend/backend-test-rules.md.j2. Правим в src/, собираем tools/ai-build.py compile. -->
+<!-- BUILD из src/backend-test-rules.md.j2. Правим в src/, собираем tools/ai-build.py compile. -->
 # Бэкенд-тесты — как должно быть
 
 Термины — `TERMS`; как прийти — `FLOW`. Отличия для проекта — в главном файле части (`MAIN`).

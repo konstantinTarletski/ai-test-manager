@@ -2,7 +2,7 @@
 
 Coverage shows which code the tests run, but does not say whether the tests are good. This analysis answers three
 questions: did the tests get better, was the work worth it and what to do next. The criteria in plain words, for
-people - [doc/en/test-quality-criteria.md](../../doc/en/test-quality-criteria.md).
+people - [doc/en/test-quality-criteria.md](../doc/en/test-quality-criteria.md).
 
 ## Points
 
@@ -75,5 +75,5 @@ table:
   with "why" for each criterion, "Worse than before:" if there is any, and "what to do next".
 - The overall result without project names - for those who maintain this repository, only on request:
   `doc/ru/<kind>-tests-results-<version>/test-quality.md` (backend -
-  [doc/en/backend-tests-results-v1.0](../../doc/en/backend-tests-results-v1.0/test-quality.md)), the short result - in
+  [doc/en/backend-tests-results-v1.0](../doc/en/backend-tests-results-v1.0/test-quality.md)), the short result - in
   `README.md` of the same folder; English - in `doc/en/`, one to one.

@@ -10,8 +10,8 @@ date (keys `MAIN`, `PLAN`, `VIOLATIONS` in `documents.md`); none - ask. When to 
 by the flow of the test kind ("0. Documents -> 0.1"); here - what to write inside.
 
 The current state and all general agreements, one file per part. We do not write commits - they are in git.
-The script - `tools/test-docs.py` of the ai-test-manager repository; the root - three levels above the real skill
-folder (`readlink -f`): `python3 -I <root>/tools/test-docs.py <command> ...`.
+The script - `python3 -I <root>/tools/test-docs.py <command> ...`; the root - three levels above the real skill
+folder (`readlink -f`): the ai-test-manager repository or the project the kit is copied into.
 
 ## Sections - in order
 

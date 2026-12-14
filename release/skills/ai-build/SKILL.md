@@ -61,6 +61,11 @@ and without a tag, do not ask.
 
 ## To projects
 
-Only on the human's word, separately from release. Files that are copied into projects: `release/documents.md`,
-`release/terms.md`, `release/<kind>/<kind>-test-flow.md`, `release/<kind>/<kind>-test-rules.md`. Say in which
-projects the old copies are and which of them differ, and copy - only after "yes".
+Only on the human's word, separately from release. The kit in a project is a full copy, without links to
+ai-test-manager: the project does not need this repository.
+
+- `release/` -> `docs/` of the project, except `backend/` (README for people), `skills/ai-build/` and `hashes.json`;
+- `tools/test-docs.py`, `tools/mutation-check.py`, `tools/testmetrics.py` -> `tools/` of the project.
+
+Links in the files point to their neighbours, the root of a skill is three levels above its folder: in the copy
+everything works the same way. Say which files of the project change, and copy - only after "yes".

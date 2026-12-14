@@ -19,8 +19,10 @@ Release translates three things, each source into its English file:
 release/hashes.json - for each source (path from the repository root) the hash of the text, without the marks, its
 English file was translated from: a source with another hash is translated again.
 
-The first folder of a template under src/ is its kind when vars.toml has [kinds.<folder>]: the template then gets
-the variable kind with those values and kind.code = <folder>.
+A template's kind is the start of its name before the first "-" (src/e2e-test-flow.md.j2 -> e2e), or its first folder
+under src/ (src/backend/README.md.j2 -> backend), when vars.toml has [kinds.<kind>]: the template then gets the
+variable kind with those values and kind.code = <kind>. Kind files are flat in src/, as a project keeps them in its
+docs/: release/ is copied into a project's docs/ as it is, tools/ into its tools/, and every link still works.
 
 Usage (the repository root is the parent of tools/):
   python3 -I tools/ai-build.py compile
@@ -108,7 +110,7 @@ def from_var(context, value, expression):
     if expression in COMPUTED:
         where = COMPUTED[expression]
     elif expression == "kind.code":
-        where = f"имя папки вида, src/{value}/"
+        where = f"вид — начало имени файла или папка в src/: {value}"
     else:
         kind = context.get("kind")
         if kind and expression.startswith("kind."):
@@ -226,8 +228,9 @@ def compile_all():
             continue
         name = rel.as_posix()
         context = dict(variables)
-        if len(rel.parts) > 1 and rel.parts[0] in kinds:
-            context["kind"] = {**kinds[rel.parts[0]], "code": rel.parts[0]}
+        kind = rel.parts[0] if len(rel.parts) > 1 else rel.name.split("-")[0]
+        if kind in kinds:
+            context["kind"] = {**kinds[kind], "code": kind}
         try:
             text = marks_out_of_code(env.get_template(name).render(context))
         except TemplateError as error:

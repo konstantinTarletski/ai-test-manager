@@ -27,13 +27,12 @@ On three projects:
    git clone https://github.com/konstantinTarletski/ai-test-manager.git
    ```
 
-3. Ask AI: "write backend tests by `<path>/ai-test-manager/release/backend/backend-test-flow.md`". From there it
+3. Ask AI: "write backend tests by `<path>/ai-test-manager/release/backend-test-flow.md`". From there it
    goes step by step on its own; its documents - the plan, the reports, the bugs found - it creates in the project,
    where - is said in `release/documents.md`.
 4. Optionally - copy the rule files into `docs/` of the project, so that the team sees them next to the code:
-   `release/documents.md`, `release/terms.md` and from `release/backend/` - `backend-test-flow.md`,
-   `backend-test-rules.md`.
-5. Want AI to work without you, for example at night? -> [which permissions to give](release/backend/permissions.md)
+   `release/documents.md`, `release/terms.md`, `release/backend-test-flow.md`, `release/backend-test-rules.md`.
+5. Want AI to work without you, for example at night? -> [which permissions to give](release/backend-permissions.md)
 
 How it all works, step by step - [release/backend/README.md](release/backend/README.md).
 

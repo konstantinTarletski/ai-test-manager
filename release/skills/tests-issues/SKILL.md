@@ -16,8 +16,9 @@ itself.
   checked <YYYY-MM-DD>".
 - Order and tables - only by the script, after every edit of the file:
   `python3 -I <root>/tools/test-docs.py issues <file>` - it puts the issues in order of criticality, the most
-  critical on top, and rebuilds the two tables under "Open": a summary by criticality and the list. The root of the
-  ai-test-manager repository - three levels above the real skill folder (`readlink -f`).
+  critical on top, and rebuilds the two tables under "Open": a summary by criticality and the list. The root - three
+  levels above the real skill folder (`readlink -f`): the ai-test-manager repository or the project the kit is copied
+  into.
 
 ## File - in order
 

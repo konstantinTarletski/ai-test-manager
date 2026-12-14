@@ -23,7 +23,7 @@ How it was tested and all the numbers -
 Want AI to work on its own - at night or on weekends?
 
 - Give Claude Code permissions: without them it stops at the very first command and waits for an answer.
-- What to allow and what to deny - [permissions.md](permissions.md).
+- What to allow and what to deny - [backend-permissions.md](../backend-permissions.md).
 - ⚠️ The list is gathered from three projects, but nobody has yet run it in full overnight.
 
 ## 🎯 Why we wrote it
