@@ -140,6 +140,13 @@ def example(path, kind="backend", date=None):
     return path.replace("<ГГГГ-ММ-ДД>", date) if date else path
 
 
+def named(path, kind, suffix=""):
+    """A document's default file name for the kind: the last part of a vars.toml path, <вид> filled in, the suffix
+    (-2, -invalid, -success) before .md."""
+    name = path.rstrip("/").rsplit("/", 1)[-1].replace("<вид>", kind)
+    return f"{name[:-3]}{suffix}.md" if suffix and name.endswith(".md") else name
+
+
 def environment():
     env = Environment(
         loader=Loader(str(SRC)),
@@ -152,6 +159,7 @@ def environment():
     env.filters["own"] = own
     env.globals["from_var"] = from_var
     env.filters["example"] = example
+    env.filters["named"] = named
     env.filters["basename"] = lambda path: path.rstrip("/").rsplit("/", 1)[-1]
     return env
 

@@ -36,8 +36,8 @@
 | `RULES` | <!-- FROM vars.toml: docs.RULES -->`<docs>/<вид>-test-rules.md`<!-- /FROM --> | правила проекта: цель — какими должны быть тесты |
 | `TESTS-README` | <!-- FROM vars.toml: docs["TESTS-README"] -->`<docs>/tests/README.md`<!-- /FROM --> | правила для всех планов тестов и ссылки на `tests/` бэкенда, фронтенда и e2e |
 | `MAIN` | <!-- FROM vars.toml: docs.MAIN -->`<docs части>/tests/<вид>-testing.md`<!-- /FROM --> | главный файл (скилл `/tests-main`) |
-| `PLAN` | <!-- FROM vars.toml: docs.PLAN -->`<docs части>/tests/<вид>-testing-plan-<ГГГГ-ММ-ДД>.md`<!-- /FROM --> | план работ, действует один; выполненные — `…-success.md`, заменённые — `…-invalid.md` (скилл `/tests-plan`) |
-| `VIOLATIONS` | <!-- FROM vars.toml: docs.VIOLATIONS -->`<docs части>/tests/<вид>-testing-violations-<ГГГГ-ММ-ДД>.md`<!-- /FROM --> | отчёт по нарушениям, действует один; заменённые — `…-invalid.md` (скилл `/tests-violations`) |
+| `PLAN` | <!-- FROM vars.toml: docs.PLAN -->`<docs части>/tests/<вид>-testing-plan-<ГГГГ-ММ-ДД>.md`<!-- /FROM --> | план работ (скилл `/tests-plan`); создание и имена — `FLOW → 0.6` |
+| `VIOLATIONS` | <!-- FROM vars.toml: docs.VIOLATIONS -->`<docs части>/tests/<вид>-testing-violations-<ГГГГ-ММ-ДД>.md`<!-- /FROM --> | отчёт по нарушениям (скилл `/tests-violations`); создание и имена — `FLOW → 0.2` |
 | `QUALITY` | <!-- FROM vars.toml: docs.QUALITY -->`<docs части>/tests/<вид>-testing-quality.md`<!-- /FROM --> | качество тестов: в начале и когда всё сделано (скилл `/tests-quality`) |
 
 ### 1.3 Репозитории и папки
