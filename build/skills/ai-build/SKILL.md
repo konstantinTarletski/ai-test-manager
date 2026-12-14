@@ -1,6 +1,6 @@
 ---
 name: ai-build
-description: Сборка репозитория ai-test-manager — compile собирает русские шаблоны Jinja2 из src/ в русский build/, release переводит изменённые файлы build/ на английский в release/ по хешам. Использовать, когда просят «собери», «compile», «release», «переведи изменённое». Вызывается как /ai-build compile или /ai-build release.
+description: Сборка репозитория ai-test-manager — compile собирает русские шаблоны Jinja2 из src/ в русский build/, release переводит изменённые файлы build/ на английский в release/ по хешам. Использовать, когда просят «собери», «compile», «release», «выпусти версию», «переведи изменённое». Вызывается как /ai-build compile или /ai-build release <версия>, например /ai-build release v1.1.
 ---
 <!-- BUILD копия src/skills/ai-build/SKILL.md, без шаблона. Правим в src/. -->
 
@@ -32,7 +32,7 @@ description: Сборка репозитория ai-test-manager — compile с�
 
 ## release
 
-Только по слову человека.
+Только по слову человека. Параметр — номер версии (`v1.1`); нет — спросить.
 
 1. `compile` (выше).
 2. `python3 -I tools/ai-build.py changed` — что переводить, парами «русский → английский»: `build/` → `release/`,
@@ -48,4 +48,8 @@ description: Сборка репозитория ai-test-manager — compile с�
 6. **Проверка:** `changed` пуст; меток и кириллицы нет в `release/`, `doc/en/` и `README.md`, кроме ссылки «Русский»
    на `README.ru.md` (`grep -rlP '\p{Cyrillic}|<!-- (BUILD|/?FROM)' release/ doc/en/ README.md`); ссылки ведут на
    существующие файлы.
-7. **Итог человеку:** файлы на коммит и сообщение коммита. Коммит, тег и push делает человек.
+7. **Итог человеку:** файлы на коммит и сообщение коммита `release <версия>: <что поменялось, коротко>`. Коммит,
+   тег `<версия>` и push делает человек.
+8. **Проекты.** Поменялись файлы, которые копируют в проекты (`release/documents.md`, `release/terms.md`,
+   `release/<вид>/<вид>-test-flow.md`, `release/<вид>/<вид>-test-rules.md`) → сказать, в каких проектах лежат старые
+   копии, и скопировать — только после «да».
