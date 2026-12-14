@@ -13,7 +13,8 @@ the tests really got better and whether the work was worth it. Three points on e
 Score - from 1 to 10: 1-2 bad, 5 normal, 9-10 a model. The total - the sum of all 16 criteria,
 of 160.
 
-What the 16 criteria are and where the numbers come from - [release/quality/method.md](../../../release/quality/method.md).
+What the 16 criteria are - [test-quality-criteria.md](../test-quality-criteria.md), where the numbers come from -
+[release/backend/backend-test-quality-method.md](../../../release/backend/backend-test-quality-method.md).
 The result - [README.md](README.md).
 
 📊 **Scores** (start / AI alone / with the rules):

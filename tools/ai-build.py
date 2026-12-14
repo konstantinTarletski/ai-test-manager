@@ -61,13 +61,13 @@ MARK_LINE = re.compile(rf"^[ \t]*{MARK}[ \t]*\n", re.M)
 MARK_INLINE = re.compile(MARK)
 
 # Variables the build counts itself: name -> where the value comes from (for the FROM mark).
-METHOD = SRC / "quality" / "method.md.j2"
-COMPUTED = {"criteria": "число строк таблицы признаков в src/quality/method.md.j2"}
+METHOD = SRC / "_test-quality.md.j2"
+COMPUTED = {"criteria": "число признаков — строк таблицы в src/_test-quality.md.j2"}
 
 
 def computed():
     text = METHOD.read_text(encoding="utf-8") if METHOD.exists() else ""
-    return {"criteria": len(re.findall(r"^\| \d+ \|", text, re.M))}
+    return {"criteria": len(set(re.findall(r"^\| (\d+) \|", text, re.M)))}
 
 
 class Loader(FileSystemLoader):
