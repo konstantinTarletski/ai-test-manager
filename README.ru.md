@@ -33,14 +33,14 @@
    `release/documents.md`, `release/terms.md`, `release/backend-test-flow.md`, `release/backend-test-rules.md`.
 5. Хотите, чтобы AI работал без вас, например ночью? → [какие разрешения дать](build/backend-permissions.md)
 
-Как это всё устроено, по шагам — [build/backend/README.md](build/backend/README.md).
+Как это всё устроено, по шагам — [build/README.md](build/README.md).
 
 ## 📁 Что где
 
 | Папка | Что там |
 |---|---|
 | [src/](src/) | исходники: русские шаблоны Jinja2 и переменные `vars.toml` — правим только здесь |
-| [build/](build/backend/README.md) | собранный русский — читаем здесь; метки `FROM` в тексте файла — откуда что взято |
+| [build/](build/README.md) | собранный русский — читаем здесь; метки `FROM` в тексте файла — откуда что взято |
 | `release/` | английская версия без меток, собирается из `build/` на релизе |
 | [doc/](doc/ru/backend-tests-results-v1.0/README.md) | результаты по версиям и [16 признаков качества простыми словами](doc/ru/test-quality-criteria.md): `doc/ru/` и перевод один в один — `doc/en/` |
 | [tools/](tools/) | скрипты: сборка (`ai-build.py`), метрики по git, mutation testing, документы тестов (имена, переименования, «Итого», порядок проблем) |

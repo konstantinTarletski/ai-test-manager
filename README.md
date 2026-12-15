@@ -41,7 +41,7 @@ How it all works, step by step - [release/backend/README.md](release/backend/REA
 | Folder | What is there |
 |---|---|
 | [src/](src/) | sources: Russian Jinja2 templates and the variables `vars.toml` - we edit only here |
-| [build/](build/backend/README.md) | the compiled Russian - read it here; `FROM` marks in the text of a file - where what was taken from |
+| [build/](build/README.md) | the compiled Russian - read it here; `FROM` marks in the text of a file - where what was taken from |
 | `release/` | the English version without marks, built from `build/` at a release |
 | [doc/](doc/en/backend-tests-results-v1.0/README.md) | results by version and [16 test quality criteria in plain words](doc/en/test-quality-criteria.md): `doc/ru/` and the one-to-one translation - `doc/en/` |
 | [tools/](tools/) | scripts: the build (`ai-build.py`), metrics from git, mutation testing, test documents (names, renames, "Total", the order of issues) |
