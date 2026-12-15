@@ -14,6 +14,7 @@ git). Permissions - in `permissions.allow`, denials - in `permissions.deny`; a d
 {
   "permissions": {
     "defaultMode": "acceptEdits",
+    "additionalDirectories": ["<part repository>"],
     "allow": [
       "Bash(npm ci)", "Bash(npm test*)", "Bash(npm run *)", "Bash(npx playwright *)",
       "Bash(git status*)", "Bash(git log *)", "Bash(git diff *)", "Bash(git show *)", "Bash(git branch *)",
@@ -23,7 +24,8 @@ git). Permissions - in `permissions.allow`, denials - in `permissions.deny`; a d
       "Bash(ls *)", "Bash(grep *)", "Bash(head *)", "Bash(tail *)", "Bash(wc *)", "Bash(sed -n *)", "Bash(test -f *)",
       "Bash(docker ps*)", "Bash(docker images*)", "Bash(docker logs *)", "Bash(docker compose *)",
       "Bash(*/local-stand/up.sh*)", "Bash(*/local-stand/test.sh*)",
-      "Bash(python3 -I */tools/test-docs.py *)"
+      "Bash(python3 -I */tools/test-docs.py *)",
+      "Edit(/<part repository>/**)", "Write(/<part repository>/**)"
     ]
   }
 }
@@ -39,6 +41,9 @@ git). Permissions - in `permissions.allow`, denials - in `permissions.deny`; a d
 - `test-docs.py` - test documents: names, renames, the "Total" of a plan.
 - The repository is on a Windows disk and the work goes from WSL -> the same for Windows git:
   `Bash(cmd.exe /c "git status*)` and so on.
+- `additionalDirectories`, `Edit`, `Write` - the part repository is outside the folder the session runs in (for
+  example, linked into `project-repos/`): without them every edit there asks. The path is absolute, both: through the
+  link and the real one (`readlink -f`).
 
 ## 2. Quality analysis: mutation testing
 

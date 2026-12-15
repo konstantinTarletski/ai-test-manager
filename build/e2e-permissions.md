@@ -16,6 +16,7 @@
 {
   "permissions": {
     "defaultMode": "acceptEdits",
+    "additionalDirectories": ["<репозиторий части>"],
     "allow": [
       "Bash(npm ci)", "Bash(npm test*)", "Bash(npm run *)", "Bash(npx playwright *)",
       "Bash(git status*)", "Bash(git log *)", "Bash(git diff *)", "Bash(git show *)", "Bash(git branch *)",
@@ -25,7 +26,8 @@
       "Bash(ls *)", "Bash(grep *)", "Bash(head *)", "Bash(tail *)", "Bash(wc *)", "Bash(sed -n *)", "Bash(test -f *)",
       "Bash(docker ps*)", "Bash(docker images*)", "Bash(docker logs *)", "Bash(docker compose *)",
       "Bash(*/local-stand/up.sh*)", "Bash(*/local-stand/test.sh*)",
-      "Bash(python3 -I */tools/test-docs.py *)"
+      "Bash(python3 -I */tools/test-docs.py *)",
+      "Edit(/<репозиторий части>/**)", "Write(/<репозиторий части>/**)"
     ]
   }
 }
@@ -44,6 +46,9 @@
   <!-- /FROM allow_more_notes -->
 - `test-docs.py` — документы тестов: имена, переименования, «Итого» плана.
 - Репозиторий на диске Windows, а работа из WSL → то же для Windows-git: `Bash(cmd.exe /c "git status*)` и т. д.
+- `additionalDirectories`, `Edit`, `Write` — репозиторий части вне папки, где запущена сессия (например, подключён
+  ссылкой в `project-repos/`): без них — вопрос на каждую правку там. Путь — абсолютный, оба: через ссылку и
+  настоящий (`readlink -f`).
 
 ## 2. Анализ качества: mutation testing
 
