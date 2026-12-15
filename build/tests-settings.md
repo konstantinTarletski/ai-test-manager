@@ -1,0 +1,15 @@
+<!-- BUILD из src/tests-settings.md.j2. Правим в src/, собираем tools/ai-build.py compile. -->
+# Настройки кита тестов
+
+Пропуски кита в этом проекте: папки документов и нормы покрытия. Ставит скилл `/tests-install` — сразу во все файлы
+кита; человек не указал — значение по умолчанию. Поменять — значение здесь, потом снова `/tests-install`; в других
+файлах кита не править.
+
+| Ключ | Значение | По умолчанию | Что это |
+|---|---|---|---|
+| `docs` | <!-- SET: docs -->docs<!-- /SET --> | <!-- FROM vars.toml: docs_folder -->docs<!-- /FROM --> | `<docs>` — папка документов проекта, в ней же файлы кита; одна папка в корне проекта |
+| `docs.backend` | <!-- SET: docs.backend -->docs<!-- /SET --> | <!-- FROM vars.toml: kinds.backend.docs_folder -->docs<!-- /FROM --> | `<docs части>` бэкенда, путь от корня проекта |
+| `docs.e2e` | <!-- SET: docs.e2e -->docs<!-- /SET --> | <!-- FROM vars.toml: kinds.e2e.docs_folder -->docs<!-- /FROM --> | `<docs части>` e2e, путь от корня проекта |
+| `backend.norm.unit` | <!-- SET: backend.norm.unit -->60<!-- /SET --> | <!-- FROM vars.toml: kinds.backend.norm.unit -->60<!-- /FROM --> | покрытие юнит-тестами в целом, % (`RULES[backend] → 1. Покрытие → 1.1`) |
+| `backend.norm.business` | <!-- SET: backend.norm.business -->80<!-- /SET --> | <!-- FROM vars.toml: kinds.backend.norm.business -->80<!-- /FROM --> | покрытие бизнес-логики, % (`RULES[backend] → 1. Покрытие → 1.2`) |
+| `backend.norm.key-parts` | <!-- SET: backend.norm.key-parts -->80<!-- /SET --> | <!-- FROM vars.toml: kinds.backend.norm.key_parts -->80<!-- /FROM --> | покрытие ключевых частей, % (`RULES[backend] → 1. Покрытие → 1.3`) |

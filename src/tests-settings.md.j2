@@ -1,0 +1,14 @@
+# Настройки кита тестов
+
+Пропуски кита в этом проекте: папки документов и нормы покрытия. Ставит скилл `/tests-install` — сразу во все файлы
+кита; человек не указал — значение по умолчанию. Поменять — значение здесь, потом снова `/tests-install`; в других
+файлах кита не править.
+
+| Ключ | Значение | По умолчанию | Что это |
+|---|---|---|---|
+| `docs` | {{ docs_folder }} | {{ docs_folder | plain }} | `<docs>` — папка документов проекта, в ней же файлы кита; одна папка в корне проекта |
+| `docs.backend` | {{ kinds.backend.docs_folder }} | {{ kinds.backend.docs_folder | plain }} | `<docs части>` бэкенда, путь от корня проекта |
+| `docs.e2e` | {{ kinds.e2e.docs_folder }} | {{ kinds.e2e.docs_folder | plain }} | `<docs части>` e2e, путь от корня проекта |
+| `backend.norm.unit` | {{ kinds.backend.norm.unit }} | {{ kinds.backend.norm.unit | plain }} | покрытие юнит-тестами в целом, % (`RULES[backend] → 1. Покрытие → 1.1`) |
+| `backend.norm.business` | {{ kinds.backend.norm.business }} | {{ kinds.backend.norm.business | plain }} | покрытие бизнес-логики, % (`RULES[backend] → 1. Покрытие → 1.2`) |
+| `backend.norm.key-parts` | {{ kinds.backend.norm.key_parts }} | {{ kinds.backend.norm.key_parts | plain }} | покрытие ключевых частей, % (`RULES[backend] → 1. Покрытие → 1.3`) |

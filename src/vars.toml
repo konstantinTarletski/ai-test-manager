@@ -6,9 +6,13 @@
 # Объём одного плана: flow (4.3), скилл tests-main, README бэкенда.
 plan_size = "3–4 ч"
 
+# <docs> — папка документов проекта и файлов кита, по умолчанию: tests-settings.md. Пропуск ([gaps]).
+docs_folder = "docs"
+
 # Пути документов и папок проекта по умолчанию: documents.md (1. Где что лежит) и примеры в README бэкенда
 # (фильтр example: <docs> и <docs части> → docs, <вид> → backend). В шаблоне — {{ docs.MAIN }}, {{ docs["KEY-PARTS"] }}.
 [docs]
+SETTINGS = "<docs>/tests-settings.md"
 TERMS = "<docs>/terms.md"
 KEY-PARTS = "<docs>/key-parts.md"
 ISSUES-COMMON = "<docs>/project-issues-common.md"
@@ -23,10 +27,24 @@ VIOLATIONS = "<docs части>/tests/<вид>-testing-violations-<ГГГГ-ММ
 QUALITY = "<docs части>/tests/<вид>-testing-quality.md"
 STAND = "<REPO[e2e]>/stand/"
 
+# Пропуски выпуска: значения, которые в проекте ставит скилл tests-install (не указал человек — остаётся это).
+# Переменная → ключ в файле настроек проекта (SETTINGS). Значение такой переменной в build/ и release/ — между метками
+# <!-- SET: <ключ> --> и <!-- /SET -->, а не FROM: по ним скрипт установки его и меняет. Нужно значение без метки
+# (столбец «по умолчанию») — фильтр plain: {{ docs_folder | plain }}.
+[gaps]
+docs_folder = "docs"
+"kinds.backend.docs_folder" = "docs.backend"
+"kinds.e2e.docs_folder" = "docs.e2e"
+"kinds.backend.norm.unit" = "backend.norm.unit"
+"kinds.backend.norm.business" = "backend.norm.business"
+"kinds.backend.norm.key_parts" = "backend.norm.key-parts"
+
 [kinds.backend]
 title = "Бэкенд-тесты"
+# <docs части> бэкенда по умолчанию: tests-settings.md. Пропуск ([gaps]).
+docs_folder = "docs"
 
-# Нормы покрытия юнит-тестами, %: правила (1. Покрытие) и примеры в скиллах tests-main, tests-violations.
+# Нормы покрытия юнит-тестами, %: правила (1. Покрытие) и примеры в скиллах tests-main, tests-violations. Пропуски.
 [kinds.backend.norm]
 unit = 60
 business = 80
@@ -34,3 +52,5 @@ key_parts = 80
 
 [kinds.e2e]
 title = "E2e-тесты"
+# <docs части> e2e по умолчанию: tests-settings.md. Пропуск ([gaps]).
+docs_folder = "docs"

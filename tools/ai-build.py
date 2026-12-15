@@ -11,7 +11,13 @@ build/    compile output, the same tree with .md.j2 -> .md, with source marks (H
             <!-- FROM vars.toml: <name> -->...<!-- /FROM -->               a value from vars.toml
           Text outside FROM marks comes from the first template of BUILD. Marks never go inside code: a `code`
           span or a fenced code block with parts from elsewhere gets them around it, naming every source.
-release/  English files of build/ without the marks, translated by the ai-build skill.
+          A gap - a variable listed in [gaps] of vars.toml - gets another mark, not FROM:
+            <!-- SET: <key> -->value<!-- /SET -->     a value the project sets: the tests-install skill puts the
+                                                     project's value of <key> between the marks
+          FROM is only for the reader of build/, SET is for the install: the two are never mixed. A gap inside
+          code stops the build - the mark would show as text there.
+release/  English files of build/ without the FROM and BUILD marks, SET marks kept as they are, translated by the
+          ai-build skill.
 doc/      documentation: doc/ru/ written in Russian, doc/en/ - its English translation, one to one.
 
 Release translates three things, each source into its English file:
@@ -22,7 +28,8 @@ English file was translated from: a source with another hash is translated again
 A template's kind is the start of its name before the first "-" (src/e2e-test-flow.md.j2 -> e2e), or its first folder
 under src/ (src/backend/README.md.j2 -> backend), when vars.toml has [kinds.<kind>]: the template then gets the
 variable kind with those values and kind.code = <kind>. Kind files are flat in src/, as a project keeps them in its
-docs/: release/ is copied into a project's docs/ as it is, tools/ into its tools/, and every link still works.
+docs/: tools/tests-install.py (skill tests-install) copies release/ into a project's docs/, tools/ into its tools/,
+puts the project's values into the gaps, and every link still works.
 
 Usage (the repository root is the parent of tools/):
   python3 -I tools/ai-build.py compile
@@ -34,6 +41,8 @@ Usage (the repository root is the parent of tools/):
       sources whose hash differs from release/hashes.json, with their English file: what to translate
   python3 -I tools/ai-build.py mark <source>...
       after translating: record the hash of each given source in release/hashes.json
+  python3 -I tools/ai-build.py gaps
+      check that every English file has the same SET marks, keys and values, as its build/ file
 """
 
 import hashlib
@@ -105,8 +114,9 @@ def own(context, text, block):
 @pass_context
 def from_var(context, value, expression):
     """A value between FROM marks naming where it comes from (the variable without its filters: a "|" would split
-    a Markdown table row)."""
-    expression = expression.split("|")[0].strip()
+    a Markdown table row); a gap - between SET marks naming its key, unless the filter plain asks for the value
+    alone."""
+    expression, *filters = (part.strip() for part in expression.split("|"))
     if expression in COMPUTED:
         where = COMPUTED[expression]
     elif expression == "kind.code":
@@ -115,6 +125,9 @@ def from_var(context, value, expression):
         kind = context.get("kind")
         if kind and expression.startswith("kind."):
             expression = f"kinds.{kind['code']}.{expression[5:]}"
+        key = context.get("gaps", {}).get(expression)
+        if key and not any(re.match(r"plain\b", f) for f in filters):
+            return f"<!-- SET: {key} -->{value}<!-- /SET -->"
         where = f"vars.toml: {expression}"
     return f"<!-- FROM {where} -->{value}<!-- /FROM -->"
 
@@ -122,11 +135,24 @@ def from_var(context, value, expression):
 CODE_SPAN = re.compile(r"`[^`\n]*`")
 CODE_FENCE = re.compile(r"^([ \t]*)```[^\n]*\n.*?^[ \t]*```[ \t]*$", re.M | re.S)
 FROM_TEXT = re.compile(r"<!-- FROM ((?:(?!-->).)*) -->")
+SET_MARK = re.compile(r"<!-- SET: ([a-z][a-z0-9_.-]*) -->(.*?)<!-- /SET -->")  # not <key>, as text describes it
+
+
+class GapInCode(ValueError):
+    pass
 
 
 def marks_out_of_code(text):
     """Marks inside code would show as text in a preview and be copied with the code: put them around it instead -
-    on lines of their own around a fenced block, inline around a `code` span."""
+    on lines of their own around a fenced block, inline around a `code` span. A SET mark cannot move: its value is
+    what the install replaces - a gap inside code stops the build."""
+    for code in CODE_FENCE.finditer(text):
+        if SET_MARK.search(code[0]):
+            raise GapInCode(f"gap {SET_MARK.search(code[0])[1]} inside a code block - take it out of the code")
+    for code in CODE_SPAN.finditer(CODE_FENCE.sub("", text)):
+        if SET_MARK.search(code[0]):
+            raise GapInCode(f"gap {SET_MARK.search(code[0])[1]} inside `code` - take it out of the backticks")
+
     def fence(block):
         names = FROM_TEXT.findall(block[0])
         if not names:
@@ -174,6 +200,7 @@ def environment():
     env.filters["example"] = example
     env.filters["named"] = named
     env.filters["basename"] = lambda path: path.rstrip("/").rsplit("/", 1)[-1]
+    env.filters["plain"] = lambda value: value
     return env
 
 
@@ -233,7 +260,7 @@ def compile_all():
             context["kind"] = {**kinds[kind], "code": kind}
         try:
             text = marks_out_of_code(env.get_template(name).render(context))
-        except TemplateError as error:
+        except (TemplateError, GapInCode) as error:
             sys.exit(f"{name}: {error}")
         names = chain(env, name)
         sources = " + ".join(f"src/{n}" for n in names)
@@ -290,6 +317,28 @@ def mark(args):
     HASHES.write_text(json.dumps(hashes, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
 
 
+def gaps():
+    """Each English file must carry the SET marks of its build/ file: the same keys and values, in the same order."""
+    variables = tomllib.loads(VARS.read_text(encoding="utf-8"))
+    used, bad = set(), 0
+    for source, target in translations().items():
+        if not source.is_relative_to(BUILD):
+            continue
+        want = SET_MARK.findall(source.read_text(encoding="utf-8"))
+        used.update(key for key, _ in want)
+        if not target.exists():
+            continue
+        have = SET_MARK.findall(target.read_text(encoding="utf-8"))
+        if have != want:
+            bad += 1
+            print(f"differ    {name(target)}: build {want}, release {have}")
+    for key in sorted(set(variables.get("gaps", {}).values()) - used):
+        print(f"unused    gap {key}: no SET mark in build/")
+    print("gaps ok" if not bad else f"{bad} file(s) differ - translate them again, SET marks as they are")
+    if bad:
+        sys.exit(1)
+
+
 def main():
     command, args = (sys.argv[1], sys.argv[2:]) if len(sys.argv) > 1 else ("", [])
     if command == "compile" and not args:
@@ -300,6 +349,8 @@ def main():
         changed()
     elif command == "mark" and args:
         mark(args)
+    elif command == "gaps" and not args:
+        gaps()
     else:
         sys.exit(__doc__)
 

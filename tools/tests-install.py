@@ -1,0 +1,221 @@
+#!/usr/bin/env python3
+"""tests-install: put the test kit into a project, or update it there, with the project's values in the gaps.
+
+A gap is a value the project sets: in the kit files it stands between <!-- SET: <key> --> and <!-- /SET -->.
+The keys, their defaults and what they mean are in the kit's tests-settings.md; the project keeps its own copy in
+<docs>/tests-settings.md - its values are taken again on every update.
+
+The value of a key, first found wins:
+  1. key=value on the command line;
+  2. the project's <docs>/tests-settings.md, when there is one;
+  3. the kit's default.
+
+What goes where (the kit is the repository this script is in):
+  <kit>/release/**   -> <project>/<docs>/**   without README.md, hashes.json, skills/ai-build/, skills/tests-install/
+  <kit>/tools/*.py   -> <project>/tools/      without ai-build.py and this script
+  <project>/.claude/skills/<skill>  - a link to <project>/<docs>/skills/<skill>, for every kit skill, so that
+                                      Claude Code finds it; a junction on Windows and on a Windows drive under WSL,
+                                      a symlink elsewhere; a real folder of that name is left alone
+
+Usage:
+  python3 -I <kit>/tools/tests-install.py <project> [key=value ...] [--from=build] [--write]
+      without --write: only prints what it would do - new files, files it would overwrite, files already the same;
+      --from=build takes the Russian build/ instead of release/ (to check the kit itself)
+"""
+
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+KIT = Path(__file__).resolve().parent.parent
+SETTINGS = "tests-settings.md"
+SET_MARK = re.compile(r"<!-- SET: ([a-z][a-z0-9_.-]*) -->(.*?)<!-- /SET -->")  # not <key>, as text describes it
+SKIP_KIT = {"README.md", "hashes.json"}
+SKIP_KIT_DIRS = ("skills/ai-build/", "skills/tests-install/")
+SKIP_TOOLS = {"ai-build.py", "tests-install.py"}
+
+
+def fail(message):
+    sys.exit(f"tests-install: {message}")
+
+
+def gap_values(path):
+    """The values of the gaps in a file: key -> value; one key with two values is an error."""
+    values = {}
+    for key, value in SET_MARK.findall(path.read_text(encoding="utf-8")):
+        if values.setdefault(key, value) != value:
+            fail(f"{path}: {key} has two values, {values[key]} and {value}")
+    return values
+
+
+def kit_files(source):
+    """Kit file -> its path under <docs>, and tool -> its path under the project root."""
+    files = {}
+    for path in sorted(source.rglob("*")):
+        rel = path.relative_to(source).as_posix()
+        if path.is_file() and rel not in SKIP_KIT and not rel.startswith(SKIP_KIT_DIRS):
+            files[path] = ("docs", rel)
+    for path in sorted((KIT / "tools").glob("*.py")):
+        if path.name not in SKIP_TOOLS:
+            files[path] = ("tools", path.name)
+    return files
+
+
+def link_way(project):
+    """junction - Windows; wsl-junction - a Windows drive under WSL (Windows programs follow it too); symlink - else."""
+    if os.name == "nt":
+        return "junction"
+    try:
+        wsl = "microsoft" in Path("/proc/version").read_text(encoding="utf-8").lower()
+    except OSError:
+        wsl = False
+    return "wsl-junction" if wsl and str(project).startswith("/mnt/") else "symlink"
+
+
+def is_link(path):
+    """A symlink or a junction (a junction is a symlink under WSL; on Windows it resolves to another path)."""
+    if os.path.islink(path):
+        return True
+    return os.name == "nt" and path.exists() and os.path.normcase(os.path.realpath(path)) != os.path.normcase(path)
+
+
+def make_link(link, target, way):
+    link.parent.mkdir(parents=True, exist_ok=True)
+    if way == "junction":
+        import _winapi
+        _winapi.CreateJunction(str(target), str(link))
+    elif way == "wsl-junction":
+        def win(path):
+            done = subprocess.run(["wslpath", "-w", str(path)], capture_output=True, text=True, check=True)
+            return done.stdout.strip()
+        done = subprocess.run(["cmd.exe", "/c", "mklink", "/J", win(link), win(target)], cwd=link.parent,
+                              capture_output=True, text=True)
+        if done.returncode:
+            fail(f"mklink /J {link}: {done.stdout.strip()} {done.stderr.strip()}")
+    else:
+        os.symlink(os.path.relpath(target, link.parent), link)
+
+
+def remove_link(link):
+    """Only the link, never what it points to."""
+    try:
+        os.unlink(link)
+    except (IsADirectoryError, PermissionError):
+        os.rmdir(link)  # a junction on Windows
+
+
+def link_plan(project, docs, source):
+    """Kit skill -> (link, target, state): new, same, relink (a link to somewhere else), own (a real folder)."""
+    plan = []
+    for skill in sorted(p.name for p in (source / "skills").iterdir() if p.is_dir()):
+        if f"skills/{skill}/".startswith(SKIP_KIT_DIRS):
+            continue
+        link, target = project / ".claude" / "skills" / skill, project / docs / "skills" / skill
+        if not os.path.lexists(link):
+            state = "new"
+        elif is_link(link):
+            same = os.path.normcase(os.path.realpath(link)) == os.path.normcase(os.path.realpath(target))
+            state = "same" if same else "relink"
+        else:
+            state = "own"
+        plan.append((link, target, state))
+    return plan
+
+
+BUILD_MARK = r"<!-- (?:BUILD|FROM|/FROM)\b(?:(?!-->).)*-->"
+
+
+def filled(path, values):
+    """The text with the project's values in the gaps; a build/ file also loses its marks for the reader."""
+    text = path.read_text(encoding="utf-8").replace("\r\n", "\n")
+    text = re.sub(BUILD_MARK, "", re.sub(rf"^[ \t]*{BUILD_MARK}[ \t]*\n", "", text, flags=re.M))
+    return SET_MARK.sub(lambda m: f"<!-- SET: {m[1]} -->{values[m[1]]}<!-- /SET -->", text)
+
+
+def main():
+    args = sys.argv[1:]
+    write = "--write" in args
+    source_name = next((a.split("=", 1)[1] for a in args if a.startswith("--from=")), "release")
+    given = dict(a.split("=", 1) for a in args if "=" in a and not a.startswith("--"))
+    places = [a for a in args if "=" not in a and not a.startswith("--")]
+    unknown = [a for a in args if a.startswith("--") and a != "--write" and not a.startswith("--from=")]
+    if len(places) != 1 or unknown or source_name not in ("release", "build"):
+        sys.exit(__doc__)
+
+    project = Path(places[0]).resolve()
+    source = KIT / source_name
+    if not project.is_dir():
+        fail(f"no project folder {project}")
+    if not (source / SETTINGS).exists():
+        fail(f"no {source_name}/{SETTINGS} in the kit {KIT}")
+
+    defaults = gap_values(source / SETTINGS)
+    for key in given:
+        if key not in defaults:
+            fail(f"unknown key {key}; keys: {', '.join(defaults)}")
+    docs = given.get("docs")
+    if docs is None:
+        found = sorted(project.glob(f"*/{SETTINGS}"))
+        if len(found) > 1:
+            fail(f"several {SETTINGS}: {', '.join(str(p.relative_to(project)) for p in found)} - give docs=<folder>")
+        docs = found[0].parent.name if found else defaults["docs"]
+    own = project / docs / SETTINGS
+    project_values = gap_values(own) if own.exists() else {}
+    if project_values:
+        for key in defaults:
+            if key not in project_values and key not in given:
+                print(f"warning   {key} is not in {own.relative_to(project)} (its SET mark is gone?) - kit default")
+    values = {**defaults, **project_values, **given}
+    docs = values["docs"]
+    if not docs or "/" in docs or "\\" in docs or docs in (".", ".."):
+        fail(f"docs must be one folder right in the project root, not {docs!r}")
+
+    print(f"kit       {source}")
+    print(f"project   {project}")
+    print(f"settings  {'from ' + str(own.relative_to(project)) if project_values else 'new, kit defaults'}")
+    for key, value in values.items():
+        mark = "" if value == defaults[key] else f"   (default {defaults[key]})"
+        print(f"  {key} = {value}{mark}")
+
+    plan = {"new": [], "overwrite": [], "same": []}
+    for path, (where, rel) in kit_files(source).items():
+        target = project / (docs if where == "docs" else "tools") / rel
+        text = filled(path, values) if path.suffix == ".md" else None
+        if not target.exists():
+            state = "new"
+        elif text is not None:
+            state = "same" if target.read_text(encoding="utf-8").replace("\r\n", "\n") == text else "overwrite"
+        else:
+            state = "same" if target.read_bytes() == path.read_bytes() else "overwrite"
+        plan[state].append(target.relative_to(project).as_posix())
+        if write and state != "same":
+            target.parent.mkdir(parents=True, exist_ok=True)
+            if text is not None:
+                target.write_text(text, encoding="utf-8", newline="\n")
+            else:
+                target.write_bytes(path.read_bytes())
+
+    for state, names in plan.items():
+        print(f"{state:9} {len(names)}")
+        if state != "same":
+            for rel in names:
+                print(f"  {rel}")
+
+    way = link_way(project)
+    print(f"skill links in .claude/skills/ ({way}):")
+    for link, target, state in link_plan(project, docs, source):
+        rel = link.relative_to(project).as_posix()
+        note = {"new": "new", "same": "same", "relink": "relink (points elsewhere now)",
+                "own": "own folder - left alone, not linked"}[state]
+        print(f"  {rel:40} {note}")
+        if write and state in ("new", "relink"):
+            if state == "relink":
+                remove_link(link)
+            make_link(link, target, way)
+    print("written" if write else "nothing written - run again with --write")
+
+
+if __name__ == "__main__":
+    main()
