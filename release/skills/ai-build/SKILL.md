@@ -19,8 +19,11 @@ The root of the repository - three levels above the real skill folder (`readlink
   - `FROM vars.toml: <name>` and `/FROM` around a value - a value from `vars.toml`;
   - text outside `FROM` marks - from the first template in `BUILD`.
   The human says what to fix by `build/` -> we fix the place from the mark in `src/` -> `compile` at once.
-- `release/` - the English clean copy without marks, and `hashes.json`: from which text of `build/` (without marks)
-  each file was translated.
+- **Gap** - `<!-- SET: <key> -->value<!-- /SET -->`: a value the `tests-install` skill sets in a project; which
+  variables are gaps - `[gaps]` in `vars.toml`. The mark is not for reading but for the install: it is not mixed with
+  `FROM`, in the release it stays. A gap inside code - the build fails.
+- `release/` - the English clean copy without `BUILD` and `FROM` marks, with `SET` marks, and `hashes.json`: from which
+  text of `build/` (without marks) each file was translated.
 
 ## compile
 
@@ -45,15 +48,17 @@ and without a tag, do not ask.
    "yes".
 3. **Translation.** Every `new` and `changed` Russian file -> its English file, one to one: the same sections, items,
    table rows, order, code blocks; change nothing, do not shorten and do not retell. A `build/` file - without marks:
-   `python3 -I tools/ai-build.py strip build/<path>`. Style: plain words, ASCII punctuation (`-` instead of dashes,
+   `python3 -I tools/ai-build.py strip build/<path>`; the `SET` marks stay in it - carry them over as they are, do not
+   translate the key and the value. Style: plain words, ASCII punctuation (`-` instead of dashes,
    straight quotes). Labels that `tools/test-docs.py` reads (plan columns, issue fields, "Open") - exactly the
    English ones from the top of the script. Links to `doc/ru/` -> to `doc/en/`, to `build/` -> to `release/`, to
    `README.ru.md` -> to `README.md`; the link to the other language (`README.ru.md` <-> `README.md`, "Russian" written
    in Russian / "English") stays.
 4. After each translated file - `python3 -I tools/ai-build.py mark <Russian file>` (path from the root).
 5. `removed` -> delete the English file only after "yes".
-6. **Check:** `changed` is empty; no marks and no Cyrillic in `release/`, `doc/en/` and `README.md`, except the link
-   "Russian" (written in Russian) to `README.ru.md`
+6. **Check:** `changed` is empty; `python3 -I tools/ai-build.py gaps` - the `SET` marks in the English files are the
+   same as in `build/`; no `BUILD` or `FROM` marks and no Cyrillic in `release/`, `doc/en/` and `README.md`, except
+   the link "Russian" (written in Russian) to `README.ru.md`
    (`grep -rlP '\p{Cyrillic}|<!-- (BUILD|/?FROM)' release/ doc/en/ README.md`); links lead to existing files.
 7. **Summary for the human:** the files for the commit and the commit message `release: <what changed, briefly>`, with
    a version - `release <version>: ...`. The human does the commit and push; the tag `<version>` - also the human, and
@@ -61,11 +66,6 @@ and without a tag, do not ask.
 
 ## To projects
 
-Only on the human's word, separately from release. The kit in a project is a full copy, without links to
-ai-test-manager: the project does not need this repository.
-
-- `release/` -> `docs/` of the project, except `backend/` (README for people), `skills/ai-build/` and `hashes.json`;
-- `tools/test-docs.py`, `tools/mutation-check.py`, `tools/testmetrics.py` -> `tools/` of the project.
-
-Links in the files point to their neighbours, the root of a skill is three levels above its folder: in the copy
-everything works the same way. Say which files of the project change, and copy - only after "yes".
+Only on the human's word, separately from release - with the `tests-install` skill
+(`release/skills/tests-install/SKILL.md`): it copies the kit and puts the project's values into the gaps. The kit in a
+project is a full copy, without links to ai-test-manager: the project does not need this repository.

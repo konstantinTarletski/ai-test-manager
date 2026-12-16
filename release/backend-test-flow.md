@@ -17,6 +17,7 @@ real skill folder (`readlink -f`): the ai-test-manager repository or the project
 `--note` - in single quotes; every `close` - with `--links=<part docs>`: the script fixes the links to the renamed file
 in all `.md` files of this folder. Closed documents are not edited - only the links to renamed files, and the script
 fixes those.
+A file with this name already exists but was not made by the skill - ask the human, do not overwrite it.
 
 ### 0.1 Main file - `MAIN`
 
@@ -120,6 +121,8 @@ How we plan the work - "3.3". One is active - without `-success` and `-invalid`.
 - **Key parts and main paths** - the `KEY-PARTS` list ("0.4") is ready: without it the coverage of key parts cannot be
   counted and it is unclear what to do first; critical first.
 - **Test repository** - `REPO`; none - the human creates it, AI does not create repositories.
+- **The human leaves, AI works alone** -> before they leave, all questions and permissions in one list, each with the
+  recommended option.
 
 ## 2. Analysis
 
@@ -180,7 +183,9 @@ step 0 is short: coverage "0 of N", an estimate of hours for everything, the mai
    mocks of external systems (own services - only as an exception), Testcontainers, scheduled jobs off. Tests of
    generated code - mark for deletion (`RULES -> 4. Filters -> 4.2`).
 
-**No tests yet** - step 1 is different: what the tests cannot run without, and the skeleton.
+**No tests yet** (not a single test in the part repository) - step 1 is different: what the tests cannot run without,
+and the skeleton.
+A skeleton or tests made without the rules is not "no tests yet": the usual step 1, we check them against the rules.
 
 **Step 2. Findings of code checks** - there are reports of a code check for vulnerabilities -> a test for every
 finding of high and medium importance; low ones - not by default. The code may not be changed ("1. Before you
@@ -247,5 +252,8 @@ Skill `/tests-quality backend <QUALITY>`.
 - 16 criteria - "before" and "with rules"; what got worse - highlighted. The "self" score (what an "improve the
   tests" request without the rules would give) - only on request.
 - A link to the result - in the main file ("0.1").
-- This is only analysis: not caught (a surviving mutant, an old bug) -> only into the result, tests are not rewritten.
+- The check itself is only analysis: not caught (a surviving mutant, an old bug) -> into the result, tests are not
+  rewritten during the check.
+- What the check found can be reworked - what we consider needed: in a separate plan ("3.3") and a separate commit.
+  In the main file ("0.1") - a separate item: what was reworked after the final check and what the result is.
 - There were no tests at the start -> there is no "before": only "with rules".

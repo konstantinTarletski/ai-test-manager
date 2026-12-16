@@ -37,20 +37,22 @@ table:
 |---|---|---|---|
 | 1 | Structure | tests are in clear places, there are shared bases: base classes, page classes, helpers | `testmetrics.py`: the share of tests in the package of their class, base classes; reading |
 | 2 | Order | the same things are named and checked the same way, no copies of files and data | `testmetrics.py`: the share of the main name scheme, copies of resources and test bodies, disabled tests |
-| 3 | Run time | how long all the tests take | the time of the test job in CI, a full local build |
+| 3 | Run time | how long all the tests take | a full local build |
 | 4 | Clarity | a test shows what it checks and why it failed | a sample of 20-30 tests per point: the name names the method, the case and the result; the check is clear |
 | 5 | Ease of change | a code change does not break dozens of tests for no reason | `testmetrics.py`: the share of unit tests with call checks (`verify`); shared data for many classes; copies |
 | 6 | Ease of a new test | a new test is written in a ready structure, without long setup | `testmetrics.py`: the median of setup lines; base classes; the section "how tests are written" in the main file |
 | 7 | No empty tests | no tests that pass without checking anything | `testmetrics.py`: tests without a check and with only "not null" or "answer 200"; found and fixed |
 | 8 | Real bugs | the tests found errors in the code, not only "green" | the project issues list: how many real bugs, how many about access rights and data; none fixed silently |
 | 9 | Stability | the result does not depend on the run, the order and the day | repeated runs, random order, calls of the current time, skipped tests |
-| 10 | Honest result | a test failed - a red result: of the build or of the run | `ignoreFailures` and the like, how many failing and skipped tests hid behind a green build, what runs in CI |
+| 10 | Honest result | a test failed - a red result: of the build or of the run | `ignoreFailures` and the like, how many failing and skipped tests hid behind a green build |
 | 11 | Close to real | the real application, database and access rights; mocks only for external systems | how the integration tests start; `testmetrics.py`: mocks of own beans in integration tests |
 | 12 | Important checked | the main paths are checked from start to end - as a chain of calls or through the screens | the main paths from the project's `KEY-PARTS` (keys - `documents.md`; how to make it - skill [`/tests-key-parts`](skills/tests-key-parts/SKILL.md)): how many are checked as a chain |
 | 13 | Security | access rights and login are checked | security check findings that have a test; access rights tests |
 | 14 | Tests catch errors | a test notices when a small error is put into the code | mutation testing, below |
 | 15 | Would catch past bugs | real past bugs would not get through | reverted fixes, below |
 | 16 | What next is clear | it can be handed to the team: what is covered, what is not, which bugs | the main file, issues with a "Tests:" line and a fix, key parts |
+
+CI is not part of the score.
 
 ## Metrics from git
 

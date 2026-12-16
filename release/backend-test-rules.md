@@ -8,10 +8,11 @@ Document keys and their paths - `documents.md`.
 The norms are for unit tests, by lines of code; generated code (Lombok methods and the code of generators like
 MyBatis included) and outside libraries copied into the project are not counted.
 
-- **1.1** Overall - 60% or more.
-- **1.2** Business logic - 80% or more.
+- **1.1** Overall - <!-- SET: backend.norm.unit -->60<!-- /SET -->% or more.
+- **1.2** Business logic - <!-- SET: backend.norm.business -->80<!-- /SET -->% or more.
 - **1.3** Key parts of the system, scheduled jobs included (critical and major; the list - `KEY-PARTS`, skill
-  `/tests-key-parts`) - 80% or more in each class with their logic, always a success path and an error path.
+  `/tests-key-parts`) - <!-- SET: backend.norm.key-parts -->80<!-- /SET -->% or more in each class with their logic,
+  always a success path and an error path.
 
 ## 2. General
 

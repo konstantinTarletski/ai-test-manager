@@ -42,7 +42,7 @@ table:
 | 6 | Ease of a new test | a new test is written in a ready structure, without long setup | login and data - by ready helpers, data - through the API; a new test needs no setup of its own |
 | 7 | No empty tests | no tests that pass without checking anything | tests without a check of the result on the screen: only navigation and clicks |
 | 8 | Real bugs | the tests found errors in the code, not only "green" | the project issues list: how many issues have a "Tests:" line that points to an e2e test |
-| 9 | Stability | the result does not depend on the run, the order and the day | the whole suite 10 times in a row, in parallel in several workers, without retries (`--repeat-each=10`, `--fully-parallel`, `--workers`, `--retries=0`): Playwright has no random order, the parallel run changes the order; hard pauses (`waitForTimeout`) |
+| 9 | Stability | the result does not depend on the run, the order and the day | the whole suite 10 times in a row, in parallel in several workers, without retries (`--repeat-each=10`, `--fully-parallel`, `--workers`, `--retries=0`): Playwright has no random order, the parallel run changes the order; a test needs a new environment (one-time data) - 10 full runs with the environment from scratch; hard pauses (`waitForTimeout`) |
 | 10 | Honest result | a test failed - a red result: of the build or of the run | retries that hide a failure (`retries` without `--fail-on-flaky-tests`); `skip` and `fixme` without a reason |
 | 11 | Close to real | the real application, database and access rights; mocks only for external systems | the environment from scratch with one command; real frontend, backend, database and login; project data (`SEED`); mocks only for external systems |
 | 12 | Important checked | the main paths are checked from start to end - as a chain of calls or through the screens | the main paths from `KEY-PARTS`: how many are walked from start to end; branches that backend tests already check are not repeated |
@@ -50,6 +50,8 @@ table:
 | 14 | Tests catch errors | a test notices when a small error is put into the code | breakages on critical paths, below |
 | 15 | Would catch past bugs | real past bugs would not get through | reverted fixes, below |
 | 16 | What next is clear | it can be handed to the team: what is covered, what is not, which bugs | the main file, issues with a "Tests:" line, main paths: which are walked, which are not |
+
+CI is not part of the score.
 
 ## Breakages - criterion 14
 

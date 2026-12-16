@@ -11,7 +11,8 @@ The value of a key, first found wins:
   3. the kit's default.
 
 What goes where (the kit is the repository this script is in):
-  <kit>/release/**   -> <project>/<docs>/**   without README.md, hashes.json, skills/ai-build/, skills/tests-install/
+  <kit>/release/**   -> <project>/<docs>/**   without README.md (any folder), hashes.json, skills/ai-build/,
+                                              skills/tests-install/
   <kit>/tools/*.py   -> <project>/tools/      without ai-build.py and this script
   <project>/.claude/skills/<skill>  - a link to <project>/<docs>/skills/<skill>, for every kit skill, so that
                                       Claude Code finds it; a junction on Windows and on a Windows drive under WSL,
@@ -32,7 +33,7 @@ from pathlib import Path
 KIT = Path(__file__).resolve().parent.parent
 SETTINGS = "tests-settings.md"
 SET_MARK = re.compile(r"<!-- SET: ([a-z][a-z0-9_.-]*) -->(.*?)<!-- /SET -->")  # not <key>, as text describes it
-SKIP_KIT = {"README.md", "hashes.json"}
+SKIP_KIT = {"README.md", "hashes.json"}  # file names, in any folder: a README of the kit is for its repository
 SKIP_KIT_DIRS = ("skills/ai-build/", "skills/tests-install/")
 SKIP_TOOLS = {"ai-build.py", "tests-install.py"}
 
@@ -55,7 +56,7 @@ def kit_files(source):
     files = {}
     for path in sorted(source.rglob("*")):
         rel = path.relative_to(source).as_posix()
-        if path.is_file() and rel not in SKIP_KIT and not rel.startswith(SKIP_KIT_DIRS):
+        if path.is_file() and path.name not in SKIP_KIT and not rel.startswith(SKIP_KIT_DIRS):
             files[path] = ("docs", rel)
     for path in sorted((KIT / "tools").glob("*.py")):
         if path.name not in SKIP_TOOLS:

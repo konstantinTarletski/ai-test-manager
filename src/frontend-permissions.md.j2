@@ -1,0 +1,41 @@
+{% extends "_permissions.md.j2" %}
+{# Фронтенд — «реализация» общих разрешений: только свои блоки, остальное — из _permissions.md.j2. #}
+
+{% block title %} для фронтенда{% endblock %}
+
+{% block who %}писал фронтенд-тесты{% endblock %}
+
+{% block status %}Собрано по бэкенду и e2e, на фронтенде ещё не работало{% endblock %}
+
+{% block tests %}фронтенд-тесты{% endblock %}
+
+{% block allow_build %}
+      "Bash(npm ci)", "Bash(npm test*)", "Bash(npm run *)", "Bash(npx vitest *)",
+{% endblock %}
+
+{% block edits %}помощники тестов, настройки раннера{% endblock %}
+
+{% block allow_build_notes %}
+- `npm ci` — зависимости; `npm test`, `npx vitest` — тесты и покрытие; `npm run *` — сборка и другие скрипты из
+  `package.json`. Тестам — свой скрипт `test` в `package.json` (**пример:** Angular — `ng test`).
+- Новая зависимость тестов (`npm install -D …`) — один раз, по разрешению человека: команды в `allow` нет.
+{% endblock %}
+
+{% block quality_allow %}
+"Bash(python3 -I */tools/mutation-check.py *)"
+{% endblock %}
+
+{% block quality_notes %}
+- Скрипт mutation testing: мутант по одному, прогон тестов, подсчёт пойманных; в клоне — `npm ci`.
+{% endblock %}
+
+{% block commit_after %}всех тестов и сборки фронтенда{% endblock %}
+
+{% block deny_notes %}
+- `.env` — секреты, AI их не читает.
+{% endblock %}
+
+{% block dont_give %}
+- `Bash(npx *)`, `Bash(npm install *)`, `Bash(curl *)`, `Bash(python3 *)` целиком — это любая программа, любой пакет
+  или любой запрос наружу. Разрешать по одной команде, как выше.
+{% endblock %}

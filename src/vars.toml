@@ -34,10 +34,14 @@ STAND = "<REPO[e2e]>/stand/"
 [gaps]
 docs_folder = "docs"
 "kinds.backend.docs_folder" = "docs.backend"
+"kinds.frontend.docs_folder" = "docs.frontend"
 "kinds.e2e.docs_folder" = "docs.e2e"
 "kinds.backend.norm.unit" = "backend.norm.unit"
 "kinds.backend.norm.business" = "backend.norm.business"
 "kinds.backend.norm.key_parts" = "backend.norm.key-parts"
+"kinds.frontend.norm.unit" = "frontend.norm.unit"
+"kinds.frontend.norm.logic" = "frontend.norm.logic"
+"kinds.frontend.norm.key_parts" = "frontend.norm.key-parts"
 
 [kinds.backend]
 title = "Бэкенд-тесты"
@@ -48,6 +52,17 @@ docs_folder = "docs"
 [kinds.backend.norm]
 unit = 60
 business = 80
+key_parts = 80
+
+[kinds.frontend]
+title = "Фронтенд-тесты"
+# <docs части> фронтенда по умолчанию: tests-settings.md. Пропуск ([gaps]).
+docs_folder = "docs"
+
+# Нормы покрытия фронтенда, % строк TypeScript: правила (1. Покрытие). Пропуски.
+[kinds.frontend.norm]
+unit = 60
+logic = 80
 key_parts = 80
 
 [kinds.e2e]

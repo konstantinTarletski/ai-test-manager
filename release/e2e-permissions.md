@@ -76,6 +76,8 @@ git). Permissions - in `permissions.allow`, denials - in `permissions.deny`; a d
 - Push, rollback and deletion - only the human.
 - `.env` - logins and passwords of the environment; `playwright/.auth/` - the saved login session. AI does not read
   them.
+- The `.env.*` deny also covers `.env.example`: AI writes new variables into the main file (`MAIN`), the human moves
+  them into the example.
 
 ## What not to give
 

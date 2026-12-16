@@ -14,16 +14,22 @@ Every branch and every error is checked by unit and integration tests; e2e - the
   backend tests.
 - **1.3** Inside a path - a successful pass and the main errors that the user sees; the other branches - in backend
   tests.
+- **1.4** Permissions: for each role of the main paths - a test that other users' data is not visible in lists and
+  does not open by a direct address.
+- **1.5** A variant of a main path where a bug the user saw was fixed before - its own test.
 
 ## 2. General
 
 - **2.1** One test - one user scenario; steps - `test.step` with the name of the path step.
 - **2.2** A test does not depend on other tests or on the run order.
 - **2.3** No fixed pauses (`waitForTimeout`, `sleep`): we wait for what must appear on the screen.
-- **2.4** A test does not fail randomly; failed randomly - fix it at once, do not add retries instead of a fix.
+- **2.4** A test does not fail randomly; failed randomly - fix it at once, do not add retries instead of a fix. The
+  cause is in the product -> to the issues list; a workaround in the test - only by the human's decision.
 - **2.5** No disabled tests (`test.skip`, `test.fixme`) without a reason in the main file.
 - **2.6** Failed - a screenshot, a video and a trace are kept.
-- **2.7** Found a bug - we do not fix the code: the test pins how it is now, the bug goes to the issues list.
+- **2.7** Found a bug - we do not fix the code: the test pins how it is now, the bug goes to the issues list. A bug that
+  an e2e test cannot pin reliably (**example:** a race of two saves) - to the issues list, in the "Tests:" line - which
+  test would pin it.
 - **2.8** One test suite, two environments: own environment (4a) - the whole suite, creating, changing and deleting
   are allowed; shared environment (4b) - only smoke tests, read only.
 - **2.9** Addresses of the environments, logins and passwords - in environment variables, not in the code.
@@ -31,9 +37,11 @@ Every branch and every error is checked by unit and integration tests; e2e - the
 ## 3. Elements and checks
 
 - **3.1** We find an element by what the user sees: role and label (`getByRole`, `getByLabel`, `getByText`).
-  CSS classes and XPath - only if there is no other way, with a comment why.
+  CSS classes and XPath - only if there is no other way, with a comment why. An element without a role and a label -
+  an issue in `ISSUES[frontend]`.
 - **3.2** We check the result that the user sees: table rows, values, a message, a new status - not
-  only "the page opened".
+  only "the page opened". What the server saves we check after a new search or opening, not in the row the screen
+  changed by itself.
 - **3.3** Checks - ones that wait by themselves (`expect(...).toBeVisible()`, `toHaveText`), not a one-time read of a
   value.
 
