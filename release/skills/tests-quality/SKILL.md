@@ -14,7 +14,7 @@ Parameters - the test kind (`backend`, `e2e` or `frontend`) and the path of the 
    the whole method and follow it, for the test kind from the parameter.
 2. Take the start point from the project's main test file; none - ask. The end point - the current commit of the
    working branch.
-3. Before heavy runs (mutation testing, full builds) - say how long it will take and wait for "yes". Runs - only in
-   clones (`git clone --shared`), do not touch the working copy.
+3. Long runs (mutation testing, full builds) - as decided in the flow, "1. Before you start"; not decided - say how
+   long it will take and wait for "yes". Runs - only in clones (`git clone --shared`), do not touch the working copy.
 4. The result - into the file from the parameter, as the "Where to write" section of the method says. The list for
    the commit - only when asked.

@@ -122,6 +122,10 @@ How we plan the work - "3.3". One is active - without `-success` and `-invalid`.
 - **Key parts and main paths** - the `KEY-PARTS` list ("0.4") is ready: without it the coverage of key parts cannot be
   counted and it is unclear what to do first; critical first.
 - **Test repository** - `REPO`; none - the human creates it, AI does not create repositories.
+- **Long runs** - the last step ("3.1") and the quality check ("4"): one error at a time in a copy of the code, all
+  tests after each. How long - the number of errors x the time of one full run; no tests yet - a rough estimate,
+  after the first runs - make it exact in the main file. The human decides before the start: do it without them or
+  wait for "yes".
 - **The human leaves, AI works alone** -> before they leave, all questions and permissions in one list, each with the
   recommended option.
 - **Data** - whether the project has test data (`SEED`) and whether it is enough for the main paths
@@ -259,8 +263,8 @@ Skill `/tests-quality e2e <QUALITY>`.
 - 16 criteria - "before" and "with rules"; what got worse - highlighted. The "self" score (what an "improve the
   tests" request without the rules would give) - only on request.
 - A link to the result - in the main file ("0.1").
-- Errors in the code (criterion 14) - new ones, not from the last step ("3.1"): chosen by the code, without opening
-  the tests.
+- Breakages (criterion 14) - new ones, not from the last step ("3.1"): chosen by the code, without opening the
+  tests.
 - The check is the last thing: not caught (a surviving mutant, an old bug) -> into the result and into "what to do
   next", no tests are added after the check.
 - There were no tests at the start -> there is no "before": only "with rules".
