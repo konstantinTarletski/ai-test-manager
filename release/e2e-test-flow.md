@@ -19,6 +19,9 @@ in all `.md` files of this folder. Closed documents are not edited - only the li
 fixes those.
 A file with this name already exists but was not made by the skill - ask the human, do not overwrite it.
 
+Numbers - in one place: coverage, the number of tests and the run time - in the main file ("0.1"), the quality score -
+in the quality file ("0.5"); in the other documents - a link to them, not the number.
+
 ### 0.1 Main file - `MAIN`
 
 Skill `/tests-main <MAIN> <PLAN> <VIOLATIONS>`; key and path - [`documents.md` -> 1.2 Tests](documents.md#12-tests).

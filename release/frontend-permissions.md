@@ -16,7 +16,7 @@ git). Permissions - in `permissions.allow`, denials - in `permissions.deny`; a d
     "defaultMode": "acceptEdits",
     "additionalDirectories": ["<part repository>"],
     "allow": [
-      "Bash(npm ci)", "Bash(npm test*)", "Bash(npm run *)", "Bash(npx vitest *)",
+      "Bash(npm ci)", "Bash(npm test*)", "Bash(npm run *)", "Bash(npx vitest *)", "Bash(npx jest *)",
       "Bash(python3 -I */tools/frontend-coverage.py *)",
       "Bash(git status*)", "Bash(git log *)", "Bash(git diff *)", "Bash(git show *)", "Bash(git branch *)",
       "Bash(git ls-files *)", "Bash(git ls-tree *)", "Bash(git cat-file *)", "Bash(git rev-parse *)",
@@ -31,7 +31,7 @@ git). Permissions - in `permissions.allow`, denials - in `permissions.deny`; a d
 ```
 
 - `acceptEdits` - file edits without asking: tests, test helpers, runner settings, test documents.
-- `npm ci` - dependencies; `npm test`, `npx vitest` - tests and coverage; `npm run *` - the build and other scripts
+- `npm ci` - dependencies; `npm test`, `npx vitest`, `npx jest` - tests and coverage; `npm run *` - the build and other scripts
   from `package.json`. The tests get their own `test` script in `package.json` (**example:** Angular - `ng test`).
 - A new test dependency (`npm install -D ...`) - once, with the human's permission: the command is not in `allow`.
 - `frontend-coverage.py` - coverage numbers from the runner's report: overall, logic, key parts.

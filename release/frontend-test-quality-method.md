@@ -60,10 +60,11 @@ CI is not part of the score.
   fair.
 - **Which mutants:** a boundary (`>` -> `>=`), a reversed display or availability condition, a dropped field or access
   check, a wrong field in a request to the backend, a dropped filter. A mutant must build: the script does not tell a
-  TypeScript build error from a failed test.
+  TypeScript build error from a failed test. Mutants also in the screen markup (template, JSX), not only in the
+  logic; some drawn at random: by a script from the code, with a fixed seed.
 - **Where to write it:** into the config `tools/mutation-check/<repo>.json` in the place where you keep the project
   documentation: the test command, the folder with the results in JUnit XML (**example:** Vitest - the `junit`
-  report) and the list of mutants (`id`, `file`, `from` - the exact text, `to`, `what`).
+  report, Jest - the `jest-junit` reporter) and the list of mutants (`id`, `file`, `from` - the exact text, `to`, `what`).
 - **How to run:** a clone for each point (`git clone --shared <repo> <dir>`, `git -C <dir> checkout <commit>`), in the
   clone - `npm ci`; do not touch the working copy:
 

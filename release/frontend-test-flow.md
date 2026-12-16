@@ -19,6 +19,9 @@ in all `.md` files of this folder. Closed documents are not edited - only the li
 fixes those.
 A file with this name already exists but was not made by the skill - ask the human, do not overwrite it.
 
+Numbers - in one place: coverage, the number of tests and the run time - in the main file ("0.1"), the quality score -
+in the quality file ("0.5"); in the other documents - a link to them, not the number.
+
 ### 0.1 Main file - `MAIN`
 
 Skill `/tests-main <MAIN> <PLAN> <VIOLATIONS>`; key and path - [`documents.md` -> 1.2 Tests](documents.md#12-tests).
@@ -137,7 +140,9 @@ How we plan the work - "3.3". One is active - without `-success` and `-invalid`.
 
    With the runner's tool (`RULES -> 6. Recommended technologies -> 6.1`); generated code and copied libraries are
    excluded in its settings, the list of exclusions - in the main file ("0.1", "How we write tests here").
-   Numbers - by the script from the runner's report `coverage-summary.json` (**example:** Vitest - report
+   The report has all code files, not only those the tests loaded (**example:** Jest - `collectCoverageFrom`,
+   Vitest - `coverage.include`).
+   Numbers - by the script from the runner's report `coverage-summary.json` (**example:** Vitest and Jest - report
    `json-summary`): `python3 -I <root>/tools/frontend-coverage.py <config> <coverage-summary.json>`, `--files` - the
    key part files below the norm. The config - `tools/frontend-coverage/<repo>.json` where you keep the project
    documentation: which files are wiring, which components only show data, which files belong to key parts; the
@@ -215,8 +220,8 @@ main paths, critical first: if time runs out, the important part is done.
   Which errors - only these:
   - mutants - 2 in each critical file from `KEY-PARTS`, the kinds - in the quality method (criterion 14);
   - common to all screens - one error on each screen of the main paths: the links at the top of the page, the
-    "please wait" sign, the protection from sending twice, a request error; errors also in the templates, not only
-    in `.ts`;
+    "please wait" sign, the protection from sending twice, a request error; errors also in the screen markup
+    (template, JSX), not only in the logic;
   - past bugs - revert each fix from the git history that is still in the code and reverts with one change
     (criterion 15).
 - Done: each error from this list is caught by a test. Not caught, but the user will not notice it or a test cannot

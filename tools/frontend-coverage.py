@@ -14,7 +14,9 @@ Usage:
     plain       regular expressions: components that only show data, without conditions and actions
     key         regular expressions: files of the key parts (critical and major in KEY-PARTS); default - all code
     not_key     regular expressions: code that is not a key part (minor parts, files without a part)
-    test        the suffix of a test file next to its file; default ".spec.ts"
+    test        the suffix of a test file, the file's own extension replaced by it ("x.component.ts" ->
+                "x.component.spec.ts", "Form.jsx" -> "Form.test.jsx" with ".test.jsx"); the test file is next to
+                its file or in the folder "__tests__" beside it; default ".spec.ts"
   A file name is its path from "src"; a regular expression matches any part of it.
 - --files: the key part files below the norm, the lowest first.
 
@@ -80,7 +82,14 @@ def main():
     logic = [n for n in code if n not in components]
     key = [n for n in code if key_part(n) and not not_key(n) and files[n][1]]
     with_logic = [n for n in components if not plain(n)]
-    own_test = [n for n in with_logic if os.path.exists(root + re.sub(r'\.ts$', test_suffix, n))]
+
+    def has_own_test(name):
+        stem = re.sub(r'\.[cm]?[jt]sx?$', '', name)
+        folder, base = os.path.split(stem)
+        tests = (stem + test_suffix, os.path.join(folder, '__tests__', base + test_suffix))
+        return any(os.path.exists(root + t) for t in tests)
+
+    own_test = [n for n in with_logic if has_own_test(n)]
     in_screen = [n for n in with_logic if n not in own_test and at_norm(n)]
     low = sorted((files[n][0] / files[n][1], n) for n in key if not at_norm(n))
 

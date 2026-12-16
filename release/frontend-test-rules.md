@@ -52,7 +52,8 @@ the project are not counted.
 - **4.1** A service, utility, converter, field check - a plain test, without rendering: the rule and all its variants -
   boundaries, empty values, errors.
 - **4.2** Requests to the backend - through a fake backend (6.3): address, method, parameters and body of the request;
-  parsing of the response and the errors.
+  parsing of the response and the errors. The backend response in a test - by the contract or the backend code: the
+  names and types of the fields as there.
 - **4.3** Settings the screen depends on (the set of form fields by document type, role permissions) - every setting:
   which fields, which are required, which are read only.
 - **4.4** Route guards and request interceptors - what they let through, what not and where they send.
@@ -67,6 +68,8 @@ the project are not counted.
 - **5.3** Requests to the backend and other things external to the component - fake; child components - real.
 - **5.4** A component that only shows data, without conditions and actions - no test of its own.
 - **5.5** Translations: a key exists in all languages - one test for all translation files, not a test per component.
+- **5.6** What every screen has - checked on every screen: the links at the top of the page, the "please wait" sign,
+  the protection from sending twice, a request error, what stays on the screen after leaving and coming back.
 
 ## 6. Recommended technologies
 
