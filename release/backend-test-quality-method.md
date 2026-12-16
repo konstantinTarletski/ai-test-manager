@@ -89,10 +89,14 @@ and Gradle; for another project fix the patterns at the start of the file.
 
 ## Reverted fixes of past bugs - criterion 15
 
-- 5 fixes of past bugs from the git history before the start point: a ticket key, "fix", "viga", NPE. Better in key
-  parts. A fix fits if it can be reverted by one change in the current code.
+- 5 fixes of past bugs in the critical parts from `KEY-PARTS`. Where to look and how to pick - AI decides (example:
+  the git history before the start point - a ticket key, "fix", "viga", NPE). A fix fits if it can be reverted by one
+  change in the current code. None found - the criterion is not scored, the reason goes into the result.
 - The revert is written as a mutant (`B1`-`B5`) into the same config, the run is the same.
 - The score - the same way, by the share caught.
+- The last step of the flow reverts all past fixes and adds tests for them -> after it the check shows nothing. How
+  to keep the check honest - AI decides and writes into the result how it did it (example: run 5 drawn at random at
+  the start of the last step, before the new tests).
 
 ## Where to write
 
