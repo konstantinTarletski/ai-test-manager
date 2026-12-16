@@ -213,8 +213,6 @@ main paths, critical first: if time runs out, the important part is done.
 - Done: each error from this list is caught by a test. Not caught, but the user will not notice it or a test cannot
   catch it -> a line in the plan with the reason.
 
-Where to write and how to run - the quality method.
-
 ### 3.2 Rules for all steps
 
 - **Before any test work - a row in the plan ("3.3")**, and then we follow it. Something is agreed: within the plan -
@@ -259,8 +257,8 @@ The plan file - skill, creating, renaming, deleting - "0.6".
 
 ## 4. Checking quality
 
-The work is finished - all steps are done ("3.1"), the goals are reached -> the quality analysis once more, with the
-same measure as in "2. Analysis" -> 5: the "with rules" point.
+The work is finished - all steps are done, the last one too ("3.1"), the goals are reached -> the quality analysis
+once more, with the same measure as in "2. Analysis" -> 5: the "with rules" point.
 Skill `/tests-quality backend <QUALITY>`.
 
 - 16 criteria - "before" and "with rules"; what got worse - highlighted. The "self" score (what an "improve the
