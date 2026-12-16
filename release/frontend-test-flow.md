@@ -132,7 +132,12 @@ How we plan the work - "3.3". One is active - without `-success` and `-invalid`.
 2. We measure coverage. We compare with these numbers after every full run.
 
    With the runner's tool (`RULES -> 6. Recommended technologies -> 6.1`); generated code and copied libraries are
-   excluded in its settings, the list of exclusions - in the main file ("0.1", "How we write tests here"). Numbers:
+   excluded in its settings, the list of exclusions - in the main file ("0.1", "How we write tests here").
+   Numbers - by the script from the runner's report `coverage-summary.json` (**example:** Vitest - report
+   `json-summary`): `python3 -I <root>/tools/frontend-coverage.py <config> <coverage-summary.json>`, `--files` - the
+   key part files below the norm. The config - `tools/frontend-coverage/<repo>.json` where you keep the project
+   documentation: which files are wiring, which components only show data, which files belong to key parts; the
+   fields - at the start of the script [tools/frontend-coverage.py](../tools/frontend-coverage.py).
 
    1. overall;
    2. logic;
@@ -198,6 +203,23 @@ main paths, critical first: if time runs out, the important part is done.
 - Step 4 - component tests: `RULES -> 5. Component tests`; permissions on the screen (1.4), variants where bugs were
   before (1.5).
 
+**Last step. Do the tests catch errors**
+- Condition: the goals of all steps are reached.
+- Goal: check whether the tests catch errors, and where they do not - fix the tests or add new ones.
+- How: in a copy of the code (a clone of the repository) put in one error at a time, all tests after each. No test
+  failed -> fix an existing test, if that is simpler, or add one new test that catches it; the coverage does not drop.
+  Which errors - only these:
+  - mutants - 2 in each critical file from `KEY-PARTS`, the kinds - in the quality method (criterion 14);
+  - common to all screens - one error on each screen of the main paths: the links at the top of the page, the
+    "please wait" sign, the protection from sending twice, a request error; errors also in the templates, not only
+    in `.ts`;
+  - past bugs - revert each fix from the git history that is still in the code and reverts with one change
+    (criterion 15).
+- Done: each error from this list is caught by a test. Not caught, but the user will not notice it or a test cannot
+  catch it -> a line in the plan with the reason.
+
+Where to write and how to run - the quality method.
+
 ### 3.2 Rules for all steps
 
 - **Before any test work - a row in the plan ("3.3")**, and then we follow it. Something is agreed: within the plan -
@@ -248,8 +270,8 @@ Skill `/tests-quality frontend <QUALITY>`.
 - 16 criteria - "before" and "with rules"; what got worse - highlighted. The "self" score (what an "improve the
   tests" request without the rules would give) - only on request.
 - A link to the result - in the main file ("0.1").
-- The check itself is only analysis: not caught (a surviving mutant, an old bug) -> into the result, tests are not
-  rewritten during the check.
-- What the check found can be reworked - what we consider needed: in a separate plan ("3.3") and a separate commit.
-  In the main file ("0.1") - a separate item: what was reworked after the final check and what the result is.
+- Errors in the code (criterion 14) - new ones, not from the last step ("3.1"): chosen by the code, without opening
+  the tests.
+- The check is the last thing: not caught (a surviving mutant, an old bug) -> into the result and into "what to do
+  next", no tests are added after the check.
 - There were no tests at the start -> there is no "before": only "with rules".

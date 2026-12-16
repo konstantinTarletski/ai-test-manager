@@ -17,6 +17,7 @@ git). Permissions - in `permissions.allow`, denials - in `permissions.deny`; a d
     "additionalDirectories": ["<part repository>"],
     "allow": [
       "Bash(npm ci)", "Bash(npm test*)", "Bash(npm run *)", "Bash(npx vitest *)",
+      "Bash(python3 -I */tools/frontend-coverage.py *)",
       "Bash(git status*)", "Bash(git log *)", "Bash(git diff *)", "Bash(git show *)", "Bash(git branch *)",
       "Bash(git ls-files *)", "Bash(git ls-tree *)", "Bash(git cat-file *)", "Bash(git rev-parse *)",
       "Bash(git grep *)", "Bash(git blame *)",
@@ -33,6 +34,7 @@ git). Permissions - in `permissions.allow`, denials - in `permissions.deny`; a d
 - `npm ci` - dependencies; `npm test`, `npx vitest` - tests and coverage; `npm run *` - the build and other scripts
   from `package.json`. The tests get their own `test` script in `package.json` (**example:** Angular - `ng test`).
 - A new test dependency (`npm install -D ...`) - once, with the human's permission: the command is not in `allow`.
+- `frontend-coverage.py` - coverage numbers from the runner's report: overall, logic, key parts.
 - git - read only: history, diffs, the files of a commit.
 - `test-docs.py` - test documents: names, renames, the "Total" of a plan.
 - The repository is on a Windows disk and the work goes from WSL -> the same for Windows git:

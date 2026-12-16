@@ -11,6 +11,7 @@
 
 {% block allow_build %}
       "Bash(npm ci)", "Bash(npm test*)", "Bash(npm run *)", "Bash(npx vitest *)",
+      "Bash(python3 -I */tools/frontend-coverage.py *)",
 {% endblock %}
 
 {% block edits %}помощники тестов, настройки раннера{% endblock %}
@@ -19,6 +20,7 @@
 - `npm ci` — зависимости; `npm test`, `npx vitest` — тесты и покрытие; `npm run *` — сборка и другие скрипты из
   `package.json`. Тестам — свой скрипт `test` в `package.json` (**пример:** Angular — `ng test`).
 - Новая зависимость тестов (`npm install -D …`) — один раз, по разрешению человека: команды в `allow` нет.
+- `frontend-coverage.py` — числа покрытия из отчёта раннера: в целом, логики, ключевых частей.
 {% endblock %}
 
 {% block quality_allow %}

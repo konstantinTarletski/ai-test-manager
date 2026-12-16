@@ -19,6 +19,7 @@
     "additionalDirectories": ["<репозиторий части>"],
     "allow": [
       "Bash(npm ci)", "Bash(npm test*)", "Bash(npm run *)", "Bash(npx vitest *)",
+      "Bash(python3 -I */tools/frontend-coverage.py *)",
       "Bash(git status*)", "Bash(git log *)", "Bash(git diff *)", "Bash(git show *)", "Bash(git branch *)",
       "Bash(git ls-files *)", "Bash(git ls-tree *)", "Bash(git cat-file *)", "Bash(git rev-parse *)",
       "Bash(git grep *)", "Bash(git blame *)",
@@ -37,6 +38,7 @@
 - `npm ci` — зависимости; `npm test`, `npx vitest` — тесты и покрытие; `npm run *` — сборка и другие скрипты из
   `package.json`. Тестам — свой скрипт `test` в `package.json` (**пример:** Angular — `ng test`).
 - Новая зависимость тестов (`npm install -D …`) — один раз, по разрешению человека: команды в `allow` нет.
+- `frontend-coverage.py` — числа покрытия из отчёта раннера: в целом, логики, ключевых частей.
   <!-- /FROM allow_build_notes -->
 - git — только чтение: история, различия, файлы коммита.
 - `test-docs.py` — документы тестов: имена, переименования, «Итого» плана.
