@@ -8,10 +8,10 @@
    В отчёте — все файлы кода, а не только те, что загрузили тесты (**пример:** Jest — `collectCoverageFrom`,
    Vitest — `coverage.include`).
    Числа — скриптом из отчёта раннера `coverage-summary.json` (**пример:** Vitest и Jest — отчёт `json-summary`):
-   `python3 -I <корень>/tools/frontend-coverage.py <конфиг> <coverage-summary.json>`, `--files` — файлы ключевых
+   `python3 -I <кит>/tools/frontend-coverage.py <конфиг> <coverage-summary.json>`, `--files` — файлы ключевых
    частей ниже нормы. Конфиг — `tools/frontend-coverage/<repo>.json` там, где ведёте документацию по проекту: какие
    файлы служебные, какие компоненты только показывают данные, какие файлы — ключевых частей; поля — в начале
-   скрипта [tools/frontend-coverage.py](../tools/frontend-coverage.py).
+   скрипта `<кит>/tools/frontend-coverage.py`.
 
    1. в целом;
    2. логики;

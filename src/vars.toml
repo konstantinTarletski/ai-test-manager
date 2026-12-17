@@ -43,10 +43,23 @@ docs_folder = "docs"
 "kinds.frontend.norm.logic" = "frontend.norm.logic"
 "kinds.frontend.norm.key_parts" = "frontend.norm.key-parts"
 
+# Выпуск — release/<вид>/: всё, что нужно виду в проекте: файлы кита и tools/ — скрипты.
+# Файлы вида — <вид>-*.md; общие файлы и скиллы — в каждый вид: переводим один раз, в первый вид из [kinds],
+# в остальные их копирует mark; скрипты — из tools/ (общие и tools вида), копирует pack.
+# Скиллы самого кита — не в выпуск, а в .claude/skills/ кита. skip — файлы build/ без перевода.
+[release]
+common = ["documents.md", "terms.md", "tests-settings.md", "test-quality-criteria.md"]
+skills = ["tests-issues", "tests-key-parts", "tests-main", "tests-plan", "tests-quality", "tests-violations"]
+tools = ["test-docs.py", "mutation-check.py"]
+kit_skills = ["ai-build", "tests-install"]
+skip = ["README.md"]
+
 [kinds.backend]
 title = "Бэкенд-тесты"
 # <docs части> бэкенда по умолчанию: tests-settings.md. Пропуск ([gaps]).
 docs_folder = "docs"
+# Скрипты только этого вида, кроме общих [release].tools.
+tools = ["testmetrics.py"]
 
 # Нормы покрытия юнит-тестами, %: правила (1. Покрытие) и примеры в скиллах tests-main, tests-violations. Пропуски.
 [kinds.backend.norm]
@@ -58,6 +71,7 @@ key_parts = 80
 title = "Фронтенд-тесты"
 # <docs части> фронтенда по умолчанию: tests-settings.md. Пропуск ([gaps]).
 docs_folder = "docs"
+tools = ["frontend-coverage.py", "frontend-testmetrics.py"]
 
 # Нормы покрытия фронтенда, % строк TypeScript: правила (1. Покрытие). Пропуски.
 [kinds.frontend.norm]
@@ -69,3 +83,4 @@ key_parts = 80
 title = "E2e-тесты"
 # <docs части> e2e по умолчанию: tests-settings.md. Пропуск ([gaps]).
 docs_folder = "docs"
+tools = []

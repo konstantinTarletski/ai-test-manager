@@ -22,10 +22,10 @@
 ## Метрики по git
 
 ```text
-python3 -I <корень>/tools/frontend-testmetrics.py <repo> <commit> [<папка кода>] --dump <file.json>
+python3 -I <кит>/tools/frontend-testmetrics.py <repo> <commit> [<папка кода>] --dump <file.json>
 ```
 
-Скрипт — [tools/frontend-testmetrics.py](../tools/frontend-testmetrics.py).
+Скрипт — `<кит>/tools/frontend-testmetrics.py`.
 Читает прямо из git, без checkout: файлы и блоки тестов, тесты без проверки и только с «есть», выключенные, схемы
 имён, копии тестов и данных, файлы кода со своим тестом, общие помощники, поиск элементов по роли и тексту против
 CSS, внутренние поля компонентов, настоящие паузы и подмена времени.
@@ -47,10 +47,10 @@ CSS, внутренние поля компонентов, настоящие п
   в клоне — `npm ci`; рабочую копию не трогать:
 
   ```text
-  python3 -I <корень>/tools/mutation-check.py <config.json> <clone> <suite> [<id>,<id>...]
+  python3 -I <кит>/tools/mutation-check.py <config.json> <clone> <suite> [<id>,<id>...]
   ```
 
-- Скрипт — [tools/mutation-check.py](../tools/mutation-check.py), как им пользоваться — в его начале. Мутанты —
+- Скрипт — `<кит>/tools/mutation-check.py` (`<кит>` — папка этого файла), как им пользоваться — в его начале. Мутанты —
   руками, этим скриптом, при любом фреймворке и раннере.
 - **Пойман** — упал хотя бы один тест, который не падал в базовом прогоне.
 - **Балл:** доля пойманных, примерно десятая часть процента: 12 из 12 — 10, 10 из 12 — 8, 6 из 12 — 5, 2 из 12 — 2.

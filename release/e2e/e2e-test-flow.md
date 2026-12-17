@@ -1,0 +1,278 @@
+# E2e tests - how to reach the goal
+
+The goal - `RULES` ("E2e tests - how it should be"), terms - `TERMS`; document keys and their paths -
+`documents.md`. References to items - by the address of headings, not by a bare number: to an item of this file - by
+its number in quotes (**example:** "3.2"), to an item of the rules - with the key (**example:**
+`RULES -> 2. General -> 2.5`).
+
+## 0. Documents
+
+What to write inside a document - the skill; we pass it the document path as a parameter. Skills - in
+[`skills/`](skills/) next to this file; not connected - read the `SKILL.md` of the one you need and follow it.
+
+Creating, renaming and deleting - only here, only with the script
+`python3 -I <kit>/tools/test-docs.py <command> ...` (below - `test-docs.py`); `<kit>` - the folder of this file.
+`<VIOLATIONS>`, `<PLAN>` in the commands - the path without the date, as in `documents.md`. The text in `--title` and
+`--note` - in single quotes; every `close` - with `--links=<part docs>`: the script fixes the links to the renamed file
+in all `.md` files of this folder. Closed documents are not edited - only the links to renamed files, and the script
+fixes those.
+A file with this name already exists but was not made by the skill - ask the human, do not overwrite it.
+
+The kit scripts - in `<kit>/tools/`: they are templates, they are fitted to the project anyway. They do not fit
+the project or have an error -> AI fixes them itself; what was fixed - a line in the main file. What a script must
+do - where it is called.
+
+Numbers - in one place: coverage, the number of tests and the run time - in the main file ("0.1"), the quality score -
+in the quality file ("0.5"); in the other documents - a link to them, not the number.
+
+### 0.1 Main file - `MAIN`
+
+Skill `/tests-main <MAIN> <PLAN> <VIOLATIONS>`; key and path - [`documents.md` -> 1.2 Tests](documents.md#12-tests).
+
+The current state and all general agreements; always exists. We update it after every plan ("3.3") and after every
+full run ("3.2"). Coverage - the same numbers as in the analysis ("2. Analysis" -> 2): "At the start" - the
+measurement of step 0, "Goal" - the norm from `RULES -> 1. Coverage` or a lowered one ("2. Analysis" -> 3).
+
+- **Creating** - at step 0 ("3.1"): `e2e-testing.md`, one, without a date.
+- **Renaming** - no.
+- **Deleting** - no.
+
+### 0.2 Violations report - `VIOLATIONS`
+
+Skill `/tests-violations <VIOLATIONS>`; key and path - [`documents.md` -> 1.2 Tests](documents.md#12-tests).
+
+Exists while there are violations: one is active - without `-invalid`; there is no such one - there are no violations.
+Coverage and missing tests after step 0 - in the main file ("0.1"), not here.
+
+- **Creating** - at step 0 (the result of "2. Analysis", items 1 and 3) and when violations appear again; in the
+  middle of step 1 - no, the progress is seen in the plan; no tests yet - we do not create it. In order:
+  1. the name of the new one - `test-docs.py name <VIOLATIONS>`:
+     - **first of the day** -> `e2e-testing-violations-<YYYY-MM-DD>.md`;
+     - **second of the day** -> `e2e-testing-violations-<YYYY-MM-DD>-2.md`;
+  2. an active one exists (`test-docs.py active <VIOLATIONS>`) -> rename it (**replaced by a new one**, below);
+  3. the file with the title and the creation date - `test-docs.py new <VIOLATIONS> --title='Test violations report'`;
+  4. `test-docs.py keep <VIOLATIONS> 5` (**Deleting**, below).
+- **Renaming** - a note at the top; old ones are not converted to new rules:
+  - **replaced by a new one** -> `e2e-testing-violations-<YYYY-MM-DD>-invalid.md`, "Replaced by `<new>`":
+    ``test-docs.py close <old> --as=invalid --note='Replaced by `<new>`'``;
+  - **no violations left** -> `e2e-testing-violations-<YYYY-MM-DD>-invalid.md`, "Violations closed
+    <YYYY-MM-DD>": `test-docs.py close <report> --as=invalid --note='Violations closed <YYYY-MM-DD>'`.
+- **Deleting** - we keep at most five: `test-docs.py keep <VIOLATIONS> 5` after every new one (**Creating**,
+  step 4), the script deletes the oldest.
+
+### 0.3 Issues list - `ISSUES`
+
+Skill `/tests-issues <ISSUES> <ISSUES-COMMON>`; keys and paths -
+[`documents.md` -> 1.1 General](documents.md#11-general).
+
+Issues of the part - `ISSUES` (also issues of the tests themselves and of the environment), issues of several parts at
+once - `ISSUES-COMMON`. In there - bugs the tests found ("1. Before you start") and tests to delete ("3.2"). Always
+exists.
+
+- **Creating** - before the start ("1. Before you start"); no issues - "None found, checked <YYYY-MM-DD>":
+  - **of the part** -> `project-issues-e2e.md`;
+  - **common** -> `project-issues-common.md`.
+- **Renaming** - no.
+- **Deleting** - no.
+
+### 0.4 Key parts - `KEY-PARTS`
+
+Skill `/tests-key-parts <KEY-PARTS>`; key and path - [`documents.md` -> 1.1 General](documents.md#11-general).
+
+- **Creating** - before the work starts ("1. Before you start"), if the project has no list yet, or on request:
+  `key-parts.md`, one for the whole system.
+- **Updating** - the list is out of date: since the commits in its header (`git diff --name-status <commit>` in every
+  repository) files from its table have changed -> update only those rows; a new entry point has appeared
+  (REST controller, scheduled job, exchange with another system) -> check whether it is a new key part. None of
+  this -> the list is up to date, no matter how many commits have passed.
+- **Renaming** - no.
+- **Deleting** - no.
+
+### 0.5 Test quality - `QUALITY`
+
+Skill `/tests-quality e2e <QUALITY>`; key and path - [`documents.md` -> 1.2 Tests](documents.md#12-tests).
+
+Two measurements: at the start ("2. Analysis" -> 5) and the final one ("4. Checking quality"); there were no tests at
+the start - one, "with rules".
+
+- **Creating** - at the first measurement: `e2e-testing-quality.md`, one, without a date.
+- **Renaming** - no.
+- **Deleting** - no.
+
+### 0.6 Plan - `PLAN`
+
+Skill `/tests-plan <PLAN>`; key and path - [`documents.md` -> 1.2 Tests](documents.md#12-tests).
+
+How we plan the work - "3.3". One is active - without `-success` and `-invalid`.
+
+- **Creating** - in order:
+  1. the name of the new one - `test-docs.py name <PLAN>`:
+     - **first of the day** -> `e2e-testing-plan-<YYYY-MM-DD>.md`;
+     - **second, third of the day** -> `e2e-testing-plan-<YYYY-MM-DD>-2.md`, `-3`;
+  2. an active one exists (`test-docs.py active <PLAN>`) -> rename it (below);
+  3. the file with the title and the date - `test-docs.py new <PLAN> --title='Test work plan'`.
+- **Renaming** - a note at the top:
+  - **finished** -> `e2e-testing-plan-<YYYY-MM-DD>-success.md`, update the main file ("0.1"):
+    ``test-docs.py close <plan> --as=success --note='Done <YYYY-MM-DD>, next - `<next plan>`'``;
+  - **finished, there will be no next one** (the work is finished) -> the same, `--note='Done <YYYY-MM-DD>'`;
+  - **replaced by a new one** -> `e2e-testing-plan-<YYYY-MM-DD>-invalid.md`:
+    ``test-docs.py close <plan> --as=invalid --note='Replaced by `<new plan>`; <why, if we know>'``; into the new one -
+    only what is not done, rows are numbered from 1.
+- **Deleting** - plans are deleted only by the human.
+
+## 1. Before you start
+
+- **May the code be changed if a test finds a bug.** By default - **not at all**: the test pins the current behavior,
+  the bug goes to the issues list ("0.3") with a link to the test. Changes allowed -> write down: who, when, what may
+  change.
+- **Key parts and main paths** - the `KEY-PARTS` list ("0.4") is ready: without it the coverage of key parts cannot be
+  counted and it is unclear what to do first; critical first.
+- **Test repository** - `REPO`; none - the human creates it, AI does not create repositories.
+- **Long runs** - the last step ("3.1") and the quality check ("4"): one error at a time in a copy of the code. How
+  long - AI estimates it; after the first errors - make it exact in the main file. The human decides before the start:
+  do it without them or wait for "yes".
+- **The human leaves, AI works alone** -> right away, before the analysis, all questions and permissions in one list,
+  each with the recommended option. What is not known without the analysis - ask in advance as a permission "if it is
+  needed" (**example:** new packages for the tests, long runs). One question - one permission, no questions with
+  several ticks.
+- **Data** - whether the project has test data (`SEED`) and whether it is enough for the main paths
+  (`RULES -> 5. Data`); not enough - ask the human.
+
+**Environments** - e2e tests run on two environments:
+
+| | Own environment (`RULES -> 4a. Own environment`) | Shared environment (`RULES -> 4b. Shared environment`) |
+|---|---|---|
+| **When to start** | at once, before the tests ("3.1", "No tests yet") | when the tests of critical paths have passed on the own environment (step 3) and the human has decided that the shared environment is needed |
+| **Needed** | always | the human decides; the decision - into the main file ("0.1") |
+| **Tests** | the whole suite | only smoke tests (tag `@smoke`) |
+| **Data** | may be changed: a test creates its own records | read only |
+| **Steps** | all steps of this flow: analysis, steps, runs, quality | no own steps: we tag 3-5 tests of critical paths `@smoke` and check them here - after a smoke test is written or changed |
+| **Files** | the environment - in `STAND` | addresses and logins - in environment variables (`RULES -> 2. General -> 2.9`) |
+| **Documents** | one set for both environments - "0. Documents" | the same |
+
+There are already tests on the shared environment - ask what to do with them.
+
+## 2. Analysis
+
+1. We check all tests against every item of `RULES`.
+2. We measure coverage. We compare with these numbers after every full run.
+
+   How many main paths from `KEY-PARTS` at least one test walks through; critical - separately.
+3. **After the first analysis - is every goal item reachable** and how many hours it takes with AI. Not reachable or a
+   lot of work -> why and a recommendation: how far to lower the norm or what to do to reach it. We discuss it
+   with the user; lower - only with their permission and for each item separately. The result - into the first
+   violations report ("0.2"), lowered norms - into the main file ("0.1", "Goal" and "Reason").
+4. **Rule review.** AI proposes what to add to the goal, change or remove for the project, and why. We decide
+   together -> the main file ("0.1"), "Rule differences".
+5. **Test quality** - the "before" point: 16 criteria, mutation testing of key parts and reverting fixes of
+   past bugs (we put an old fixed bug back into the code for a while and see whether the tests catch it). Skill
+   `/tests-quality e2e <QUALITY>`, method - [`e2e-test-quality-method.md`](e2e-test-quality-method.md).
+   The final measurement - "4. Checking quality".
+
+## 3. Plan and work
+
+### 3.1 Steps
+
+**Step 0. The first report** - before any changes: the analysis ("2. Analysis"), the first violations report ("0.2")
+and the main file ("0.1"). This is the starting point: the "At the start" column of the main file. No tests yet -
+step 0 is short: coverage "0 of N", an estimate of hours for everything, the main file; no violations report, the
+"before" quality is not measured.
+
+**Step 1. Existing tests - put in order.** No new tests are written.
+
+1. **Broken, disabled and unstable** - always fixed at once; failing now and then - reworked.
+
+   `RULES -> 2. General -> 2.2-2.5`; `RULES -> 3. Elements and checks -> 3.3`.
+2. **Correctness of the written tests:** duplicate tests - mark for deletion; a test on the wrong level - move it to
+   its level (this is not a new test); a test that checks the wrong thing - mark for deletion; a test that checks
+   nothing - fix it.
+
+   `RULES -> 1. Coverage -> 1.2, 1.3`; `RULES -> 3. Elements and checks -> 3.2`.
+3. **Structure** - by the structure items in `RULES`, in order.
+
+   `RULES -> 2. General -> 2.1`; `RULES -> 3. Elements and checks -> 3.1`; `RULES -> 6. Structure`: login once per
+   run, page classes.
+4. **Everything else that needs no new tests.**
+
+   `RULES -> 2. General -> 2.6, 2.9`; `RULES -> 4. Environment`; `RULES -> 4a. Own environment`; `RULES -> 5. Data`.
+   Tests on the shared environment - as the human decided (`RULES -> 4b. Shared environment -> 4b.1`).
+
+**No tests yet** (not a single test in the part repository) - step 1 is different: what the tests cannot run without,
+and the skeleton.
+A skeleton or tests made without the rules is not "no tests yet": the usual step 1, we check them against the rules.
+
+Step 1 - own environment (`RULES -> 4a. Own environment`), test setup (`RULES -> 7. Recommended technologies`), login
+once per run (`RULES -> 6. Structure -> 6.1`) and one test of a critical path - a sample of the structure for the rest.
+
+**Step 2. Findings of code checks** - not in e2e, the step is skipped.
+
+**Steps 3 and on. New tests by the groups of the test kind** - old tests are brought to the
+rules, the missing ones are written up to the coverage norm (lowered norms included, "2. Analysis" -> 3) and up to
+completeness - what to check for it is said in the goal items of the step (below). Inside a step - by key parts and
+main paths, critical first: if time runs out, the important part is done.
+
+- Step 3 - new tests by main paths (`RULES -> 1. Coverage`): for each path - a successful pass and the main errors,
+  permissions (1.4), variants where bugs were before (1.5).
+
+**Last step. Do the tests catch errors**
+- Condition: the goals of all steps are reached.
+- Goal: check whether the tests catch errors, and where they do not - fix the tests or add new ones.
+- How: in a copy of the code (a clone of the repository) put in one error at a time, the tests after each: all of them
+  or only those that run the code with the error (which ones - AI decides). No test failed -> fix an existing test, if
+  that is simpler, or add one new test that catches it; the coverage does not drop.
+  Which errors - only these:
+  - breakages - on each critical path from `KEY-PARTS`, one in each of three places: the frontend, the backend, the
+    joint (criterion 14);
+  - past bugs the user saw, on critical paths - revert each fix from the git history that is still in the code and
+    reverts with one change (criterion 15).
+- Done: each error from this list is caught by a test. Not caught, but the user will not notice it or a test cannot
+  catch it -> a line in the plan with the reason.
+
+### 3.2 Rules for all steps
+
+- **Before any test work - a row in the plan ("3.3")**, and then we follow it. Something is agreed: within the plan -
+  into the plan, general - into the main file ("0.1").
+- **We leave alone what already follows the rules:** the test passes, will not start failing over time, does not fail
+  randomly and is written by all goal rules.
+- **Nothing is skipped:** what is not done goes to "Next", and so from plan to plan: the unfinished, the not checked,
+  the violations.
+- **Structure first - always:** new tests - only by all goal rules and on the structure of step 1; structure
+  violations found later - those first.
+- **Any test is deleted only when** it has been replaced by a correct one of ours or is no longer needed. Until then -
+  we mark it in the issues list ("0.3", "Tests to delete"), with a link to the report row or the plan table row that
+  says why.
+- **Full run** - required before a commit.
+  The whole suite on the own environment (`RULES -> 4a. Own environment`); the command - in the main file ("0.1").
+- **After a full run** -> the main file ("0.1"): new numbers, dropped -> why, as text after the table; new violations
+  appeared -> the violations report ("0.2").
+- **Many changes -> suggest an intermediate commit**, without waiting for the end of the plan.
+- **All tests in a commit are green.** Not one failing test in a commit.
+
+### 3.3 Plan - `PLAN`
+
+The plan file - skill, creating, renaming, deleting - "0.6".
+
+- **One is active.**
+- **Size** - 3-4 h with AI.
+- **Content** - by default by step, in order; other work may be taken too - a request, something urgent.
+- **A step larger than the norm** -> several plans.
+  How to cut: by main paths, critical first.
+- **Next plan** - from "Next" of the main file ("0.1"), when the current one is finished; not made in advance - future
+  work is only in "Next".
+- **A step is done as a whole** - when nothing of it is left in "Next" and the coverage numbers ("2. Analysis" -> 2)
+  are checked after a full run.
+
+## 4. Checking quality
+
+The work is finished - all steps are done, the last one too ("3.1"), the goals are reached -> the quality analysis
+once more, with the same measure as in "2. Analysis" -> 5: the "with rules" point.
+Skill `/tests-quality e2e <QUALITY>`.
+
+- 16 criteria - "before" and "with rules"; what got worse - highlighted. The "self" score (what an "improve the
+  tests" request without the rules would give) - only on request.
+- A link to the result - in the main file ("0.1").
+- Breakages (criterion 14) - new ones, not from the last step ("3.1"): chosen by the code, without opening the
+  tests.
+- The check is the last thing: not caught (a surviving mutant, an old bug) -> into the result and into "what to do
+  next", no tests are added after the check.
+- There were no tests at the start -> there is no "before": only "with rules".

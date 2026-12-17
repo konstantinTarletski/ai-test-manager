@@ -16,20 +16,26 @@ build/    compile output, the same tree with .md.j2 -> .md, with source marks (H
                                                      project's value of <key> between the marks
           FROM is only for the reader of build/, SET is for the install: the two are never mixed. A gap inside
           code stops the build - the mark would show as text there.
-release/  English files of build/ without the FROM and BUILD marks, SET marks kept as they are, translated by the
-          ai-build skill.
+release/  English, by kind: release/<kind>/ is all a project needs for that kind - the kit files of build/ without
+          the FROM and BUILD marks, SET marks kept as they are, and tools/ (the scripts). What goes where - [release]
+          in vars.toml: the files <kind>-*.md, the common files and skills in every kind, the common scripts and the
+          kind's own ones in tools/. Translated by the ai-build skill.
+.claude/skills/  the kit's own skills (ai-build, tests-install) in English: not for projects, for the kit repository.
 doc/      documentation: doc/ru/ written in Russian, doc/en/ - its English translation, one to one.
 
 Release translates three things, each source into its English file:
-  build/<path>  -> release/<path>        doc/ru/<path> -> doc/en/<path>        README.ru.md -> README.md
+  build/<path>  -> release/<first kind>/<path>, or .claude/skills/<path> for a kit skill
+  doc/ru/<path> -> doc/en/<path>        README.ru.md -> README.md
+A build/ file in several kinds is translated once, into the first kind of [kinds] that has it; mark copies it into
+the others, pack copies the scripts. The copies are never edited by hand.
 release/hashes.json - for each source (path from the repository root) the hash of the text, without the marks, its
 English file was translated from: a source with another hash is translated again.
 
 A template's kind is the start of its name before the first "-" (src/e2e-test-flow.md.j2 -> e2e), or its first folder
 under src/ (src/backend/README.md.j2 -> backend), when vars.toml has [kinds.<kind>]: the template then gets the
 variable kind with those values and kind.code = <kind>. Kind files are flat in src/, as a project keeps them in its
-docs/: tools/tests-install.py (skill tests-install) copies release/ into a project's docs/, tools/ into its tools/,
-puts the project's values into the gaps, and every link still works.
+docs/: tools/tests-install.py (skill tests-install) copies release/<kind>/ into a project's docs/, scripts in
+docs/tools/, puts the project's values into the gaps, and every link still works.
 
 Usage (the repository root is the parent of tools/):
   python3 -I tools/ai-build.py compile
@@ -38,11 +44,16 @@ Usage (the repository root is the parent of tools/):
   python3 -I tools/ai-build.py strip <build file>
       print the file without the source marks: the text to translate
   python3 -I tools/ai-build.py changed
-      sources whose hash differs from release/hashes.json, with their English file: what to translate
+      sources whose hash differs from release/hashes.json, with their English file: what to translate; copies in
+      release/ that differ from their original (run pack); build/ files with no place in release ([release])
   python3 -I tools/ai-build.py mark <source>...
-      after translating: record the hash of each given source in release/hashes.json
+      after translating: record the hash of each given source in release/hashes.json and copy its English file into
+      the other kinds that have it
+  python3 -I tools/ai-build.py pack
+      copy every English file into the other kinds that have it and the scripts of tools/ into release/<kind>/tools/;
+      list files in release/<kind>/ that have no source
   python3 -I tools/ai-build.py gaps
-      check that every English file has the same SET marks, keys and values, as its build/ file
+      check that every English file, copies too, has the same SET marks, keys and values, as its build/ file
 """
 
 import hashlib
@@ -59,6 +70,8 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
 BUILD = ROOT / "build"
 RELEASE = ROOT / "release"
+KIT_SKILLS = ROOT / ".claude" / "skills"
+TOOLS = ROOT / "tools"
 DOC_RU = ROOT / "doc" / "ru"
 DOC_EN = ROOT / "doc" / "en"
 README_RU = ROOT / "README.ru.md"
@@ -276,16 +289,58 @@ def load_hashes():
     return json.loads(HASHES.read_text(encoding="utf-8")) if HASHES.exists() else {}
 
 
+def release_plan():
+    """build/ file -> its English files (the first is translated, the others are copies of it); script of tools/ ->
+    its copies in release/<kind>/tools/; build/ files with no place in release."""
+    variables = tomllib.loads(VARS.read_text(encoding="utf-8"))
+    kinds, rel = list(variables.get("kinds", {})), variables.get("release", {})
+    files, unplaced = {}, []
+    for path in build_files().values():
+        name = path.relative_to(BUILD).as_posix()
+        parts = name.split("/")
+        if name in rel.get("skip", []):
+            continue
+        if parts[0] == "skills" and len(parts) > 2 and parts[1] in rel.get("kit_skills", []):
+            files[path] = [KIT_SKILLS / "/".join(parts[1:])]
+        elif parts[0] == "skills" and len(parts) > 2 and parts[1] in rel.get("skills", []) or name in rel.get("common", []):
+            files[path] = [RELEASE / kind / name for kind in kinds]
+        elif len(parts) == 1 and name.split("-")[0] in kinds:
+            files[path] = [RELEASE / name.split("-")[0] / name]
+        else:
+            unplaced.append(path)
+    tools = {}
+    for kind in kinds:
+        for script in rel.get("tools", []) + variables["kinds"][kind].get("tools", []):
+            tools.setdefault(TOOLS / script, []).append(RELEASE / kind / "tools" / script)
+    return files, tools, unplaced
+
+
 def translations():
-    """Every source release translates -> its English file."""
-    pairs = {}
-    for source, target in ((BUILD, RELEASE), (DOC_RU, DOC_EN)):
-        for path in sorted(source.rglob("*")):
-            if path.is_file():
-                pairs[path] = target / path.relative_to(source)
+    """Every source release translates -> its English file (for a file in several kinds - the first one)."""
+    pairs = {path: targets[0] for path, targets in release_plan()[0].items()}
+    for path in sorted(DOC_RU.rglob("*")):
+        if path.is_file():
+            pairs[path] = DOC_EN / path.relative_to(DOC_RU)
     if README_RU.exists():
         pairs[README_RU] = ROOT / "README.md"
     return pairs
+
+
+def copies():
+    """(original, copy) of every copy in release/: English files into the other kinds, scripts into tools/."""
+    files, tools, _ = release_plan()
+    pairs = [(targets[0], copy) for targets in files.values() for copy in targets[1:]]
+    return pairs + [(script, copy) for script, targets in tools.items() for copy in targets]
+
+
+def same(a, b):
+    return b.exists() and a.read_bytes() == b.read_bytes()
+
+
+def copy_file(original, copy):
+    copy.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(original, copy)
+    print(f"copied    {name(original)} -> {name(copy)}")
 
 
 def name(path):
@@ -302,6 +357,11 @@ def changed():
             print(f"changed   {name(source)} -> {name(target)}")
     for gone in sorted(set(hashes) - {name(source) for source in pairs}):
         print(f"removed   {gone}")
+    for original, copy in copies():
+        if original.exists() and not same(original, copy):
+            print(f"copy      {name(original)} -> {name(copy)} differs - run pack")
+    for path in release_plan()[2]:
+        print(f"no place  {name(path)} - add it to [release] in vars.toml")
 
 
 def mark(args):
@@ -313,25 +373,42 @@ def mark(args):
             sys.exit(f"not a source release translates: {arg}")
         hashes[name(path)] = digest(path)
         print(f"marked    {name(path)}")
+        for original, copy in copies():
+            if original == pairs[path] and original.exists() and not same(original, copy):
+                copy_file(original, copy)
     RELEASE.mkdir(exist_ok=True)
     HASHES.write_text(json.dumps(hashes, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
 
 
+def pack():
+    for original, copy in copies():
+        if not original.exists():
+            print(f"missing   {name(original)} - translate it first")
+        elif not same(original, copy):
+            copy_file(original, copy)
+    files, tools, _ = release_plan()
+    known = {t for targets in files.values() for t in targets} | {t for targets in tools.values() for t in targets}
+    for path in sorted(RELEASE.rglob("*")):
+        if path.is_file() and path != HASHES and path not in known:
+            print(f"no source {name(path)} - delete it or add its source")
+    print("packed")
+
+
 def gaps():
-    """Each English file must carry the SET marks of its build/ file: the same keys and values, in the same order."""
+    """Each English file, copies too, must carry the SET marks of its build/ file: the same keys and values, in the
+    same order."""
     variables = tomllib.loads(VARS.read_text(encoding="utf-8"))
     used, bad = set(), 0
-    for source, target in translations().items():
-        if not source.is_relative_to(BUILD):
-            continue
+    for source, targets in release_plan()[0].items():
         want = SET_MARK.findall(source.read_text(encoding="utf-8"))
         used.update(key for key, _ in want)
-        if not target.exists():
-            continue
-        have = SET_MARK.findall(target.read_text(encoding="utf-8"))
-        if have != want:
-            bad += 1
-            print(f"differ    {name(target)}: build {want}, release {have}")
+        for target in targets:
+            if not target.exists():
+                continue
+            have = SET_MARK.findall(target.read_text(encoding="utf-8"))
+            if have != want:
+                bad += 1
+                print(f"differ    {name(target)}: build {want}, release {have}")
     for key in sorted(set(variables.get("gaps", {}).values()) - used):
         print(f"unused    gap {key}: no SET mark in build/")
     print("gaps ok" if not bad else f"{bad} file(s) differ - translate them again, SET marks as they are")
@@ -349,6 +426,8 @@ def main():
         changed()
     elif command == "mark" and args:
         mark(args)
+    elif command == "pack" and not args:
+        pack()
     elif command == "gaps" and not args:
         gaps()
     else:

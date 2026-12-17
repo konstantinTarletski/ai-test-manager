@@ -10,32 +10,34 @@ The value of a key, first found wins:
   2. the project's <docs>/tests-settings.md, when there is one;
   3. the kit's default.
 
-What goes where (the kit is the repository this script is in):
-  <kit>/release/**   -> <project>/<docs>/**   without README.md (any folder), hashes.json, skills/ai-build/,
-                                              skills/tests-install/
-  <kit>/tools/*.py   -> <project>/tools/      without ai-build.py and this script
+What goes where (the kit is the repository this script is in), for each kind installed:
+  <kit>/release/<kind>/**  -> <project>/<docs>/**   the kit files, the scripts in <docs>/tools/
   <project>/.claude/skills/<skill>  - a link to <project>/<docs>/skills/<skill>, for every kit skill, so that
                                       Claude Code finds it; a junction on Windows and on a Windows drive under WSL,
                                       a symlink elsewhere; a real folder of that name is left alone
+Several kinds - one set: the files they share are the same, each is written once.
+Old places: a kit script in <project>/tools/ (where an older kit put them) is listed, never touched - the skill asks
+the human, deletes it and fixes the links to it in the project's documents.
 
 Usage:
-  python3 -I <kit>/tools/tests-install.py <project> [key=value ...] [--from=build] [--write]
+  python3 -I <kit>/tools/tests-install.py <project> <kind>... | all [key=value ...] [--from=build] [--write]
+      kind: backend, frontend, e2e - the kinds of [kinds] in src/vars.toml; all - every kind;
       without --write: only prints what it would do - new files, files it would overwrite, files already the same;
-      --from=build takes the Russian build/ instead of release/ (to check the kit itself)
+      --from=build takes the Russian build/ and tools/ by [release] of src/vars.toml instead of release/ (to check
+      the kit itself)
 """
 
 import os
 import re
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 
 KIT = Path(__file__).resolve().parent.parent
 SETTINGS = "tests-settings.md"
 SET_MARK = re.compile(r"<!-- SET: ([a-z][a-z0-9_.-]*) -->(.*?)<!-- /SET -->")  # not <key>, as text describes it
-SKIP_KIT = {"README.md", "hashes.json"}  # file names, in any folder: a README of the kit is for its repository
-SKIP_KIT_DIRS = ("skills/ai-build/", "skills/tests-install/")
-SKIP_TOOLS = {"ai-build.py", "tests-install.py"}
+VARS = KIT / "src" / "vars.toml"
 
 
 def fail(message):
@@ -51,16 +53,39 @@ def gap_values(path):
     return values
 
 
-def kit_files(source):
-    """Kit file -> its path under <docs>, and tool -> its path under the project root."""
+def kit_variables():
+    return tomllib.loads(VARS.read_text(encoding="utf-8")) if VARS.exists() else {}
+
+
+def kind_files(source_name, kind, variables):
+    """The files of one kind: (where, rel) -> kit file; where is docs (under <docs>) or tools (under tools/)."""
     files = {}
-    for path in sorted(source.rglob("*")):
-        rel = path.relative_to(source).as_posix()
-        if path.is_file() and path.name not in SKIP_KIT and not rel.startswith(SKIP_KIT_DIRS):
-            files[path] = ("docs", rel)
-    for path in sorted((KIT / "tools").glob("*.py")):
-        if path.name not in SKIP_TOOLS:
-            files[path] = ("tools", path.name)
+    if source_name == "release":
+        base = KIT / "release" / kind
+        for path in sorted(base.rglob("*")):
+            if path.is_file():
+                files[("docs", path.relative_to(base).as_posix())] = path
+        return files
+    build, rel = KIT / "build", variables.get("release", {})
+    for path in sorted(build.rglob("*")):
+        name = path.relative_to(build).as_posix()
+        parts = name.split("/")
+        shared = name in rel.get("common", []) or parts[0] == "skills" and len(parts) > 2 and parts[1] in rel.get("skills", [])
+        if path.is_file() and (shared or len(parts) == 1 and name.startswith(f"{kind}-")):
+            files[("docs", name)] = path
+    for script in rel.get("tools", []) + variables["kinds"][kind].get("tools", []):
+        files[("docs", f"tools/{script}")] = KIT / "tools" / script
+    return files
+
+
+def kit_files(source_name, kinds, variables):
+    """The files of the kinds together; a file two kinds share must be the same in both."""
+    files = {}
+    for kind in kinds:
+        for key, path in kind_files(source_name, kind, variables).items():
+            if key in files and files[key].read_bytes() != path.read_bytes():
+                fail(f"{key[0]}/{key[1]} differs between kinds: {files[key]} and {path} - run ai-build.py pack")
+            files.setdefault(key, path)
     return files
 
 
@@ -107,12 +132,11 @@ def remove_link(link):
         os.rmdir(link)  # a junction on Windows
 
 
-def link_plan(project, docs, source):
+def link_plan(project, docs, files):
     """Kit skill -> (link, target, state): new, same, relink (a link to somewhere else), own (a real folder)."""
     plan = []
-    for skill in sorted(p.name for p in (source / "skills").iterdir() if p.is_dir()):
-        if f"skills/{skill}/".startswith(SKIP_KIT_DIRS):
-            continue
+    skills = {rel.split("/")[1] for where, rel in files if where == "docs" and rel.startswith("skills/") and rel.count("/") > 1}
+    for skill in sorted(skills):
         link, target = project / ".claude" / "skills" / skill, project / docs / "skills" / skill
         if not os.path.lexists(link):
             state = "new"
@@ -142,17 +166,24 @@ def main():
     given = dict(a.split("=", 1) for a in args if "=" in a and not a.startswith("--"))
     places = [a for a in args if "=" not in a and not a.startswith("--")]
     unknown = [a for a in args if a.startswith("--") and a != "--write" and not a.startswith("--from=")]
-    if len(places) != 1 or unknown or source_name not in ("release", "build"):
+    if len(places) < 2 or unknown or source_name not in ("release", "build"):
         sys.exit(__doc__)
 
-    project = Path(places[0]).resolve()
-    source = KIT / source_name
+    variables = kit_variables()
+    all_kinds = list(variables.get("kinds", {}))
+    project, kinds = Path(places[0]).resolve(), places[1:]
+    kinds = all_kinds if kinds == ["all"] else kinds
+    for kind in kinds:
+        if kind not in all_kinds:
+            fail(f"unknown kind {kind}; kinds: {', '.join(all_kinds)}, or all")
     if not project.is_dir():
         fail(f"no project folder {project}")
-    if not (source / SETTINGS).exists():
-        fail(f"no {source_name}/{SETTINGS} in the kit {KIT}")
+    files = kit_files(source_name, kinds, variables)
+    settings = files.get(("docs", SETTINGS))
+    if settings is None:
+        fail(f"no {SETTINGS} in {source_name} of the kit {KIT}")
 
-    defaults = gap_values(source / SETTINGS)
+    defaults = gap_values(settings)
     for key in given:
         if key not in defaults:
             fail(f"unknown key {key}; keys: {', '.join(defaults)}")
@@ -173,7 +204,7 @@ def main():
     if not docs or "/" in docs or "\\" in docs or docs in (".", ".."):
         fail(f"docs must be one folder right in the project root, not {docs!r}")
 
-    print(f"kit       {source}")
+    print(f"kit       {KIT / source_name}, kinds: {', '.join(kinds)}")
     print(f"project   {project}")
     print(f"settings  {'from ' + str(own.relative_to(project)) if project_values else 'new, kit defaults'}")
     for key, value in values.items():
@@ -181,8 +212,8 @@ def main():
         print(f"  {key} = {value}{mark}")
 
     plan = {"new": [], "overwrite": [], "same": []}
-    for path, (where, rel) in kit_files(source).items():
-        target = project / (docs if where == "docs" else "tools") / rel
+    for (where, rel), path in files.items():
+        target = project / docs / rel
         text = filled(path, values) if path.suffix == ".md" else None
         if not target.exists():
             state = "new"
@@ -204,9 +235,15 @@ def main():
             for rel in names:
                 print(f"  {rel}")
 
+    old = [project / "tools" / rel[6:] for where, rel in files if rel.startswith("tools/")]
+    old = [p.relative_to(project).as_posix() for p in old if p.is_file()]
+    print(f"old place {len(old)}" + ("   (kit scripts outside <docs>/tools/ - ask, delete, fix links to them)" if old else ""))
+    for rel in old:
+        print(f"  {rel}")
+
     way = link_way(project)
     print(f"skill links in .claude/skills/ ({way}):")
-    for link, target, state in link_plan(project, docs, source):
+    for link, target, state in link_plan(project, docs, files):
         rel = link.relative_to(project).as_posix()
         note = {"new": "new", "same": "same", "relink": "relink (points elsewhere now)",
                 "own": "own folder - left alone, not linked"}[state]

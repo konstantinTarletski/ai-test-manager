@@ -1,0 +1,52 @@
+---
+name: tests-plan
+description: Test work plan - what to write inside: a table of rows with ticks, "Total", the progress of the work; creating, renaming and deleting the file - by the flow of the test kind. What to write where - by a parameter: the plan name base (the path of the PLAN key in documents.md without the date), the flow of the test kind gives it. Use when the flow says to make, keep or close a plan, or when asked "new plan", "close the plan", "count the total". Invoked as /tests-plan <name base> [what to do].
+---
+
+# /tests-plan - test work plan
+
+Parameter - the plan name base: a path without the date (key `PLAN` in `documents.md`); none - ask. What to take into
+the plan, how much and when to make the next one - by the flow of the test kind; creating, renaming and deleting the
+file - also by the flow ("0. Documents -> 0.6"); here - what to write inside.
+
+- "Total" - only by the script, do not count by hand: `python3 -I <kit>/tools/test-docs.py total <plan>`; `<kit>` -
+  two levels above the real skill folder (`readlink -f`).
+
+## New plan - what is in it
+
+1. The table - below; hours and tests - an estimate before the work starts.
+2. `test-docs.py total <plan>`.
+
+## Table
+
+Rows - what we do, sub-rows - `1.1`, `1.2`; a sub-row has no goal and no numbers - they are on the row.
+
+| Done | # | What we do | Step | Goal | Time with AI / actually spent, h | Tests new / changed / deleted | Files in total | Comment, assumption |
+|---|---|---|---|---|---|---|---|---|
+| [x] | 1 | Broken, disabled and unstable - fix | 1 | `RULES -> 2. General -> 2.4-2.8` | 2 / 2.5 | 0 / 10 / 0 | 2 | |
+| [x] | 1.1 | `ATest` - on a replaceable clock | | | | | | |
+| [x] | 1.2 | `BITest` - does not depend on the run order | | | | | | |
+| [ ] | 2 | Duplicate tests - delete | 1 | `RULES -> 2. General -> 2.1` | 1 | 0 / 0 / 12 | 9 | 2 tests stay: the old file format is still accepted, allowed (decision of <date>) |
+| [ ] | 3 | Native image tests | - | - | 1 | 3 / 0 / 0 | 1 | urgent, request of <date> |
+| | | **Total** | | | 4 / 2.5 | 3 / 10 / 12 | 12 | |
+
+- **Done** - `[x]`: done and the changed test classes are green; a row with sub-rows - when all its sub-rows are
+  done.
+- **Step** - the number of the flow step or "-" (a request, something urgent).
+- **Goal** - the goal item by the address of headings, with the rules key: `RULES -> <section> -> <item>`.
+- **Time with AI / actually spent, h** - the time with AI is written before the work starts, so that the size is seen
+  in advance; actually spent - when the row is done (`2 / 2.5`). Time with AI - pure coding: how many hours AI writes
+  and runs the tests; waiting, discussions and the human's check are not counted. Count by the pace of the past plans
+  (the "actually spent" column): after each plan, compare the estimate with the fact and recount the hours left. The
+  violations report and "Next" of the main file count hours the same way.
+- **Tests new / changed / deleted** - test methods, a method with parameters counts once; before the work starts - an
+  estimate, when the row is done - the fact. A test moved to another class or renamed - changed. The steps of the
+  main file are summed from this column (`test-docs.py steps <base>`).
+- **Comment, assumption** - where the work departs from the goal: from which item, how many tests, why; whether it is
+  allowed - "allowed (decision of <date>)"; what still needs agreeing. Nothing to say - empty.
+
+## While working
+
+- A row is done -> `[x]`, "actually spent", tests - the fact; `test-docs.py total <plan>`.
+- Rows with ticks - only in the plan. Agreed on something within the plan (for example, "these rows first") - as text
+  in the plan. Had to rework it - edit the same file.

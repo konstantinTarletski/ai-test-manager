@@ -22,10 +22,10 @@
 ## Метрики по git
 
 ```text
-python3 -I <корень>/tools/testmetrics.py <repo> <commit> --dump <file.json>
+python3 -I <кит>/tools/testmetrics.py <repo> <commit> --dump <file.json>
 ```
 
-Скрипт — [tools/testmetrics.py](../tools/testmetrics.py).
+Скрипт — `<кит>/tools/testmetrics.py`.
 Читает прямо из git, без checkout: число тестов, проверки, пустышки, схемы имён, копии, `verify`, моки в
 интеграционных, строки подготовки, базовые классы. Пути (`/src/test/`, `/src/integrationTest/`) — для Java и
 Gradle; у другого проекта поправить шаблоны в начале файла.
@@ -43,10 +43,10 @@ Gradle; у другого проекта поправить шаблоны в н
   копию не трогать. Сначала быстрый набор (юнит-тесты модулей), для выживших — все тесты, с интеграционными:
 
   ```text
-  python3 -I <корень>/tools/mutation-check.py <config.json> <clone> <suite> [<id>,<id>...]
+  python3 -I <кит>/tools/mutation-check.py <config.json> <clone> <suite> [<id>,<id>...]
   ```
 
-- Скрипт — [tools/mutation-check.py](../tools/mutation-check.py), как им пользоваться — в его начале.
+- Скрипт — `<кит>/tools/mutation-check.py` (`<кит>` — папка этого файла), как им пользоваться — в его начале.
 - **Пойман** — упал хотя бы один тест, который не падал в базовом прогоне.
 - **Балл:** доля пойманных, примерно десятая часть процента: 12 из 12 — 10, 10 из 12 — 8, 6 из 12 — 5, 2 из 12 — 2.
 
