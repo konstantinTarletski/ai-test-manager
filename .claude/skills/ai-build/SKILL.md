@@ -1,6 +1,6 @@
 ---
 name: ai-build
-description: Building the ai-test-manager repository - compile builds the Russian Jinja2 templates from src/ into the Russian build/, release translates the changed files of build/ into English in release/ by hashes. Use when asked to "build", "compile", "release", "release a version", "translate what changed". Invoked as /ai-build compile or /ai-build release [<version>], for example /ai-build release or /ai-build release v1.1.
+description: Building the ai-test-manager repository - compile builds the Russian Jinja2 templates from src/ into the Russian build/, release translates the changed files of build/ into English in release/ by hashes. Use when asked to "build", "compile", "release", "release a version", "translate what changed". Invoked as /ai-build compile or /ai-build release [<version>], for example /ai-build release or /ai-build release 2.1.
 ---
 
 # /ai-build - building ai-test-manager
@@ -44,8 +44,9 @@ The root of the repository - three levels above the real skill folder (`readlink
 Release - only the English clean copy: `release/`, `.claude/skills/`, `doc/en/`, `README.md`. It does not copy into
 projects ("To projects").
 
-Only on the human's word. A version (`v1.1`) - only if the human named it; not named - a release without a version
-and without a tag, do not ask.
+Only on the human's word. Every release has a release number (step 7). A new version (`2.1`) - only if the human
+named it: it goes into `[release]` of `vars.toml`, the number starts again from 1; not named - the same version, do
+not ask.
 
 1. `compile` (above).
 2. `python3 -I tools/ai-build.py changed` - what to translate, in pairs "Russian -> English": `build/` ->
@@ -72,9 +73,9 @@ and without a tag, do not ask.
    `<version>.<N>` into all files of `release/` at once and into `release/VERSION`: `version` - from `[release]` in `vars.toml`, `N` - one more
    than the last one, a new `version` - again from 1. The number in a file: `<!-- kit 2.0.1 -->` on top (a skill -
    after its front matter), a script - `# kit 2.0.1` under the first line.
-8. **Summary for the human:** the files for the commit and the commit message `release: <what changed, briefly>`, with
-   a version - `release <version>: ...`. The human does the commit and push; the tag `<version>` - also the human, and
-   only with a version.
+8. **Summary for the human:** the files for the commit and the commit message `release <number>: <what changed,
+   briefly>`. The human does the commit and push; after the commit in the main branch - the tag
+   `v<number from release/VERSION>` on that commit, also the human (**example:** `v2.0.1`).
 
 ## Kit scripts
 
