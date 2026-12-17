@@ -2,7 +2,7 @@
 name: tests-violations
 description: Report on test rule violations - what to write inside: the header and a table by goal items; creating, renaming and deleting the file - by the flow of the test kind. What to write where - by a parameter: the report name base (the path of the VIOLATIONS key in documents.md without the date), the flow of the test kind gives it. Use when the flow says to make a violations report (first analysis, violations appeared again) or to close it, or when asked for a "violations report". Invoked as /tests-violations <name base> [what to do].
 ---
-<!-- kit 2.0.1 -->
+<!-- kit 2.0.2 -->
 
 # /tests-violations - violations report
 

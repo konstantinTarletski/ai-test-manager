@@ -1,4 +1,4 @@
-<!-- kit 2.0.1 -->
+<!-- kit 2.0.2 -->
 # 🧪 16 test quality criteria - in plain words
 
 Coverage shows which code the tests run. These 16 criteria show whether the tests themselves are good: whether they

@@ -2,7 +2,7 @@
 name: tests-issues
 description: Project issues list - bugs found by the tests and by code checks, and tests to delete; by criticality, the most critical on top, with the risk and the hours to fix (AI pure coding). What to write where - by parameters: the issues file of the part and the common file for issues of several parts; the flow of the test kind gives them. Use when a test found a bug, a code check finding is confirmed, a test is marked for deletion, or when asked to "write down the issue", "issues list". Invoked as /tests-issues <part file> <common file>.
 ---
-<!-- kit 2.0.1 -->
+<!-- kit 2.0.2 -->
 
 # /tests-issues - project issues list
 

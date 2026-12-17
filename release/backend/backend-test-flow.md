@@ -1,4 +1,4 @@
-<!-- kit 2.0.1 -->
+<!-- kit 2.0.2 -->
 # Backend tests - how to reach the goal
 
 The goal - `RULES` ("Backend tests - how it should be"), terms - `TERMS`; document keys and their paths -
@@ -134,7 +134,8 @@ How we plan the work - "3.3". One is active - without `-success` and `-invalid`.
 - **The human leaves, AI works alone** -> right away, before the analysis, all questions and permissions in one list,
   each with the recommended option. What is not known without the analysis - ask in advance as a permission "if it is
   needed" (**example:** new packages for the tests, long runs). One question - one permission, no questions with
-  several ticks.
+  several ticks. Then - no stops until the end of all steps, the report - at the end; stop only when the human asks
+  for it directly. A message of the human in the middle of the work - answer it and go on.
 
 ## 2. Analysis
 

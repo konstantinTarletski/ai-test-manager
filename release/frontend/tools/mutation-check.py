@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# kit 2.0.1
+# kit 2.0.2
 """Do the tests catch small errors? Put one error at a time into the code, run a test suite, count new failures.
 
 Usage:
