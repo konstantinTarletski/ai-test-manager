@@ -47,12 +47,13 @@ git). Permissions - in `permissions.allow`, denials - in `permissions.deny`; a d
 
 ```json
 "Bash(git clone --shared *)", "Bash(git -C * checkout *)",
-"Bash(python3 -I */tools/mutation-check.py *)"
+"Bash(python3 -I */tools/mutation-check.py *)", "Bash(python3 -I */tools/frontend-testmetrics.py *)"
 ```
 
 - A clone for each point and a switch to its commit. `checkout` - only in the clones: in the working copy it would
   change the branch.
-- The mutation testing script: one mutant at a time, a test run, counting the caught ones; in the clone - `npm ci`.
+- The analysis scripts: metrics from git; mutation testing - one mutant at a time, a test run, counting the caught
+  ones; in the clone - `npm ci`.
 
 ## 3. Without a human: at night or on weekends
 

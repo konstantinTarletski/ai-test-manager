@@ -19,6 +19,10 @@ in all `.md` files of this folder. Closed documents are not edited - only the li
 fixes those.
 A file with this name already exists but was not made by the skill - ask the human, do not overwrite it.
 
+The kit scripts - in `<root>/tools/`: they are templates, they are fitted to the project anyway. They do not fit
+the project or have an error -> AI fixes them itself; what was fixed - a line in the main file. What a script must
+do - where it is called.
+
 Numbers - in one place: coverage, the number of tests and the run time - in the main file ("0.1"), the quality score -
 in the quality file ("0.5"); in the other documents - a link to them, not the number.
 

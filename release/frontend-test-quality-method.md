@@ -34,13 +34,13 @@ table:
 
 | # | Criterion | What it means | Where the numbers come from |
 |---|---|---|---|
-| 1 | Structure | tests are in clear places, there are shared bases: base classes, page classes, helpers | a test next to its file, in the same folder; the share of logic files with a test; shared helpers: fake services, rendering with shared settings |
-| 2 | Order | the same things are named and checked the same way, no copies of files and data | one naming scheme (what we test -> the case and the result); copies of fake services and data; disabled tests (`skip`, `only`) |
+| 1 | Structure | tests are in clear places, there are shared bases: base classes, page classes, helpers | `frontend-testmetrics.py`: a test next to its file, in the same folder; the share of logic files with a test; shared helpers: fake services, rendering with shared settings |
+| 2 | Order | the same things are named and checked the same way, no copies of files and data | `frontend-testmetrics.py`: one naming scheme (what we test -> the case and the result); copies of fake services and data; disabled tests (`skip`, `only`) |
 | 3 | Run time | how long all the tests take | the whole suite with coverage by the command from the main file; the frontend build - separately |
 | 4 | Clarity | a test shows what it checks and why it failed | a sample of 20-30 tests per point: the name names the case and the result; failed - it is clear what is wrong |
-| 5 | Ease of change | a code change does not break dozens of tests for no reason | the share of component tests through inner fields and methods against checks of what is on the screen; the share of finding elements by role and label against CSS |
+| 5 | Ease of change | a code change does not break dozens of tests for no reason | `frontend-testmetrics.py`: the share of component tests through inner fields and methods against checks of what is on the screen; the share of finding elements by role and label against CSS |
 | 6 | Ease of a new test | a new test is written in a ready structure, without long setup | ready helpers for rendering and fake services; a new test needs no setup of its own; the "how tests are written" section in the main file |
-| 7 | No empty tests | no tests that pass without checking anything | tests without a check and only with "the component was created" or "not empty" |
+| 7 | No empty tests | no tests that pass without checking anything | `frontend-testmetrics.py`: tests without a check and only with "the component was created" or "not empty" |
 | 8 | Real bugs | the tests found errors in the code, not only "green" | the project issues list: how many real frontend bugs, how many with a "Tests:" line; none fixed silently |
 | 9 | Stability | the result does not depend on the run, the order and the day | the whole suite 10 times in a row and in random order (**example:** Vitest - `sequence.shuffle`); real pauses, timers and the current time without a fake |
 | 10 | Honest result | a test failed - a red result: of the build or of the run | the test command exits with an error if a test failed; disabled and skipped tests |
@@ -53,18 +53,30 @@ table:
 
 CI is not part of the score.
 
+## Metrics from git
+
+```text
+python3 -I <root>/tools/frontend-testmetrics.py <repo> <commit> [<code folder>] --dump <file.json>
+```
+
+The script - [tools/frontend-testmetrics.py](../tools/frontend-testmetrics.py).
+Reads straight from git, without checkout: test files and test blocks, tests without a check and only with "it is
+there", disabled tests, name schemes, copies of tests and data, code files with a test of their own, shared helpers,
+finding elements by role and text against CSS, inner fields of components, real pauses and faked time.
+
 ## Mutation testing - criterion 14
 
 - **What:** 12 mutants - small plausible errors - in 6 key files, 2 per file: logic and components of the parts with
-  importance critical from `KEY-PARTS`. The file must be the same at both points, otherwise the comparison is not
-  fair.
+  importance critical from `KEY-PARTS`. The file - the same at both points; not enough of them - it is enough that
+  the place of the error (the `from` text) is the same.
 - **Which mutants:** a boundary (`>` -> `>=`), a reversed display or availability condition, a dropped field or access
   check, a wrong field in a request to the backend, a dropped filter. A mutant must build: the script does not tell a
   TypeScript build error from a failed test. Mutants also in the screen markup (template, JSX), not only in the
   logic; some drawn at random: by a script from the code, with a fixed seed.
 - **Where to write it:** into the config `tools/mutation-check/<repo>.json` in the place where you keep the project
-  documentation: the test command, the folder with the results in JUnit XML (**example:** Vitest - the `junit`
-  report, Jest - the `jest-junit` reporter) and the list of mutants (`id`, `file`, `from` - the exact text, `to`, `what`).
+  documentation: the test command, the folder with the results - JUnit XML or the Jest report in JSON (**example:**
+  Vitest - the `junit` report, Jest - `npx jest --json --outputFile=<folder>/results.json`, no packages) and the list
+  of mutants (`id`, `file`, `from` - the exact text, `to`, `what`).
 - **How to run:** a clone for each point (`git clone --shared <repo> <dir>`, `git -C <dir> checkout <commit>`), in the
   clone - `npm ci`; do not touch the working copy:
 

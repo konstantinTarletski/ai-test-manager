@@ -24,11 +24,12 @@
 {% endblock %}
 
 {% block quality_allow %}
-"Bash(python3 -I */tools/mutation-check.py *)"
+"Bash(python3 -I */tools/mutation-check.py *)", "Bash(python3 -I */tools/frontend-testmetrics.py *)"
 {% endblock %}
 
 {% block quality_notes %}
-- Скрипт mutation testing: мутант по одному, прогон тестов, подсчёт пойманных; в клоне — `npm ci`.
+- Скрипты анализа: метрики по git; mutation testing — мутант по одному, прогон тестов, подсчёт пойманных; в клоне —
+  `npm ci`.
 {% endblock %}
 
 {% block commit_after %}всех тестов и сборки фронтенда{% endblock %}

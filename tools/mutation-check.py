@@ -4,7 +4,8 @@
 Usage:
   python3 mutation-check.py <config.json> <repo-dir> <suite> [<id>,<id>...] [--no-baseline] [--env=<name>]
 
-- config.json: the suites (Gradle tasks and their result folders) and the items: errors put into the code
+- config.json: the suites (test commands and the folders of their results: JUnit XML files or the Jest report of
+  `jest --json --outputFile=<folder>/<file>.json`) and the items: errors put into the code
   and reverted fixes of past bugs. Each item: id, file (from the repo root), from (exact text in the file),
   to (what it becomes), what (one line).
 - repo-dir: a scratch clone at the commit to check (git clone --shared <repo> <dir>; git -C <dir> checkout <commit>).
@@ -34,7 +35,32 @@ def failing(repo, suite):
                 total += 1
                 if tc.find("failure") is not None or tc.find("error") is not None:
                     out.add(tc.get("classname") + "#" + tc.get("name"))
+        for f in glob.glob(os.path.join(repo, pattern, "*.json"), recursive=True):
+            for name, failed in jest_tests(f, repo):
+                total += 1
+                if failed:
+                    out.add(name)
     return out, total
+
+
+def jest_tests(path, repo):
+    """The tests of a Jest report (jest --json): (file#test, failed); a test file that did not start - one failed test.
+    Any other JSON file in the folder is skipped."""
+    try:
+        report = json.load(open(path))
+    except ValueError:
+        return []
+    if not isinstance(report, dict) or not isinstance(report.get("testResults"), list):
+        return []
+    tests = []
+    for file in report["testResults"]:
+        name = os.path.relpath(file.get("name", ""), repo)
+        cases = file.get("assertionResults") or []
+        if not cases and file.get("status") == "failed":
+            tests.append((name + "#the file does not run", True))
+        for case in cases:
+            tests.append((name + "#" + case.get("fullName", ""), case.get("status") == "failed"))
+    return tests
 
 
 def run(repo, suite, env):

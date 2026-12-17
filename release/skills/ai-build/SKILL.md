@@ -64,6 +64,19 @@ and without a tag, do not ask.
    a version - `release <version>: ...`. The human does the commit and push; the tag `<version>` - also the human, and
    only with a version.
 
+## Kit scripts
+
+How to write a script in `tools/` that is installed into projects:
+- Python 3, only the standard library; run with `python3 -I`.
+- It works on any project: nothing of a particular project in the code. What differs between projects - a parameter
+  or a settings file of the project (**example:** `tools/frontend-coverage/<repo>.json`); by default - the most common
+  case.
+- The patterns of paths and names that differ between projects - at the top of the file.
+- At the top of the file - what it does, how to run it, what it counts.
+- It does not change the project's code; it changes it only in a clone (**example:** `mutation-check.py`).
+- Before it goes into the kit - check it on two or three projects with a different layout.
+- That is not possible - the script does not go into the kit: the method says what to count, AI counts it itself.
+
 ## To projects
 
 Only on the human's word, separately from release - with the `tests-install` skill

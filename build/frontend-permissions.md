@@ -52,13 +52,14 @@
 <!-- FROM src/frontend-permissions.md.j2, блок quality_allow: строки в коде -->
 ```json
 "Bash(git clone --shared *)", "Bash(git -C * checkout *)",
-"Bash(python3 -I */tools/mutation-check.py *)"
+"Bash(python3 -I */tools/mutation-check.py *)", "Bash(python3 -I */tools/frontend-testmetrics.py *)"
 ```
 <!-- /FROM -->
 
 - Клон на каждую точку и переход на её коммит. `checkout` — только в клонах: в рабочей копии он сменил бы ветку.
   <!-- FROM src/frontend-permissions.md.j2, блок quality_notes -->
-- Скрипт mutation testing: мутант по одному, прогон тестов, подсчёт пойманных; в клоне — `npm ci`.
+- Скрипты анализа: метрики по git; mutation testing — мутант по одному, прогон тестов, подсчёт пойманных; в клоне —
+  `npm ci`.
   <!-- /FROM quality_notes -->
 
 ## 3. Без человека: ночью или в выходные

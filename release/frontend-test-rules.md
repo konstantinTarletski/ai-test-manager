@@ -72,6 +72,9 @@ the project are not counted.
   frontend.
 - **5.6** What every screen has - checked on every screen: the links at the top of the page, the "please wait" sign,
   the protection from sending twice, a request error, what stays on the screen after leaving and coming back.
+- **5.7** What a test cannot show (**example:** the page layout, the focus, a double click in jsdom) -> a case for
+  e2e - in the main file, "Next". A browser and Playwright on the machine - it may be checked there once; they are
+  not added to the project or to the tests.
 
 ## 6. Recommended technologies
 
