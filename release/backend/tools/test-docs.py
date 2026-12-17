@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# kit 2.0.1
 """Test documents with a date in the name (plans, violations reports): names, renames and totals,
 the same way in every project.
 

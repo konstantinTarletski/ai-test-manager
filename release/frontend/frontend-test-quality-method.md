@@ -1,3 +1,4 @@
+<!-- kit 2.0.1 -->
 # 🧪 Frontend tests - quality analysis: method
 
 Coverage shows which code the tests run, but does not say whether the tests are good. This analysis answers three

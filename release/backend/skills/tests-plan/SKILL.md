@@ -2,6 +2,7 @@
 name: tests-plan
 description: Test work plan - what to write inside: a table of rows with ticks, "Total", the progress of the work; creating, renaming and deleting the file - by the flow of the test kind. What to write where - by a parameter: the plan name base (the path of the PLAN key in documents.md without the date), the flow of the test kind gives it. Use when the flow says to make, keep or close a plan, or when asked "new plan", "close the plan", "count the total". Invoked as /tests-plan <name base> [what to do].
 ---
+<!-- kit 2.0.1 -->
 
 # /tests-plan - test work plan
 

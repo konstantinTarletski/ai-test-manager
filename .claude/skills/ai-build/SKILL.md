@@ -68,7 +68,11 @@ and without a tag, do not ask.
    `README.md`, except the link "Russian" (written in Russian) to `README.ru.md`
    (`grep -rlP --include='*.md' '\p{Cyrillic}|<!-- (BUILD|/?FROM)' release/ .claude/skills/ doc/en/ README.md`); links lead to
    existing files.
-7. **Summary for the human:** the files for the commit and the commit message `release: <what changed, briefly>`, with
+7. **Release number** - the last step: `python3 -I tools/ai-build.py stamp`. It puts the next number
+   `<version>.<N>` into all files of `release/` at once and into `release/VERSION`: `version` - from `[release]` in `vars.toml`, `N` - one more
+   than the last one, a new `version` - again from 1. The number in a file: `<!-- kit 2.0.1 -->` on top (a skill -
+   after its front matter), a script - `# kit 2.0.1` under the first line.
+8. **Summary for the human:** the files for the commit and the commit message `release: <what changed, briefly>`, with
    a version - `release <version>: ...`. The human does the commit and push; the tag `<version>` - also the human, and
    only with a version.
 

@@ -77,6 +77,7 @@ python3 -I tools/ai-build.py compile
  │   └── tools/   test-docs.py, mutation-check.py, frontend-coverage.py, frontend-testmetrics.py
  ├── e2e/         e2e-*.md + те же общие + skills/tests-*
  │   └── tools/   test-docs.py, mutation-check.py
+ ├── VERSION       номер выпуска, тот же, что в каждом файле
  └── hashes.json   с какого текста build/ переведён каждый файл
 ```
 
@@ -93,6 +94,10 @@ python3 -I tools/ai-build.py pack           ← скрипты и все коп�
 python3 -I tools/ai-build.py gaps           ← пропуски в английском те же, что в русском
 ```
 
+- Номер выпуска — в каждом файле `release/`, одинаковый во всех: `<!-- kit 2.0.1 -->` сверху, у скриптов —
+  `# kit 2.0.1`. `2.0` — версия из `src/vars.toml`, последняя цифра растёт на 1 с каждым release; ставит её
+  `python3 -I tools/ai-build.py stamp`, последним шагом выпуска, — и записывает в `release/VERSION`. В проекте номер
+  виден в каждом файле кита.
 - Скиллы самого кита (`ai-build`, `tests-install`) — не в `release/`, а в `.claude/skills/` репозитория кита: они
   для работы с китом, не для проектов.
 
@@ -135,13 +140,20 @@ python3 -I tools/ai-build.py gaps           ← пропуски в англий
 
 ### Как поставить
 
-Скилл `/tests-install` — в Claude Code, открытом в папке кита:
+Скилл `/tests-install` — в Claude Code, открытом в папке кита.
+
+-------ПРИМЕР--------
+
+Поставить фронтенд в проект `XXX`:
 
 ```text
-/tests-install C:\CODE\my-project backend
-/tests-install C:\CODE\my-project frontend backend
-/tests-install C:\CODE\my-project all
+cd /mnt/c/code/ai-test-manager
+claude
+/tests-install /mnt/c/code/XXX frontend
 ```
+
+Windows: `cd C:\CODE\ai-test-manager`, проект — `C:\CODE\XXX`. Другие виды — так же: `backend`, `e2e`, несколько через
+пробел (`frontend backend`) или все сразу — `all`.
 
 - Скилл сначала показывает, что поставит: какие файлы новые, какие перезапишет, какие уже такие же. Задаёт вопросы
   одним списком — значения пропусков, свои файлы проекта с тем же именем. Потом ставит.

@@ -1,3 +1,4 @@
+<!-- kit 2.0.1 -->
 # Test kit settings
 
 The gaps of the kit in this project: document folders and coverage norms. They are set when the kit is

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# kit 2.0.1
 """Coverage numbers of the frontend tests: overall, logic, key parts, components with logic that have a test.
 
 Usage:

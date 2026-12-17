@@ -16,6 +16,7 @@ What goes where (the kit is the repository this script is in), for each kind ins
                                       Claude Code finds it; a junction on Windows and on a Windows drive under WSL,
                                       a symlink elsewhere; a real folder of that name is left alone
 Several kinds - one set: the files they share are the same, each is written once.
+Every kit file carries the release number (kit <version>.<N>); it prints the number in the project and in the kit.
 Old places: a kit script in <project>/tools/ (where an older kit put them) is listed, never touched - the skill asks
 the human, deletes it and fixes the links to it in the project's documents.
 
@@ -205,6 +206,11 @@ def main():
         fail(f"docs must be one folder right in the project root, not {docs!r}")
 
     print(f"kit       {KIT / source_name}, kinds: {', '.join(kinds)}")
+    number = re.compile(r"kit (\d+\.\d+\.\d+)")
+    def release_number(path):
+        found = number.search(path.read_text(encoding="utf-8")[:3000]) if path.exists() else None
+        return found[1] if found else "none"
+    print(f"release   project {release_number(project / docs / SETTINGS)} -> kit {release_number(settings)}")
     print(f"project   {project}")
     print(f"settings  {'from ' + str(own.relative_to(project)) if project_values else 'new, kit defaults'}")
     for key, value in values.items():

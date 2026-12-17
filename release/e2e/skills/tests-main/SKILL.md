@@ -2,6 +2,7 @@
 name: tests-main
 description: The main test file of a part - where we are now: coverage, links to the active plan and violations report, steps, "Next", rule differences, agreements, coverage history. What to write where - by parameters: the main file, the plan name base and the violations report name base; the flow of the test kind gives them. Use when the flow says to update the main file (first analysis, after a plan, after a full build), or when asked to "update the main file". Invoked as /tests-main <main file> <plan base> <report base>.
 ---
+<!-- kit 2.0.1 -->
 
 # /tests-main - main test file
 

@@ -34,7 +34,8 @@ kit; the project has its own copy, `SETTINGS` in `documents.md`.
    otherwise - a symlink.
 4. **Old place** - the human allowed it: delete these files and fix the links to them in the project's documents
    (**example:** `tools/test-docs.py` -> `docs/tools/test-docs.py`); the project's own files in `tools/` stay.
-5. **Summary for the human:** what was installed and where, which values are not the defaults, what was overwritten,
+5. **Summary for the human:** the release number - in the project before and now (`release` in the output); what was
+   installed and where, which values are not the defaults, what was overwritten,
    which skills are connected. The commit - the human.
 
 To change a value later - in the project's `SETTINGS`, then `/tests-install` again with the same kinds; the gaps are

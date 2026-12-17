@@ -28,6 +28,10 @@ Release translates three things, each source into its English file:
   doc/ru/<path> -> doc/en/<path>        README.ru.md -> README.md
 A build/ file in several kinds is translated once, into the first kind of [kinds] that has it; mark copies it into
 the others, pack copies the scripts. The copies are never edited by hand.
+Every file of release/ carries the release number, the same in all of them: <!-- kit <version>.<N> --> on top (a skill -
+after its front matter), # kit <version>.<N> under the first line of a script. stamp puts the next number into all of
+them at the end of a release: version from [release] of vars.toml, N + 1 (a new version starts again from 1);
+release/VERSION holds the same number.
 release/hashes.json - for each source (path from the repository root) the hash of the text, without the marks, its
 English file was translated from: a source with another hash is translated again.
 
@@ -54,6 +58,8 @@ Usage (the repository root is the parent of tools/):
       list files in release/<kind>/ that have no source
   python3 -I tools/ai-build.py gaps
       check that every English file, copies too, has the same SET marks, keys and values, as its build/ file
+  python3 -I tools/ai-build.py stamp
+      the last step of a release: the next release number into every file of release/ and into release/VERSION
 """
 
 import hashlib
@@ -77,6 +83,7 @@ DOC_EN = ROOT / "doc" / "en"
 README_RU = ROOT / "README.ru.md"
 VARS = SRC / "vars.toml"
 HASHES = RELEASE / "hashes.json"
+VERSION = RELEASE / "VERSION"
 
 # Source marks: blocks of a compiled template go through the filter own, every {{ ... }} through from_var.
 BLOCK_OPEN = re.compile(r"\{%(-?)\s*block\s+(\w+)((?:\s+\w+)*?)\s*(-?)%\}")
@@ -333,8 +340,17 @@ def copies():
     return pairs + [(script, copy) for script, targets in tools.items() for copy in targets]
 
 
+STAMP = re.compile(r"^(?:<!-- kit \d+\.\d+\.\d+ -->|# kit \d+\.\d+\.\d+)\n", re.M)
+STAMP_NUMBER = re.compile(r"kit (\d+\.\d+)\.(\d+)")
+
+
+def bare(path):
+    """The text without the release number: a copy is the same as its original whatever number they carry."""
+    return STAMP.sub("", path.read_text(encoding="utf-8").replace("\r\n", "\n"), count=1)
+
+
 def same(a, b):
-    return b.exists() and a.read_bytes() == b.read_bytes()
+    return b.exists() and bare(a) == bare(b)
 
 
 def copy_file(original, copy):
@@ -389,9 +405,41 @@ def pack():
     files, tools, _ = release_plan()
     known = {t for targets in files.values() for t in targets} | {t for targets in tools.values() for t in targets}
     for path in sorted(RELEASE.rglob("*")):
-        if path.is_file() and path != HASHES and path not in known:
+        if path.is_file() and path not in (HASHES, VERSION) and path not in known:
             print(f"no source {name(path)} - delete it or add its source")
     print("packed")
+
+
+def release_files():
+    files, tools, _ = release_plan()
+    return sorted({t for ts in files.values() for t in ts if t.is_relative_to(RELEASE)} |
+                  {t for ts in tools.values() for t in ts})
+
+
+def stamp():
+    """The next release number into every file of release/: <version>.<N>, the same in all files."""
+    version = str(tomllib.loads(VARS.read_text(encoding="utf-8")).get("release", {}).get("version", "0.0"))
+    old = next((m for p in release_files() if p.exists() for m in [STAMP_NUMBER.search(p.read_text(encoding="utf-8")[:3000])]
+                if m), None)
+    number = f"{version}.{int(old[2]) + 1 if old and old[1] == version else 1}"
+    done = 0
+    for path in release_files():
+        if not path.exists():
+            print(f"missing   {name(path)} - translate or pack it first")
+            continue
+        text = bare(path)
+        if path.suffix == ".py":
+            first, _, rest = text.partition("\n") if text.startswith("#!") else ("", "", text)
+            text = f"{first}\n# kit {number}\n{rest}" if first else f"# kit {number}\n{rest}"
+        elif text.startswith("---\n"):
+            end = text.find("\n---\n", 4) + 5
+            text = f"{text[:end]}<!-- kit {number} -->\n{text[end:]}"
+        else:
+            text = f"<!-- kit {number} -->\n{text}"
+        path.write_text(text, encoding="utf-8", newline="\n")
+        done += 1
+    VERSION.write_text(number + "\n", encoding="utf-8", newline="\n")
+    print(f"stamped   {done} files and release/VERSION: kit {number}" + (f" (was {old[1]}.{old[2]})" if old else ""))
 
 
 def gaps():
@@ -428,6 +476,8 @@ def main():
         mark(args)
     elif command == "pack" and not args:
         pack()
+    elif command == "stamp" and not args:
+        stamp()
     elif command == "gaps" and not args:
         gaps()
     else:
