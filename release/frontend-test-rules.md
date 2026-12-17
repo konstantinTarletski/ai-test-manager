@@ -67,7 +67,9 @@ the project are not counted.
   `ISSUES`.
 - **5.3** Requests to the backend and other things external to the component - fake; child components - real.
 - **5.4** A component that only shows data, without conditions and actions - no test of its own.
-- **5.5** Translations: a key exists in all languages - one test for all translation files, not a test per component.
+- **5.5** Screen texts in files per language (**example:** `et.json`, `en.json`) -> one test for all the files: every
+  text exists in all languages. Not in the test of each screen. The texts come from the backend -> no test in the
+  frontend.
 - **5.6** What every screen has - checked on every screen: the links at the top of the page, the "please wait" sign,
   the protection from sending twice, a request error, what stays on the screen after leaving and coming back.
 

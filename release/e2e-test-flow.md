@@ -129,8 +129,10 @@ How we plan the work - "3.3". One is active - without `-success` and `-invalid`.
   tests after each. How long - the number of errors x the time of one full run; no tests yet - a rough estimate,
   after the first runs - make it exact in the main file. The human decides before the start: do it without them or
   wait for "yes".
-- **The human leaves, AI works alone** -> before they leave, all questions and permissions in one list, each with the
-  recommended option.
+- **The human leaves, AI works alone** -> right away, before the analysis, all questions and permissions in one list,
+  each with the recommended option. What is not known without the analysis - ask in advance as a permission "if it is
+  needed" (**example:** new packages for the tests, long runs). One question - one permission, no questions with
+  several ticks.
 - **Data** - whether the project has test data (`SEED`) and whether it is enough for the main paths
   (`RULES -> 5. Data`); not enough - ask the human.
 
