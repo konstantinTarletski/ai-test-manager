@@ -16,6 +16,7 @@ What goes where (the kit is the repository this script is in), for each kind ins
                                       Claude Code finds it; a junction on Windows and on a Windows drive under WSL,
                                       a symlink elsewhere; a real folder of that name is left alone
 Several kinds - one set: the files they share are the same, each is written once.
+Only the settings of the kinds installed are shown (the others keep their values in the files).
 Every kit file carries the release number (kit 2.0-dev.3 for a build, kit 2.0 for the release); it prints the
 number in the project and in the kit.
 Old places: a kit script in <project>/tools/ (where an older kit put them) is listed, never touched - the skill asks
@@ -197,8 +198,13 @@ def main():
         docs = found[0].parent.name if found else defaults["docs"]
     own = project / docs / SETTINGS
     project_values = gap_values(own) if own.exists() else {}
+
+    def of_kinds(key):
+        """A setting of the kinds installed: the documents folder, and docs.<kind> and <kind>.* of each kind."""
+        return key == "docs" or any(key == f"docs.{kind}" or key.startswith(f"{kind}.") for kind in kinds)
+
     if project_values:
-        for key in defaults:
+        for key in filter(of_kinds, defaults):
             if key not in project_values and key not in given:
                 print(f"warning   {key} is not in {own.relative_to(project)} (its SET mark is gone?) - kit default")
     values = {**defaults, **project_values, **given}
@@ -215,6 +221,8 @@ def main():
     print(f"project   {project}")
     print(f"settings  {'from ' + str(own.relative_to(project)) if project_values else 'new, kit defaults'}")
     for key, value in values.items():
+        if not of_kinds(key):
+            continue  # the other kinds' settings keep their values in the files, they are not shown or asked
         mark = "" if value == defaults[key] else f"   (default {defaults[key]})"
         print(f"  {key} = {value}{mark}")
 

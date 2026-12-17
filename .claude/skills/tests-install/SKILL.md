@@ -17,7 +17,7 @@ kit; the project has its own copy, `SETTINGS` in `documents.md`.
 1. **What is there:** `tests-install.py <project> <kinds>` - without `--write` it only shows the values, new files,
    files it would overwrite, and the same ones.
 2. **Questions - in one list**, each with the value we take if the human says nothing:
-   - **first install** (`settings  new` in the output) - all gaps from `tests-settings.md`; next to them - what the
+   - **first install** (`settings  new` in the output) - the gaps of the kinds chosen: the script shows only them; next to them - what the
      project already has (**example:** documents in `doc/`, not in `docs/`);
    - **update** - the values are already in the project's `SETTINGS`, we do not ask them; only gaps that are not there
      (`warning` in the output);
