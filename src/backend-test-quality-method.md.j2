@@ -1,10 +1,6 @@
 {% extends "_test-quality.md.j2" %}
 {# Бэкенд — «реализация» общего метода: откуда цифры и свои разделы, остальное — из _test-quality.md.j2. #}
 
-{% block results %}
-Результаты бэкенда — [doc/ru/backend-tests-results-v1.0](../doc/ru/backend-tests-results-v1.0/test-quality.md).
-{% endblock %}
-
 {% block source_1 %}`testmetrics.py`: доля тестов в пакете своего класса, базовые классы; чтение{% endblock %}
 {% block source_2 %}`testmetrics.py`: доля главной схемы имён, копии ресурсов и тел тестов, выключенные тесты{% endblock %}
 {% block source_3 %}полная локальная сборка{% endblock %}

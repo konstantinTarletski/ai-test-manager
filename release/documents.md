@@ -21,7 +21,7 @@ skills we name them by the key; the path - only here.
 
 | Key | File | What is in it |
 |---|---|---|
-| `SETTINGS` | `<docs>/tests-settings.md` | the kit settings in the project: document folders, coverage norms (skill `/tests-install`) |
+| `SETTINGS` | `<docs>/tests-settings.md` | the kit settings in the project: document folders, coverage norms |
 | `TERMS` | `<docs>/terms.md` | project rules: terms |
 | `KEY-PARTS` | `<docs>/key-parts.md` | key parts of the system and main paths (skill `/tests-key-parts`) |
 | `ISSUES-COMMON` | `<docs>/project-issues-common.md` | issues of the documentation itself and of several parts at once (two or all three); at the top - links to the issue files of the parts; always exists, no issues - "None found, checked <YYYY-MM-DD>" |

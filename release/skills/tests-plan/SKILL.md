@@ -10,8 +10,7 @@ the plan, how much and when to make the next one - by the flow of the test kind;
 file - also by the flow ("0. Documents -> 0.6"); here - what to write inside.
 
 - "Total" - only by the script, do not count by hand: `python3 -I <root>/tools/test-docs.py total <plan>`; the root -
-  three levels above the real skill folder (`readlink -f`): the ai-test-manager repository or the project the kit is
-  copied into.
+  three levels above the real skill folder (`readlink -f`).
 
 ## New plan - what is in it
 

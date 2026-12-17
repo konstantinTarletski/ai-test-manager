@@ -12,7 +12,7 @@ What to write inside a document - the skill; we pass it the document path as a p
 
 Creating, renaming and deleting - only here, only with the script
 `python3 -I <root>/tools/test-docs.py <command> ...` (below - `test-docs.py`); `<root>` - three levels above the
-real skill folder (`readlink -f`): the ai-test-manager repository or the project the kit is copied into.
+real skill folder (`readlink -f`).
 `<VIOLATIONS>`, `<PLAN>` in the commands - the path without the date, as in `documents.md`. The text in `--title` and
 `--note` - in single quotes; every `close` - with `--links=<part docs>`: the script fixes the links to the renamed file
 in all `.md` files of this folder. Closed documents are not edited - only the links to renamed files, and the script
@@ -126,10 +126,9 @@ How we plan the work - "3.3". One is active - without `-success` and `-invalid`.
 - **Key parts and main paths** - the `KEY-PARTS` list ("0.4") is ready: without it the coverage of key parts cannot be
   counted and it is unclear what to do first; critical first.
 - **Test repository** - `REPO`; none - the human creates it, AI does not create repositories.
-- **Long runs** - the last step ("3.1") and the quality check ("4"): one error at a time in a copy of the code, all
-  tests after each. How long - the number of errors x the time of one full run; no tests yet - a rough estimate,
-  after the first runs - make it exact in the main file. The human decides before the start: do it without them or
-  wait for "yes".
+- **Long runs** - the last step ("3.1") and the quality check ("4"): one error at a time in a copy of the code. How
+  long - AI estimates it; after the first errors - make it exact in the main file. The human decides before the start:
+  do it without them or wait for "yes".
 - **The human leaves, AI works alone** -> right away, before the analysis, all questions and permissions in one list,
   each with the recommended option. What is not known without the analysis - ask in advance as a permission "if it is
   needed" (**example:** new packages for the tests, long runs). One question - one permission, no questions with
@@ -217,8 +216,9 @@ main paths, critical first: if time runs out, the important part is done.
 **Last step. Do the tests catch errors**
 - Condition: the goals of all steps are reached.
 - Goal: check whether the tests catch errors, and where they do not - fix the tests or add new ones.
-- How: in a copy of the code (a clone of the repository) put in one error at a time, all tests after each. No test
-  failed -> fix an existing test, if that is simpler, or add one new test that catches it; the coverage does not drop.
+- How: in a copy of the code (a clone of the repository) put in one error at a time, the tests after each: all of them
+  or only those that run the code with the error (which ones - AI decides). No test failed -> fix an existing test, if
+  that is simpler, or add one new test that catches it; the coverage does not drop.
   Which errors - only these:
   - mutants - 2 in each critical file from `KEY-PARTS`, the kinds - in the quality method (criterion 14);
   - common to all screens - one error on each screen of the main paths: the links at the top of the page, the

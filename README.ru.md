@@ -42,11 +42,12 @@
 | [src/](src/) | исходники: русские шаблоны Jinja2 и переменные `vars.toml` — правим только здесь |
 | [build/](build/README.md) | собранный русский — читаем здесь; метки `FROM` в тексте файла — откуда что взято |
 | `release/` | английская версия без меток, собирается из `build/` на релизе |
-| [doc/](doc/ru/backend-tests-results-v1.0/README.md) | результаты по версиям и [16 признаков качества простыми словами](doc/ru/test-quality-criteria.md): `doc/ru/` и перевод один в один — `doc/en/` |
+| [doc/](doc/ru/backend-tests-results-v1.0/README.md) | результаты по версиям: `doc/ru/` и перевод один в один — `doc/en/` |
 | [tools/](tools/) | скрипты: сборка (`ai-build.py`), метрики по git, mutation testing, документы тестов (имена, переименования, «Итого», порядок проблем) |
 
 Внутри `build/` и `release/`: `documents.md` и `terms.md` — где в проекте какие документы и термины, общие для всех
-видов тестов; `backend/` и `e2e/` — правила, flow и метод анализа качества тестов своего вида (e2e — черновик);
+видов тестов; [test-quality-criteria.md](build/test-quality-criteria.md) — 16 признаков качества простыми словами;
+`backend/` и `e2e/` — правила, flow и метод анализа качества тестов своего вида (e2e — черновик);
 `skills/` — скиллы Claude Code.
 
 ## 🧰 Скиллы Claude Code

@@ -5,8 +5,8 @@ are easy to live with, whether they can be trusted and whether they catch errors
 test kinds - backend, e2e, frontend; the only difference is where to look.
 
 Each criterion - from 1 to 10: 1-2 - bad, 5 - normal, 9-10 - a model. The sum - out of 160. How exactly we measure
-and give scores - the methods of the [backend](../../release/backend-test-quality-method.md) and
-[e2e](../../release/e2e-test-quality-method.md).
+and give scores - the methods of the [backend](backend-test-quality-method.md),
+[e2e](e2e-test-quality-method.md) and [frontend](frontend-test-quality-method.md).
 
 ## Five groups
 

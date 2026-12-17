@@ -21,7 +21,7 @@
 
 | Ключ | Файл | Что в нём |
 |---|---|---|
-| `SETTINGS` | <!-- FROM vars.toml: docs.SETTINGS -->`<docs>/tests-settings.md`<!-- /FROM --> | настройки кита в проекте: папки документов, нормы покрытия (скилл `/tests-install`) |
+| `SETTINGS` | <!-- FROM vars.toml: docs.SETTINGS -->`<docs>/tests-settings.md`<!-- /FROM --> | настройки кита в проекте: папки документов, нормы покрытия |
 | `TERMS` | <!-- FROM vars.toml: docs.TERMS -->`<docs>/terms.md`<!-- /FROM --> | правила проекта: термины |
 | `KEY-PARTS` | <!-- FROM vars.toml: docs["KEY-PARTS"] -->`<docs>/key-parts.md`<!-- /FROM --> | ключевые части системы и основные пути (скилл `/tests-key-parts`) |
 | `ISSUES-COMMON` | <!-- FROM vars.toml: docs["ISSUES-COMMON"] -->`<docs>/project-issues-common.md`<!-- /FROM --> | проблемы самой документации и сразу нескольких частей (двух или всех трёх); вверху — ссылки на файлы проблем частей; есть всегда, проблем нет — «Не обнаружено, проверено <ГГГГ-ММ-ДД>» |

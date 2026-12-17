@@ -11,7 +11,7 @@ by the flow of the test kind ("0. Documents -> 0.1"); here - what to write insid
 
 The current state and all general agreements, one file per part. We do not write commits - they are in git.
 The script - `python3 -I <root>/tools/test-docs.py <command> ...`; the root - three levels above the real skill
-folder (`readlink -f`): the ai-test-manager repository or the project the kit is copied into.
+folder (`readlink -f`).
 
 ## Sections - in order
 

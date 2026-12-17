@@ -5,8 +5,8 @@
 только в том, где смотреть.
 
 Каждый признак — от 1 до 10: 1–2 — плохо, 5 — нормально, 9–10 — образец. Сумма — из 160. Как именно меряем и
-ставим баллы — методы [бэкенда](../../build/backend-test-quality-method.md) и
-[e2e](../../build/e2e-test-quality-method.md).
+ставим баллы — методы [бэкенда](backend-test-quality-method.md), [e2e](e2e-test-quality-method.md) и
+[фронтенда](frontend-test-quality-method.md).
 
 ## Пять групп
 

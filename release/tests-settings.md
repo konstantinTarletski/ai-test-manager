@@ -1,8 +1,8 @@
 # Test kit settings
 
-The gaps of the kit in this project: document folders and coverage norms. The `/tests-install` skill sets them - in
-all kit files at once; not given by the human - the default value. To change - the value here, then `/tests-install`
-again; do not edit them in other kit files.
+The gaps of the kit in this project: document folders and coverage norms. They are set when the kit is
+installed - in all kit files at once; not given by the human - the default value. To change - the value here, then
+install the kit again; do not edit them in other kit files.
 
 | Key | Value | Default | What it is |
 |---|---|---|---|

@@ -12,7 +12,7 @@
 Оценка — от 1 до 10: 1–2 — плохо, 5 — нормально, 9–10 — образец. Итог — сумма всех 16 признаков,
 из 160.
 
-Что за 16 признаков — [test-quality-criteria.md](../test-quality-criteria.md), откуда цифры —
+Что за 16 признаков — [test-quality-criteria.md](../../build/test-quality-criteria.md), откуда цифры —
 [build/backend-test-quality-method.md](../../../build/backend-test-quality-method.md). Итог — [README.md](README.md).
 
 📊 **Оценки** (было / сам / с правилами):
