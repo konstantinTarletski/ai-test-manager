@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# kit 2.0.2
+# kit 2.0-dev.2
 """Static test metrics of one commit, read straight from git objects (no checkout).
 
 Usage: testmetrics.py <repo> <commit> [--dump <file>]

@@ -47,8 +47,9 @@ docs_folder = "docs"
 # Файлы вида — <вид>-*.md; общие файлы и скиллы — в каждый вид: переводим один раз, в первый вид из [kinds],
 # в остальные их копирует mark; скрипты — из tools/ (общие и tools вида), копирует pack.
 # Скиллы самого кита — не в выпуск, а в .claude/skills/ кита. skip — файлы build/ без перевода.
-# version — версия выпуска; номер в файлах — <version>.<N>, N растёт на 1 с каждым release (ai-build.py stamp),
-# новая version — N снова с 1. Номер ставится во все файлы release/ сразу и в release/VERSION.
+# version — версия выпуска; номер промежуточной сборки — <version>-dev.<N>, N растёт на 1 с каждой сборкой
+# (ai-build.py stamp), новая version — N снова с 1; настоящий релиз — сама version (stamp --release).
+# Номер ставится во все файлы release/ сразу и в release/VERSION.
 [release]
 version = "2.0"
 common = ["documents.md", "terms.md", "tests-settings.md", "test-quality-criteria.md"]

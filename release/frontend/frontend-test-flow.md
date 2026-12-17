@@ -1,4 +1,4 @@
-<!-- kit 2.0.2 -->
+<!-- kit 2.0-dev.2 -->
 # Frontend tests - how to reach the goal
 
 The goal - `RULES` ("Frontend tests - how it should be"), terms - `TERMS`; document keys and their paths -

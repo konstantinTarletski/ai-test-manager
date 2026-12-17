@@ -28,9 +28,11 @@ Release translates three things, each source into its English file:
   doc/ru/<path> -> doc/en/<path>        README.ru.md -> README.md
 A build/ file in several kinds is translated once, into the first kind of [kinds] that has it; mark copies it into
 the others, pack copies the scripts. The copies are never edited by hand.
-Every file of release/ carries the release number, the same in all of them: <!-- kit <version>.<N> --> on top (a skill -
-after its front matter), # kit <version>.<N> under the first line of a script. stamp puts the next number into all of
-them at the end of a release: version from [release] of vars.toml, N + 1 (a new version starts again from 1);
+Every file of release/ carries the release number, the same in all of them: <!-- kit <number> --> on top (a skill -
+after its front matter), # kit <number> under the first line of a script. An intermediate build is <version>-dev.<N>,
+the real release is <version> itself, so a release is always newer than its builds (2.0-dev.5 < 2.0). stamp puts the
+next build number into all files at the end of every build: version from [release] of vars.toml, N + 1 (a new version
+starts again from 1); stamp --release puts the version itself - after it the next build needs a new version;
 release/VERSION holds the same number.
 release/hashes.json - for each source (path from the repository root) the hash of the text, without the marks, its
 English file was translated from: a source with another hash is translated again.
@@ -47,8 +49,8 @@ Usage (the repository root is the parent of tools/):
       files in build/ without a source are listed, not deleted
   python3 -I tools/ai-build.py strip <build file>
       print the file without the source marks: the text to translate
-  python3 -I tools/ai-build.py changed
-      sources whose hash differs from release/hashes.json, with their English file: what to translate; copies in
+  python3 -I tools/ai-build.py changed [code|doc]
+      code - only build/ (the kit), doc - only doc/ru/ and README.ru.md; none - both. Sources whose hash differs from release/hashes.json, with their English file: what to translate; copies in
       release/ that differ from their original (run pack); build/ files with no place in release ([release])
   python3 -I tools/ai-build.py mark <source>...
       after translating: record the hash of each given source in release/hashes.json and copy its English file into
@@ -58,8 +60,9 @@ Usage (the repository root is the parent of tools/):
       list files in release/<kind>/ that have no source
   python3 -I tools/ai-build.py gaps
       check that every English file, copies too, has the same SET marks, keys and values, as its build/ file
-  python3 -I tools/ai-build.py stamp
-      the last step of a release: the next release number into every file of release/ and into release/VERSION
+  python3 -I tools/ai-build.py stamp [--release]
+      the last step of a build: the next number <version>-dev.<N> into every file of release/ and into
+      release/VERSION; --release - the version itself, for the real release
 """
 
 import hashlib
@@ -340,8 +343,9 @@ def copies():
     return pairs + [(script, copy) for script, targets in tools.items() for copy in targets]
 
 
-STAMP = re.compile(r"^(?:<!-- kit \d+\.\d+\.\d+ -->|# kit \d+\.\d+\.\d+)\n", re.M)
-STAMP_NUMBER = re.compile(r"kit (\d+\.\d+)\.(\d+)")
+NUMBER = r"\d+\.\d+(?:-dev\.\d+)?"
+STAMP = re.compile(rf"^(?:<!-- kit {NUMBER} -->|# kit {NUMBER})\n", re.M)
+STAMP_NUMBER = re.compile(r"kit (\d+\.\d+)(?:-dev\.(\d+))?(?![.\d])")
 
 
 def bare(path):
@@ -363,16 +367,24 @@ def name(path):
     return path.relative_to(ROOT).as_posix()
 
 
-def changed():
+def is_code(path):
+    return path.is_relative_to(BUILD)
+
+
+def changed(scope=None):
     hashes = load_hashes()
-    pairs = translations()
+    pairs = {s: t for s, t in translations().items() if scope is None or is_code(s) == (scope == "code")}
     for source, target in pairs.items():
         if name(source) not in hashes:
             print(f"new       {name(source)} -> {name(target)}")
         elif hashes[name(source)] != digest(source):
             print(f"changed   {name(source)} -> {name(target)}")
-    for gone in sorted(set(hashes) - {name(source) for source in pairs}):
-        print(f"removed   {gone}")
+    known = {name(source) for source in translations()}
+    for gone in sorted(set(hashes) - known):
+        if scope is None or gone.startswith("build/") == (scope == "code"):
+            print(f"removed   {gone}")
+    if scope == "doc":
+        return
     for original, copy in copies():
         if original.exists() and not same(original, copy):
             print(f"copy      {name(original)} -> {name(copy)} differs - run pack")
@@ -416,12 +428,18 @@ def release_files():
                   {t for ts in tools.values() for t in ts})
 
 
-def stamp():
-    """The next release number into every file of release/: <version>.<N>, the same in all files."""
+def stamp(release=False):
+    """The next number into every file of release/, the same in all files: <version>-dev.<N> for a build, <version>
+    for the real release."""
     version = str(tomllib.loads(VARS.read_text(encoding="utf-8")).get("release", {}).get("version", "0.0"))
     old = next((m for p in release_files() if p.exists() for m in [STAMP_NUMBER.search(p.read_text(encoding="utf-8")[:3000])]
                 if m), None)
-    number = f"{version}.{int(old[2]) + 1 if old and old[1] == version else 1}"
+    if old and old[1] == version and old[2] is None and not release:
+        sys.exit(f"version {version} is released already - set the next version in [release] of vars.toml")
+    if release:
+        number = version
+    else:
+        number = f"{version}-dev.{int(old[2]) + 1 if old and old[1] == version else 1}"
     done = 0
     for path in release_files():
         if not path.exists():
@@ -439,7 +457,7 @@ def stamp():
         path.write_text(text, encoding="utf-8", newline="\n")
         done += 1
     VERSION.write_text(number + "\n", encoding="utf-8", newline="\n")
-    print(f"stamped   {done} files and release/VERSION: kit {number}" + (f" (was {old[1]}.{old[2]})" if old else ""))
+    print(f"stamped   {done} files and release/VERSION: kit {number}" + (f" (was {old[0][4:]})" if old else ""))
 
 
 def gaps():
@@ -470,14 +488,14 @@ def main():
         compile_all()
     elif command == "strip" and len(args) == 1:
         sys.stdout.write(strip(Path(args[0]).read_text(encoding="utf-8").replace("\r\n", "\n")))
-    elif command == "changed" and not args:
-        changed()
+    elif command == "changed" and args in ([], ["code"], ["doc"]):
+        changed(args[0] if args else None)
     elif command == "mark" and args:
         mark(args)
     elif command == "pack" and not args:
         pack()
-    elif command == "stamp" and not args:
-        stamp()
+    elif command == "stamp" and args in ([], ["--release"]):
+        stamp(release=bool(args))
     elif command == "gaps" and not args:
         gaps()
     else:
