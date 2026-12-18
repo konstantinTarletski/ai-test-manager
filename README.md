@@ -1,4 +1,4 @@
-# 🧪 AI test manager
+# 🧪 AI Test Kit
 
 English | [Русский](README.ru.md)
 

@@ -2,7 +2,7 @@
 name: tests-violations
 description: Report on test rule violations - what to write inside: the header and a table by goal items; creating, renaming and deleting the file - by the flow of the test kind. What to write where - by a parameter: the report name base (the path of the VIOLATIONS key in documents.md without the date), the flow of the test kind gives it. Use when the flow says to make a violations report (first analysis, violations appeared again) or to close it, or when asked for a "violations report". Invoked as /tests-violations <name base> [what to do].
 ---
-<!-- kit 2.0-dev.2 -->
+<!-- kit 2.0-dev.3 -->
 
 # /tests-violations - violations report
 
@@ -32,6 +32,6 @@ briefly - before it.
 - **Where** - links to tests (classes, files); for coverage - the classes with the most uncovered code.
 - **Reachable** - whether the goal can be reached; no -> why and a recommendation: how far to lower the norm or what
   to do.
-- **Time with AI, h** - pure coding, how many hours it takes to remove all violations of the item; count the same way
-  as in the plan (skill `/tests-plan`, the "Time with AI" column).
+- **Time with AI, h** - "Time with AI" (`TERMS` in `documents.md`) to remove all violations of the item; count as in
+  the plan (skill `/tests-plan`).
 - **Checked** - the date of the check; not looked at - "not checked".

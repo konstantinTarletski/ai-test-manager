@@ -16,11 +16,14 @@ Usage:
   "env" holds named sets and --env=<name> picks one.
 
 An item is caught when at least one test fails that did not fail in the baseline.
+The run of an item is limited: "timeout" of the suite (seconds), by default 3 times the baseline run, at least 60 s.
+The time is up -> the run is stopped with its child processes and the item is caught (timed out, as in PIT).
 Results: <repo-dir>-<suite>-results.json, printed line by line as well.
 """
 import glob
 import json
 import os
+import signal
 import subprocess
 import sys
 import time
@@ -63,16 +66,26 @@ def jest_tests(path, repo):
     return tests
 
 
-def run(repo, suite, env):
+def run(repo, suite, env, limit=None):
+    """Runs the suite; limit - seconds, then the run with its child processes is stopped. Returns
+    (seconds, compiled, output, timed out)."""
     if suite.get("clean", False):
         for pattern in suite["results"]:
             for d in glob.glob(os.path.join(repo, pattern), recursive=True):
                 subprocess.run(["rm", "-rf", d])
     start = time.time()
-    p = subprocess.run(suite["command"], cwd=repo, env=env, capture_output=True, text=True)
-    text = p.stdout + p.stderr
+    p = subprocess.Popen(suite["command"], cwd=repo, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                         text=True, start_new_session=True)
+    try:
+        out, err = p.communicate(timeout=limit)
+        timed_out = False
+    except subprocess.TimeoutExpired:
+        os.killpg(p.pid, signal.SIGKILL)
+        out, err = p.communicate()
+        timed_out = True
+    text = out + err
     compiled = not any(s in text for s in ("Compilation failed", "compileJava FAILED", "compileTestJava FAILED"))
-    return round(time.time() - start), compiled, text
+    return round(time.time() - start), compiled, text, timed_out
 
 
 def main():
@@ -92,7 +105,7 @@ def main():
     if "--no-baseline" in sys.argv and os.path.exists(base_file):
         base = set(open(base_file).read().split())
     else:
-        secs, compiled, text = run(repo, suite, env)
+        secs, compiled, text, _ = run(repo, suite, env)
         base, total = failing(repo, suite)
         open(base_file, "w").write("\n".join(sorted(base)))
         results["baseline"] = {"tests": total, "failing": len(base), "secs": secs, "compiled": compiled}
@@ -100,6 +113,9 @@ def main():
         if not compiled:
             print(text[-3000:])
             sys.exit(1)
+    base_secs = results.get("baseline", {}).get("secs")
+    limit = suite.get("timeout") or (max(60, 3 * base_secs) if base_secs else None)
+    print("time limit of an item:", f"{limit}s" if limit else "none (no saved baseline time)", flush=True)
 
     for item in config["items"]:
         if ids and item["id"] not in ids:
@@ -112,9 +128,14 @@ def main():
             continue
         open(path, "w").write(original.replace(item["from"], item["to"], 1))
         try:
-            secs, compiled, text = run(repo, suite, env)
+            secs, compiled, text, timed_out = run(repo, suite, env, limit)
         finally:
             open(path, "w").write(original)
+        if timed_out:
+            results[item["id"]] = {"what": item["what"], "caught": True, "timeout": limit, "secs": secs}
+            print(item["id"], "caught", f"timeout {limit}s", flush=True)
+            json.dump(results, open(out_file, "w"), indent=1)
+            continue
         now, total = failing(repo, suite)
         new = sorted(now - base)
         results[item["id"]] = {"what": item["what"], "caught": len(new) > 0, "failed": len(new), "tests": total,

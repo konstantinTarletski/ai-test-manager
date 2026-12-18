@@ -2,7 +2,7 @@
 name: tests-quality
 description: Score the quality of the project's tests by 16 criteria - "before" and "with rules" (the "self" score - only on request), mutation testing, reverting fixes of past bugs; mark what got worse. What to write where - by a parameter: the result file, the flow of the test kind gives it. Use when asked to "rate the tests", "did the tests get better", "test quality", "mutation testing", or the flow says to measure quality. Invoked as /tests-quality <backend|e2e|frontend> <result file>.
 ---
-<!-- kit 2.0-dev.2 -->
+<!-- kit 2.0-dev.3 -->
 
 # /tests-quality - test quality analysis
 

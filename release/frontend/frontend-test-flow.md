@@ -1,4 +1,4 @@
-<!-- kit 2.0-dev.2 -->
+<!-- kit 2.0-dev.3 -->
 # Frontend tests - how to reach the goal
 
 The goal - `RULES` ("Frontend tests - how it should be"), terms - `TERMS`; document keys and their paths -
@@ -288,4 +288,8 @@ Skill `/tests-quality frontend <QUALITY>`.
   the tests.
 - The check is the last thing: not caught (a surviving mutant, an old bug) -> into the result and into "what to do
   next", no tests are added after the check.
+- The check started too early (the goal of some step is not reached) -> do not ask the human:
+  1. before new tests - choose other errors and other old bugs for the new check, write down their list;
+  2. finish the step;
+  3. the check again - on those chosen in item 1.
 - There were no tests at the start -> there is no "before": only "with rules".

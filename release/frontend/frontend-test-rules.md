@@ -1,4 +1,4 @@
-<!-- kit 2.0-dev.2 -->
+<!-- kit 2.0-dev.3 -->
 # Frontend tests - how it should be
 
 Terms - `TERMS`; how to get there - `FLOW`. Differences for the project - in the main file of the part (`MAIN`).
@@ -22,6 +22,8 @@ the project are not counted.
 - **1.4** Permissions on the screen: for each role of the main paths - a test that what the role may not use is not
   shown and cannot be clicked.
 - **1.5** Where a bug the user saw was fixed before - its own test.
+- **1.6** Components with logic (5.1) - <!-- SET: frontend.norm.components -->100<!-- /SET -->% with a test: their
+  own or a test of the screen that covers the component to the norm of 1.3.
 
 ## 2. General
 

@@ -2,7 +2,7 @@
 name: tests-issues
 description: Project issues list - bugs found by the tests and by code checks, and tests to delete; by criticality, the most critical on top, with the risk and the hours to fix (AI pure coding). What to write where - by parameters: the issues file of the part and the common file for issues of several parts; the flow of the test kind gives them. Use when a test found a bug, a code check finding is confirmed, a test is marked for deletion, or when asked to "write down the issue", "issues list". Invoked as /tests-issues <part file> <common file>.
 ---
-<!-- kit 2.0-dev.2 -->
+<!-- kit 2.0-dev.3 -->
 
 # /tests-issues - project issues list
 
@@ -56,9 +56,8 @@ itself.
 ```
 
 - Field labels - exactly these: the script reads them. A field goes on in lines indented by two spaces.
-- **Fix with AI, h** - pure coding: AI fixes it on its own by the description, with tests and a full build; the
-  human's check, answers to questions and delivery are not counted. Count the same way as "Time with AI" in the plan
-  (skill `/tests-plan`). Unknown - "?".
+- **Fix with AI, h** - "Time with AI" (`TERMS` in `documents.md`): AI fixes it on its own by the description, with
+  tests and a full build; delivery is not counted. Unknown - "?".
 - **Tests:** - the tests pass on the current behavior and flip together with the fix.
 
 ## Tests to delete

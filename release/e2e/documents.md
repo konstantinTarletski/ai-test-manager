@@ -1,4 +1,4 @@
-<!-- kit 2.0-dev.2 -->
+<!-- kit 2.0-dev.3 -->
 # Document rules
 
 Documents and folders of the project the rules are applied to: key, path, what is in it. In the rules, flows and

@@ -1,9 +1,9 @@
 ---
 name: ai-build
-description: Building the ai-test-manager repository - compile builds the Russian Jinja2 templates from src/ into the Russian build/, release translates the changed files of build/ into English in release/ by hashes. Use when asked to "build", "compile", "release", "release a version", "translate what changed". Invoked as /ai-build compile or /ai-build release [code | doc] [<version>]: release - the kit and the documents, release code - only the kit, release doc - only the documents; for example /ai-build release, /ai-build release code, /ai-build release doc, /ai-build release 2.1.
+description: Building the AI Test Kit repository - compile builds the Russian Jinja2 templates from src/ into the Russian build/, release translates the changed files of build/ into English in release/ by hashes. Use when asked to "build", "compile", "release", "release a version", "translate what changed". Invoked as /ai-build compile or /ai-build release [code | doc] [<version>]: release - the kit and the documents, release code - only the kit, release doc - only the documents; for example /ai-build release, /ai-build release code, /ai-build release doc, /ai-build release 2.1.
 ---
 
-# /ai-build - building ai-test-manager
+# /ai-build - building AI Test Kit
 
 The root of the repository - three levels above the real skill folder (`readlink -f`). The script -
 `tools/ai-build.py`; what is where and how it is built - at its top.
@@ -104,4 +104,4 @@ How to write a script in `tools/` that is installed into projects:
 Only on the human's word, separately from release - with the `tests-install` skill
 (`.claude/skills/tests-install/SKILL.md`): it puts the needed kinds from `release/<kind>/` into the project and the
 project's values into the gaps. The kit in a
-project is a full copy, without links to ai-test-manager: the project does not need this repository.
+project is a full copy, without links to AI Test Kit: the project does not need this repository.

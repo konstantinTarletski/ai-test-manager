@@ -1,4 +1,4 @@
-<!-- kit 2.0-dev.2 -->
+<!-- kit 2.0-dev.3 -->
 # Terms
 
 Shared by the project rules: key parts (skill `/tests-key-parts`), the flows and the test rules of all kinds.
@@ -21,3 +21,6 @@ Shared by the project rules: key parts (skill `/tests-key-parts`), the flows and
   generated code. SQL is not part of coverage, even with complex logic: the coverage tool (JaCoCo) does not see it;
   such SQL is checked by an SQL test (`RULES[backend] -> 7. Other tests: SQL, scheduled jobs and the like -> 7.1`).
 - **Complex helper** - a helper with branches or a calculation that is called from several places.
+- **Time with AI** - the pure work of AI: it writes code and tests, builds, runs the tests and the runs of errors.
+  Talks with the human, waiting for their answer and breaks are not counted. All hours are in these hours unless
+  said otherwise: the estimates and the fact ("actually spent"); the fact - by the clock, not by eye.

@@ -17,3 +17,4 @@
 | `frontend.norm.unit` | <!-- SET: frontend.norm.unit -->60<!-- /SET --> | <!-- FROM vars.toml: kinds.frontend.norm.unit -->60<!-- /FROM --> | покрытие фронтенда в целом, % (`RULES[frontend] → 1. Покрытие → 1.1`) |
 | `frontend.norm.logic` | <!-- SET: frontend.norm.logic -->80<!-- /SET --> | <!-- FROM vars.toml: kinds.frontend.norm.logic -->80<!-- /FROM --> | покрытие логики фронтенда, % (`RULES[frontend] → 1. Покрытие → 1.2`) |
 | `frontend.norm.key-parts` | <!-- SET: frontend.norm.key-parts -->80<!-- /SET --> | <!-- FROM vars.toml: kinds.frontend.norm.key_parts -->80<!-- /FROM --> | покрытие ключевых частей фронтенда, % (`RULES[frontend] → 1. Покрытие → 1.3`) |
+| `frontend.norm.components` | <!-- SET: frontend.norm.components -->100<!-- /SET --> | <!-- FROM vars.toml: kinds.frontend.norm.components -->100<!-- /FROM --> | компоненты с логикой, у которых есть тест, % (`RULES[frontend] → 1. Покрытие → 1.6`) |

@@ -1,9 +1,9 @@
 ---
 name: ai-build
-description: Сборка репозитория ai-test-manager — compile собирает русские шаблоны Jinja2 из src/ в русский build/, release переводит изменённые файлы build/ на английский в release/ по хешам. Использовать, когда просят «собери», «compile», «release», «выпусти версию», «переведи изменённое». Вызывается как /ai-build compile или /ai-build release [code | doc] [<версия>]: release — кит и документы, release code — только кит, release doc — только документы; например /ai-build release, /ai-build release code, /ai-build release doc, /ai-build release 2.1.
+description: Сборка репозитория AI Test Kit — compile собирает русские шаблоны Jinja2 из src/ в русский build/, release переводит изменённые файлы build/ на английский в release/ по хешам. Использовать, когда просят «собери», «compile», «release», «выпусти версию», «переведи изменённое». Вызывается как /ai-build compile или /ai-build release [code | doc] [<версия>]: release — кит и документы, release code — только кит, release doc — только документы; например /ai-build release, /ai-build release code, /ai-build release doc, /ai-build release 2.1.
 ---
 
-# /ai-build — сборка ai-test-manager
+# /ai-build — сборка AI Test Kit
 
 Корень репозитория — на три уровня выше настоящей папки скилла (`readlink -f`). Скрипт — `tools/ai-build.py`; что
 где и как устроено — в его начале.
@@ -98,5 +98,5 @@ Release — только английский чистовик. В проект�
 ## В проекты
 
 Только по слову человека, отдельно от release, — скиллом `tests-install` (`.claude/skills/tests-install/SKILL.md`):
-он ставит в проект нужные виды из `release/<вид>/` и значения проекта в пропуски. Кит в проекте — полная копия, без ссылок на ai-test-manager:
+он ставит в проект нужные виды из `release/<вид>/` и значения проекта в пропуски. Кит в проекте — полная копия, без ссылок на AI Test Kit:
 проекту не нужен этот репозиторий.
