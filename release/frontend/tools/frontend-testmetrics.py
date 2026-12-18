@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# kit 2.0-dev.3
+# kit 2.0-dev.4
 """Static frontend test metrics of one commit, read straight from git objects (no checkout): JavaScript and
 TypeScript, any runner with it/test blocks (Jest, Vitest, Jasmine and Karma).
 

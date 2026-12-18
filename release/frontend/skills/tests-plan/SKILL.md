@@ -2,7 +2,7 @@
 name: tests-plan
 description: Test work plan - what to write inside: a table of rows with ticks, "Total", the progress of the work; creating, renaming and deleting the file - by the flow of the test kind. What to write where - by a parameter: the plan name base (the path of the PLAN key in documents.md without the date), the flow of the test kind gives it. Use when the flow says to make, keep or close a plan, or when asked "new plan", "close the plan", "count the total". Invoked as /tests-plan <name base> [what to do].
 ---
-<!-- kit 2.0-dev.3 -->
+<!-- kit 2.0-dev.4 -->
 
 # /tests-plan - test work plan
 
@@ -39,8 +39,9 @@ Rows - what we do, sub-rows - `1.1`, `1.2`; a sub-row has no goal and no numbers
   in advance; actually spent - when the row is done (`2 / 2.5`); the hours - "Time with AI" (`TERMS` in
   `documents.md`). Count by a number: the size of the row / the pace. The size - in what the goal of the row measures
   (**example:** lines of code up to the coverage norm, old tests, errors of the last step); the pace - how much of
-  such size per hour was actually spent in the past plans. After each plan - recount the pace and the hours left. The
-  violations report and "Next" of the main file count hours the same way.
+  such size per hour was actually spent in the past plans; no past plans - by the first done row of this plan, and
+  recount the other rows at once. After each plan - recount the pace and the hours left. The violations report and
+  "Next" of the main file count hours the same way.
 - **Tests new / changed / deleted** - test methods, a method with parameters counts once; before the work starts - an
   estimate, when the row is done - the fact. A test moved to another class or renamed - changed. The steps of the
   main file are summed from this column (`test-docs.py steps <base>`).

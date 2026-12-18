@@ -1,4 +1,4 @@
-<!-- kit 2.0-dev.3 -->
+<!-- kit 2.0-dev.4 -->
 # Backend tests - how to reach the goal
 
 The goal - `RULES` ("Backend tests - how it should be"), terms - `TERMS`; document keys and their paths -
@@ -30,11 +30,17 @@ in the quality file ("0.5"); in the other documents - a link to them, not the nu
 
 Skill `/tests-main <MAIN> <PLAN> <VIOLATIONS>`; key and path - [`documents.md` -> 1.2 Tests](documents.md#12-tests).
 
-The current state and all general agreements; always exists. We update it after every plan ("3.3") and after every
-full run ("3.2"). Coverage - the same numbers as in the analysis ("2. Analysis" -> 2): "At the start" - the
-measurement of step 0, "Goal" - the norm from `RULES -> 1. Coverage` or a lowered one ("2. Analysis" -> 3).
+The current state, the general agreements and the works; always exists. We update it after every plan ("3.3") and
+after every full run ("3.2"). Coverage - the same numbers as in the analysis ("2. Analysis" -> 2). A work - its own
+section:
+- "Goals": "Initial" - the norms of `RULES -> 1. Coverage`, "Agreed" - after the talk with the human
+  ("2. Analysis" -> 3); we work by "Agreed";
+- "before -> after", steps, "Next".
 
-- **Creating** - at step 0 ("3.1"): `backend-testing.md`, one, without a date.
+- **Creating** - when the rules are installed, and when there is no file at step 0 ("3.1") - then:
+  `backend-testing.md`, one, without a date; anew, by the skill; the norms - ask the human again.
+- **A new work** - when the rules are installed and at step 0, if the last work is finished: a new section in
+  "Works" with its own "Goals".
 - **Renaming** - no.
 - **Deleting** - no.
 
@@ -133,9 +139,10 @@ How we plan the work - "3.3". One is active - without `-success` and `-invalid`.
   do it without them or wait for "yes".
 - **The human leaves, AI works alone** -> right away, before the analysis, all questions and permissions in one list,
   each with the recommended option. What is not known without the analysis - ask in advance as a permission "if it is
-  needed" (**example:** new packages for the tests, long runs). One question - one permission, no questions with
-  several ticks. Then - no stops until the end of all steps, the report - at the end; stop only when the human asks
-  for it directly. A message of the human in the middle of the work - answer it and go on.
+  needed" (**example:** new packages for the tests, long runs). The goals of the work - here too: "Agreed" - as
+  "Initial"? One question - one permission, no questions with several ticks. Then - no stops until the end of all steps,
+  the report - at the end; stop only when the human asks for it directly. A message of the human in the middle of the
+  work - answer it and go on.
 
 ## 2. Analysis
 
@@ -154,7 +161,8 @@ How we plan the work - "3.3". One is active - without `-success` and `-invalid`.
 3. **After the first analysis - is every goal item reachable** and how many hours it takes with AI. Not reachable or a
    lot of work -> why and a recommendation: how far to lower the norm or what to do to reach it. We discuss it
    with the user; lower - only with their permission and for each item separately. The result - into the first
-   violations report ("0.2"), lowered norms - into the main file ("0.1", "Goal" and "Reason").
+   violations report ("0.2") and into "Agreed" of the goals of the work ("0.1"): filled always, after the talk with
+   the human; what is changed - under the table: why, who, when.
 
    The coverage norm is lowered the same way as any goal item: this is how `RULES -> 2. General -> 2.10` works for
    coverage.
@@ -170,7 +178,7 @@ How we plan the work - "3.3". One is active - without `-success` and `-invalid`.
 ### 3.1 Steps
 
 **Step 0. The first report** - before any changes: the analysis ("2. Analysis"), the first violations report ("0.2")
-and the main file ("0.1"). This is the starting point: the "At the start" column of the main file. No tests yet -
+and the main file ("0.1"). This is the starting point: "Started" of the work in the main file. No tests yet -
 step 0 is short: coverage "0 of N", an estimate of hours for everything, the main file; no violations report, the
 "before" quality is not measured.
 
@@ -205,7 +213,7 @@ finding of high and medium importance; low ones - not by default. The code may n
 start") -> the test pins how it is now, the finding goes to the issues list ("0.3").
 
 **Steps 3-5. Unit tests, integration tests, the rest** - old tests are brought to the
-rules, the missing ones are written up to the coverage norm (lowered norms included, "2. Analysis" -> 3) and up to
+rules, the missing ones are written up to the norms of the work ("Agreed", "2. Analysis" -> 3) and up to
 completeness - what to check for it is said in the goal items of the step (below). Inside a step - by key parts and
 main paths, critical first: if time runs out, the important part is done.
 
@@ -241,8 +249,8 @@ main paths, critical first: if time runs out, the important part is done.
   the names of tests and classes. No report or it is old - make it first.
 - **Any test is deleted only when** it has been replaced by a correct one of ours or is no longer needed. Until then -
   we mark it in the issues list ("0.3", "Tests to delete"), with a link to the report row or the plan table row that
-  says why. And also only if the coverage after the deletion is not below the norm - from `RULES` or a lowered one
-  ("2. Analysis" -> 3); below the norm -> `RULES -> 2. General -> 2.10`. A marked test is not `@Disabled`
+  says why. And also only if the coverage after the deletion is not below the norm of the work
+  ("Agreed", "2. Analysis" -> 3); below the norm -> `RULES -> 2. General -> 2.10`. A marked test is not `@Disabled`
   (`RULES -> 2. General -> 2.5`). We delete before the build and the commit. Broken and disabled tests are not
   marked but fixed at once (step 1).
 - **Full run** - required before a commit.

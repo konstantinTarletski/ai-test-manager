@@ -1,4 +1,4 @@
-<!-- kit 2.0-dev.3 -->
+<!-- kit 2.0-dev.4 -->
 # Backend tests - how it should be
 
 Terms - `TERMS`; how to get there - `FLOW`. Differences for the project - in the main file of the part (`MAIN`).
@@ -7,12 +7,13 @@ Document keys and their paths - `documents.md`.
 ## 1. Coverage
 
 The norms are for unit tests, by lines of code; generated code (Lombok methods and the code of generators like
-MyBatis included) and outside libraries copied into the project are not counted.
+MyBatis included) and outside libraries copied into the project are not counted. The numbers below are the defaults;
+the norm of a work - in its "Goals" in `MAIN`, the column "Agreed".
 
-- **1.1** Overall - <!-- SET: backend.norm.unit -->60<!-- /SET -->% or more.
-- **1.2** Business logic - <!-- SET: backend.norm.business -->80<!-- /SET -->% or more.
+- **1.1** Overall - 60% or more.
+- **1.2** Business logic - 80% or more.
 - **1.3** Key parts of the system, scheduled jobs included (critical and major; the list - `KEY-PARTS`, skill
-  `/tests-key-parts`) - <!-- SET: backend.norm.key-parts -->80<!-- /SET -->% or more in each class with their logic,
+  `/tests-key-parts`) - 80% or more in each class with their logic,
   always a success path and an error path.
 
 ## 2. General

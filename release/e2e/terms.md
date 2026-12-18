@@ -1,4 +1,4 @@
-<!-- kit 2.0-dev.3 -->
+<!-- kit 2.0-dev.4 -->
 # Terms
 
 Shared by the project rules: key parts (skill `/tests-key-parts`), the flows and the test rules of all kinds.
@@ -23,4 +23,5 @@ Shared by the project rules: key parts (skill `/tests-key-parts`), the flows and
 - **Complex helper** - a helper with branches or a calculation that is called from several places.
 - **Time with AI** - the pure work of AI: it writes code and tests, builds, runs the tests and the runs of errors.
   Talks with the human, waiting for their answer and breaks are not counted. All hours are in these hours unless
-  said otherwise: the estimates and the fact ("actually spent"); the fact - by the clock, not by eye.
+  said otherwise: the estimates and the fact ("actually spent"); the fact - by the timestamps of the commits and the
+  messages of the session, not by eye.

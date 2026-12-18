@@ -44,9 +44,8 @@
 Правила тестов (`<вид>-test-rules.md`) у каждого вида свои, без общего файла.
 
 Остальное — по одному файлу на все виды:
-- `documents.md` — где какие документы;
+- `documents.md` — где какие документы, и папки документов проекта;
 - `terms.md` — термины;
-- `tests-settings.md` — настройки проекта;
 - `test-quality-criteria.md` — 16 признаков качества простыми словами;
 - `skills/` — скиллы Claude Code.
 
@@ -94,7 +93,6 @@ python3 -I tools/ai-build.py compile
  ├── frontend-…, e2e-…               ┘
  ├── documents.md                    ┐
  ├── terms.md                        │  общие — по одному на все виды
- ├── tests-settings.md               │
  ├── test-quality-criteria.md        ┘
  ├── skills/                         скиллы — тоже по одному
  └── README.md                       README кита
@@ -118,7 +116,7 @@ python3 -I tools/ai-build.py compile
 
 ```text
  release/
- ├── backend/     backend-*.md + общие (documents, terms, tests-settings, test-quality-criteria) + skills/tests-*
+ ├── backend/     backend-*.md + общие (documents, terms, test-quality-criteria) + skills/tests-*
  │   └── tools/   test-docs.py, mutation-check.py, testmetrics.py
  ├── frontend/    frontend-*.md + те же общие + skills/tests-*
  │   └── tools/   test-docs.py, mutation-check.py, frontend-coverage.py, frontend-testmetrics.py
@@ -155,11 +153,12 @@ python3 -I tools/ai-build.py stamp          ← номер сборки во в�
 
 ## Пропуски — значения проекта
 
-Часть значений у каждого проекта своя: папка документов, нормы покрытия.
+Часть значений у каждого проекта своя: папки документов. Нормы покрытия — не пропуски, а цели работы в главном
+файле вида (скилл `tests-main`).
 - В файлах кита такое значение стоит между метками `<!-- SET: ключ -->значение<!-- /SET -->`.
 - При установке скрипт ставит туда значение проекта.
 - Какие переменные — пропуски: `[gaps]` в `src/vars.toml`.
-- Ключи, значения по умолчанию и что они значат — `tests-settings.md`.
+- Где они стоят в проекте — `documents.md`: из него скрипт берёт их при обновлении.
 
 ## Скиллы самого кита
 

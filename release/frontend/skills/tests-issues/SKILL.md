@@ -2,7 +2,7 @@
 name: tests-issues
 description: Project issues list - bugs found by the tests and by code checks, and tests to delete; by criticality, the most critical on top, with the risk and the hours to fix (AI pure coding). What to write where - by parameters: the issues file of the part and the common file for issues of several parts; the flow of the test kind gives them. Use when a test found a bug, a code check finding is confirmed, a test is marked for deletion, or when asked to "write down the issue", "issues list". Invoked as /tests-issues <part file> <common file>.
 ---
-<!-- kit 2.0-dev.3 -->
+<!-- kit 2.0-dev.4 -->
 
 # /tests-issues - project issues list
 
@@ -29,6 +29,19 @@ itself.
    our own - the script overwrites this place.
 4. "Tests to delete".
 5. "Fixed" - a fixed issue is moved here: the date and what fixed it (commit, task).
+
+## A file in another form - bring it to the form
+
+Only on the human's word (**example:** asked when the rules were installed - "yes").
+
+- The sections - in the order above; "How to read" - add it.
+- The fields of an issue - by meaning into the fields below: where it was found -> "Confirmed by", what -> "What",
+  the effect -> "Risk", how to fix -> "How to fix", tests -> "Tests". The criticality and the hours to fix - estimate
+  them by the levels and the rules below.
+- What does not fit the fields (**example:** "Status: not reported to the PO") - a line at the same issue, as it is;
+  nothing is lost.
+- Tests to delete inside "Open" - a section of their own after it.
+- At the end - the script: the order and the tables.
 
 ## Criticality
 

@@ -1,4 +1,4 @@
-<!-- kit 2.0-dev.3 -->
+<!-- kit 2.0-dev.4 -->
 # Frontend tests - how it should be
 
 Terms - `TERMS`; how to get there - `FLOW`. Differences for the project - in the main file of the part (`MAIN`).
@@ -12,17 +12,18 @@ React, Vue and others).
 ## 1. Coverage
 
 Norms - by lines of code, as the coverage tool counts them; generated code and other people's libraries copied into
-the project are not counted.
+the project are not counted. The numbers below are the defaults; the norm of a work - in its "Goals" in `MAIN`, the
+column "Agreed".
 
-- **1.1** Overall - <!-- SET: frontend.norm.unit -->60<!-- /SET -->% or more.
-- **1.2** Logic - <!-- SET: frontend.norm.logic -->80<!-- /SET -->% or more.
+- **1.1** Overall - 60% or more.
+- **1.2** Logic - 80% or more.
 - **1.3** Key parts of the system (critical and major; the list - `KEY-PARTS`, skill `/tests-key-parts`) -
-  <!-- SET: frontend.norm.key-parts -->80<!-- /SET -->% or more in each file with their logic, always a success path
+  80% or more in each file with their logic, always a success path
   and an error path.
 - **1.4** Permissions on the screen: for each role of the main paths - a test that what the role may not use is not
   shown and cannot be clicked.
 - **1.5** Where a bug the user saw was fixed before - its own test.
-- **1.6** Components with logic (5.1) - <!-- SET: frontend.norm.components -->100<!-- /SET -->% with a test: their
+- **1.6** Components with logic (5.1) - 100% with a test: their
   own or a test of the screen that covers the component to the norm of 1.3.
 
 ## 2. General

@@ -2,12 +2,13 @@
 """tests-install: put the test kit into a project, or update it there, with the project's values in the gaps.
 
 A gap is a value the project sets: in the kit files it stands between <!-- SET: <key> --> and <!-- /SET -->.
-The keys, their defaults and what they mean are in the kit's tests-settings.md; the project keeps its own copy in
-<docs>/tests-settings.md - its values are taken again on every update.
+The gaps are the document folders (docs, docs.<kind>); their defaults are in the kit's documents.md, the project's
+values - in its <docs>/documents.md, taken again on every update. The coverage norms are not gaps: they are the
+goals of a work in the main file of the kind (the skill tests-main).
 
 The value of a key, first found wins:
   1. key=value on the command line;
-  2. the project's <docs>/tests-settings.md, when there is one;
+  2. the project's <docs>/documents.md, when there is one;
   3. the kit's default.
 
 What goes where (the kit is the repository this script is in), for each kind installed:
@@ -20,7 +21,8 @@ Only the settings of the kinds installed are shown (the others keep their values
 Every kit file carries the release number (kit 2.0-dev.3 for a build, kit 2.0 for the release); it prints the
 number in the project and in the kit.
 Old places: a kit script in <project>/tools/ (where an older kit put them) is listed, never touched - the skill asks
-the human, deletes it and fixes the links to it in the project's documents.
+the human, deletes it and fixes the links to it in the project's documents. The same for an old file: the settings
+file <docs>/tests-settings.md of an older kit (its values are still read when documents.md has none).
 
 Usage:
   python3 -I <kit>/tools/tests-install.py <project> <kind>... | all [key=value ...] [--from=build] [--write]
@@ -38,7 +40,8 @@ import tomllib
 from pathlib import Path
 
 KIT = Path(__file__).resolve().parent.parent
-SETTINGS = "tests-settings.md"
+SETTINGS = "documents.md"  # the kit file that carries the gaps
+OLD_SETTINGS = "tests-settings.md"  # the settings file of an older kit
 SET_MARK = re.compile(r"<!-- SET: ([a-z][a-z0-9_.-]*) -->(.*?)<!-- /SET -->")  # not <key>, as text describes it
 VARS = KIT / "src" / "vars.toml"
 
@@ -190,14 +193,21 @@ def main():
     for key in given:
         if key not in defaults:
             fail(f"unknown key {key}; keys: {', '.join(defaults)}")
+    def carries_gaps(path):
+        return path.is_file() and "<!-- SET: docs -->" in path.read_text(encoding="utf-8")
+
     docs = given.get("docs")
     if docs is None:
-        found = sorted(project.glob(f"*/{SETTINGS}"))
+        found = [p for p in sorted(project.glob(f"*/{SETTINGS}")) if carries_gaps(p)]
+        found = found or [p for p in sorted(project.glob(f"*/{OLD_SETTINGS}")) if carries_gaps(p)]
         if len(found) > 1:
-            fail(f"several {SETTINGS}: {', '.join(str(p.relative_to(project)) for p in found)} - give docs=<folder>")
+            fail(f"several kit copies: {', '.join(str(p.relative_to(project)) for p in found)} - give docs=<folder>")
         docs = found[0].parent.name if found else defaults["docs"]
     own = project / docs / SETTINGS
-    project_values = gap_values(own) if own.exists() else {}
+    if not carries_gaps(own) and carries_gaps(project / docs / OLD_SETTINGS):
+        own = project / docs / OLD_SETTINGS  # an older kit: its settings file still holds the values
+    project_values = gap_values(own) if carries_gaps(own) else {}
+    project_values = {key: value for key, value in project_values.items() if key in defaults}
 
     def of_kinds(key):
         """A setting of the kinds installed: the documents folder, and docs.<kind> and <kind>.* of each kind."""
@@ -217,7 +227,7 @@ def main():
     def release_number(path):
         found = number.search(path.read_text(encoding="utf-8")[:3000]) if path.exists() else None
         return found[1] if found else "none"
-    print(f"release   project {release_number(project / docs / SETTINGS)} -> kit {release_number(settings)}")
+    print(f"release   project {release_number(own)} -> kit {release_number(settings)}")
     print(f"project   {project}")
     print(f"settings  {'from ' + str(own.relative_to(project)) if project_values else 'new, kit defaults'}")
     for key, value in values.items():
@@ -255,6 +265,11 @@ def main():
     print(f"old place {len(old)}" + ("   (kit scripts outside <docs>/tools/ - ask, delete, fix links to them)" if old else ""))
     for rel in old:
         print(f"  {rel}")
+    old_file = project / docs / OLD_SETTINGS
+    print(f"old file  {1 if old_file.is_file() else 0}" + ("   (the settings file of an older kit - ask, delete;"
+                                                       " its norms - to the talk about the goals)" if old_file.is_file() else ""))
+    if old_file.is_file():
+        print(f"  {old_file.relative_to(project).as_posix()}")
 
     way = link_way(project)
     print(f"skill links in .claude/skills/ ({way}):")

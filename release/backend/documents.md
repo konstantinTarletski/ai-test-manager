@@ -1,11 +1,13 @@
-<!-- kit 2.0-dev.3 -->
+<!-- kit 2.0-dev.4 -->
 # Document rules
 
 Documents and folders of the project the rules are applied to: key, path, what is in it. In the rules, flows and
 skills we name them by the key; the path - only here.
 
 - `<docs>` - the documents folder of the project, `<part docs>` - the folder of a part (backend, frontend, e2e); it may
-  also be one folder for everything. Which folders these are - in `SETTINGS`.
+  also be one folder for everything. In this project they are set by the install: `<docs>` - <!-- SET: docs -->docs<!-- /SET -->;
+  `<part docs>`: backend - <!-- SET: docs.backend -->docs<!-- /SET -->, frontend - <!-- SET: docs.frontend -->docs<!-- /SET -->, e2e -
+  <!-- SET: docs.e2e -->docs<!-- /SET -->.
 - The human may override any key - give the document their own path; then we take it everywhere, and write that path
   into the main file (`MAIN`).
 - A key - only where the human may want their own path; where it is always "as in the project" - we write it in
@@ -22,7 +24,6 @@ skills we name them by the key; the path - only here.
 
 | Key | File | What is in it |
 |---|---|---|
-| `SETTINGS` | `<docs>/tests-settings.md` | the kit settings in the project: document folders, coverage norms |
 | `TERMS` | `<docs>/terms.md` | project rules: terms |
 | `KEY-PARTS` | `<docs>/key-parts.md` | key parts of the system and main paths (skill `/tests-key-parts`) |
 | `ISSUES-COMMON` | `<docs>/project-issues-common.md` | issues of the documentation itself and of several parts at once (two or all three); at the top - links to the issue files of the parts; always exists, no issues - "None found, checked <YYYY-MM-DD>" |
