@@ -3,7 +3,7 @@
 > 🏁 **In short: it was worth it.** On three projects the tests became 1.7-2.1 times better and found about 125 real
 > bugs, while just asking AI to "improve the tests" would, by estimate, have given very little.
 
-The rules and how they work - [release/backend/README.md](../../../release/backend/README.md).
+The rules and how they work - [DESCRIBE_FLOW.md](../DESCRIBE_FLOW.md).
 
 ## 🔬 How it was tested
 

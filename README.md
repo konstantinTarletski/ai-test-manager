@@ -1,0 +1,84 @@
+# 🧪 AI Test Kit
+
+English | [Русский](README.ru.md)
+
+> 📝 **TODO:**
+> 1. The morning report - as a nice table.
+> 2. Go over the form of the plan and the other reports again - make them nicer.
+> 3. Go over the rules of all three kinds again and regroup them: the same structure, handy numbering, above all for
+>    the groups - the big items, so that we refer mostly to them everywhere.
+
+**AI writes the tests. You answer the questions and go home.**
+
+## 🚀 How it works
+
+1. 📂 **You have a project** that needs tests, **but no time and no wish to write them**.
+   - backend (Java);
+   - frontend (Angular, React);
+   - e2e (Playwright).
+
+2. ⚙️ **You install the kit and start the flow** - in Claude Code:
+   ```text
+   /tests-install ~/code/my-project frontend
+
+   Write the frontend tests by docs/frontend-test-flow.md
+   ```
+   🔍 AI makes an analysis: quality 4.0 of 10, coverage 7.8%.
+
+3. 🌙 **You set the goals, answer the questions and leave for the night:**
+   ```text
+   Norms - as you suggest (the default), permissions granted. I am leaving until the morning.
+   ```
+
+4. ☀️ **In the morning - the result:** new tests, coverage and quality "before → after", a list of the bugs found.
+
+   > 🛡️ **AI does not touch the application code - it only writes the bugs down.**
+
+   - 🧪 Tests: 106 → **1196**
+   - 📈 Coverage: 7.8% → **96.8%**
+   - ⭐ Test quality: 4.0 → **8.5**
+   - 🐞 Issues found in the application: **39**
+
+📚 More:
+- 🚀 [how to install and run it](doc/en/HOW-TO-RUN-KIT.md);
+- 📊 [what came out: the reports for all kinds and versions](doc/en/tests-results.md);
+- ⚙️ [how it all works](doc/en/DESCRIBE_FLOW.md);
+- 📄 [which documents AI keeps](doc/en/PROJECT-STRUCTURE.md).
+
+## ✅ What you need
+
+- **Claude Code** - AI works in it;
+- **Python 3.11 or newer** - for the install and the kit scripts; only the standard library, nothing to install;
+- **git**;
+- **Linux or WSL** - tested there; the install also takes a Windows path (`C:\CODE\...`);
+- **for your own version of the kit** - also Jinja2: `pip install jinja2`.
+
+What the project itself needs for the tests - JDK and Gradle, Node, Playwright - is different for every project. If
+something is missing, AI says so before the work starts.
+
+## 🧰 Useful skills - can be run on their own
+
+In a project, without a work by the flow:
+- 🗝️ `/tests-key-parts docs/key-parts.md` - find the key parts of the system and the main paths
+  ([more](doc/en/KEY-PARTS.md));
+- ⚠️ `/tests-violations backend <file>` - check the tests against the model rules, what tests should be like
+  ([backend](release/backend/backend-test-rules.md), [frontend](release/frontend/frontend-test-rules.md),
+  [e2e](release/e2e/e2e-test-rules.md)): what is wrong, where and how many hours it takes to fix
+  ([more](doc/en/VIOLATIONS.md));
+- 🧪 `/tests-quality backend` - measure the test quality by [16 criteria](release/test-quality-criteria.md) and
+  compare it with the last measurement ([more](doc/en/QUALITY.md)).
+
+## 🛠️ Not everything suits you - make it your own
+
+- 🧩 Make your own test kind.
+- 📏 Make your own model - what tests should be like (**build example:**
+  ["Backend tests - how it should be"](release/backend/backend-test-rules.md)).
+- 🧭 Make your own flow - how to reach the model (**build example:**
+  ["Backend tests - how to reach the goal"](release/backend/backend-test-flow.md)).
+- 📦 Build and release: `/ai-build compile`, `/ai-build release`.
+
+👉 More - [how to build your own version](doc/en/BUILD.md).
+
+## 📄 License
+
+[Apache 2.0](LICENSE): free to use, change and share, in commercial projects too.
