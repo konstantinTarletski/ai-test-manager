@@ -2,7 +2,7 @@
 name: tests-violations
 description: Report on test rule violations - what to write inside: the header and a table by goal items; creating, renaming and deleting the file - by the flow of the test kind. What to write where - by parameters: the test kind and the report file; in a work the flow of the test kind gives the file, without a work - any file the human names. Use when the flow says to make a violations report (first analysis, violations appeared again) or to close it, or when asked for a "violations report", "check the tests by the rules". Invoked as /tests-violations <backend|e2e|frontend> <file> [what to do].
 ---
-<!-- file version 2.0-dev.11 -->
+<!-- file version 2.0 -->
 
 # /tests-violations - violations report
 

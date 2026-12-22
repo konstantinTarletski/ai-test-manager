@@ -1,4 +1,4 @@
-<!-- file version 2.0-dev.11 -->
+<!-- file version 2.0 -->
 # Terms
 
 Shared by the project rules: key parts (skill `/tests-key-parts`), the flows and the test rules of all kinds.

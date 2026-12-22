@@ -1,4 +1,4 @@
-<!-- file version 2.0-dev.11 -->
+<!-- file version 2.0 -->
 # E2e tests - how to reach the goal
 
 The goal - `RULES` ("E2e tests - how it should be"), terms - `TERMS`; document keys and their paths -
