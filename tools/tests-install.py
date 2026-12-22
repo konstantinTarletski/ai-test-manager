@@ -335,13 +335,22 @@ def old_skill_folders(project, docs, files):
 BUILD_MARK = r"<!-- (?:BUILD|FROM|/FROM)\b(?:(?!-->).)*-->"
 
 
-def filled(path, values, flat=False):
+def filled(path, values, kind=None, flat=False):
     """The text with the project's values in the gaps; a build/ file also loses its marks for the reader; a kind
-    file laid flat - its links to the common files lose ../."""
+    file (kind given) - its links to the common files: laid flat - without ../, in the folder of its kind - with it
+    (release/ has it already, build/ does not: all files are in one folder there)."""
     text = path.read_text(encoding="utf-8").replace("\r\n", "\n")
     text = re.sub(BUILD_MARK, "", re.sub(rf"^[ \t]*{BUILD_MARK}[ \t]*\n", "", text, flags=re.M))
     text = SET_MARK.sub(lambda m: f"<!-- SET: {m[1]} -->{values[m[1]]}<!-- /SET -->", text)
-    return text.replace("](../", "](") if flat else text
+    if not kind:
+        return text
+    if flat:
+        return text.replace("](../", "](")
+
+    def fix(link):
+        own = re.match(rf"{re.escape(kind)}-|\.\./|#|/|[a-z][a-z0-9+.-]*:", link[2], re.I)
+        return link[0] if own else f"{link[1]}../{link[2]}{link[3]}"
+    return LINK.sub(fix, text)
 
 
 def main():
@@ -480,10 +489,11 @@ def main():
     plan = {"new": [], "overwrite": [], "same": []}
     for (where, rel), path in files.items():
         first, _, rest = rel.partition("/")
-        flat = layout == "flat" and first in all_kinds
+        kind = first if first in all_kinds else None
+        flat = layout == "flat" and kind is not None
         target = base / (rest if flat else rel)
         current = now_place(target)
-        text = filled(path, values, flat) if path.suffix == ".md" else None
+        text = filled(path, values, kind, flat) if path.suffix == ".md" else None
         if not current.exists():
             state = "new"
         elif text is not None:

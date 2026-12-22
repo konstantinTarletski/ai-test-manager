@@ -1,4 +1,4 @@
-<!-- file version 2.0-dev.10 -->
+<!-- file version 2.0-dev.11 -->
 # 🧪 16 test quality criteria - in plain words
 
 Coverage shows which code the tests run. These 16 criteria show whether the tests themselves are good: whether they

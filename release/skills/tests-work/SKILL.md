@@ -2,7 +2,7 @@
 name: tests-work
 description: A test work of a kind and the main file - start a new work (the last one is not finished - warn: it becomes invalid), create the main file or bring it to the sample, the sample of the main file for every update: current coverage, general agreements, how we write tests here, works - each with its folder, goals ("Initial" and "Agreed"), "before -> after", links, rule differences, steps, "Next", agreements of the work, measurements. The paths - from documents.md next to the skill. Use when asked for "a new work", "start again with other goals", "update the main file", when the rules are installed and when the flow says to start a work or update the main file. Invoked as /tests-work [<backend|e2e|frontend>] [what to do].
 ---
-<!-- file version 2.0-dev.10 -->
+<!-- file version 2.0-dev.11 -->
 
 # /tests-work - test work and the main file
 

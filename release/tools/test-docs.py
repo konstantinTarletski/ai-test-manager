@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# file version 2.0-dev.10
+# file version 2.0-dev.11
 """Test documents with a date in the name (plans, violations reports, quality) and work folders: names, renames
 and totals, the same way in every project.
 

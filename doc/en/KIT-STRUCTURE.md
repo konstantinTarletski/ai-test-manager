@@ -9,10 +9,10 @@ Only where which folders and files are.
 | [**`release/frontend/`**](../../release/frontend/) | frontend tests - the same |
 | [**`release/e2e/`**](../../release/e2e/) | e2e tests - the same |
 | [`src/`](../../src/) | the sources of the rules in Russian - we edit only here |
-| `build/` | the compiled rules in Russian - we read and check them |
+| [`build/`](../../build/) | the compiled rules in Russian - we read and check them |
 | [`tools/`](../../tools/) | scripts: build, install, test metrics |
 | [`.claude/skills/`](../../.claude/skills/) | the kit's own skills: `ai-build` - build and release, `tests-install` - install into a project |
-| `doc/ru/`, [`doc/en/`](./) | documentation in Russian and in English |
+| [`doc/ru/`](../ru/), [`doc/en/`](./) | documentation in Russian and in English |
 | [`VERSION`](../../VERSION) | the release number |
 
 ## In more detail, by files

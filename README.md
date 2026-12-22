@@ -51,7 +51,7 @@ English | [Русский](README.ru.md)
 - **Python 3.11 or newer** - for the install and the kit scripts; only the standard library, nothing to install;
 - **git**;
 - **Linux or WSL** - tested there; the install also takes a Windows path (`C:\CODE\...`);
-- **for your own version of the kit** - also Jinja2: `pip install jinja2`.
+- **for your own version of the kit** - also Jinja2 3.1 or newer: on Ubuntu and WSL - `sudo apt install python3-jinja2`.
 
 What the project itself needs for the tests - JDK and Gradle, Node, Playwright - is different for every project. If
 something is missing, AI says so before the work starts.
@@ -71,9 +71,9 @@ In a project, without a work by the flow:
 ## 🛠️ Not everything suits you - make it your own
 
 - 🧩 Make your own test kind.
-- 📏 Make your own model - what tests should be like (**build example:**
+- 📏 Make your own model - what tests should be like (**release example:**
   ["Backend tests - how it should be"](release/backend/backend-test-rules.md)).
-- 🧭 Make your own flow - how to reach the model (**build example:**
+- 🧭 Make your own flow - how to reach the model (**release example:**
   ["Backend tests - how to reach the goal"](release/backend/backend-test-flow.md)).
 - 📦 Build and release: `/ai-build compile`, `/ai-build release`.
 

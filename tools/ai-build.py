@@ -16,6 +16,8 @@ build/    compile output, the same tree with .md.j2 -> .md, with source marks (H
                                                      project's value of <key> between the marks
           FROM is only for the reader of build/, SET is for the install: the two are never mixed. A gap inside
           code stops the build - the mark would show as text there.
+          Links work in build/ too: src/ writes the links of a kind file to the common files as in release/ and in a
+          project (../documents.md), compile drops ../ - all files are in one folder here; strip gives it back.
 release/  English, laid out as a project's <docs>: the kit files of build/ without the FROM and BUILD marks, SET
           marks kept as they are. The common files, skills/ and tools/ (all scripts) at the top, the files
           <kind>-*.md in release/<kind>/ (in the project - <docs>/<kind>/, next to the documents of that part). A
@@ -51,7 +53,7 @@ Usage (the repository root is the parent of tools/):
       compile src/ into build/; an undefined variable or a required block left empty stops the build;
       files in build/ without a source are listed, not deleted
   python3 -I tools/ai-build.py strip <build file>
-      print the file without the source marks: the text to translate
+      print the file without the source marks, the links as in release/: the text to translate
   python3 -I tools/ai-build.py changed [code|doc]
       code - only build/ (the kit), doc - only doc/ru/ and README.ru.md; none - both. Sources whose hash differs
       from hashes.json, with their English file: what to translate; removed sources; English documents in doc/en/
@@ -200,6 +202,32 @@ def strip(text):
     return MARK_INLINE.sub("", MARK_LINE.sub("", text))
 
 
+LINK_TARGET = re.compile(r"(\]\()([^()\n]+)(\))")
+
+
+def links_in_build(text, kind):
+    """The links as they work in build/: no source marks inside a link target (they break the link); a kind file lies
+    next to the common files there, not a folder below them as in release/ - its links to them lose ../."""
+    def fix(link):
+        target = MARK_INLINE.sub("", link[2])
+        return link[1] + (target.removeprefix("../") if kind else target) + link[3]
+    return LINK_TARGET.sub(fix, text)
+
+
+def source_text(path):
+    """The text of a source as its English file has it: without the source marks; a kind file of build/ goes into the
+    folder of its kind in release/ - its links to the common files get ../ back."""
+    text = strip(path.read_text(encoding="utf-8").replace("\r\n", "\n"))
+    kind = path.name.split("-")[0]
+    if path.parent != BUILD or kind not in tomllib.loads(VARS.read_text(encoding="utf-8")).get("kinds", {}):
+        return text
+
+    def fix(link):
+        own = re.match(rf"{re.escape(kind)}-|\.\./|#|/|[a-z][a-z0-9+.-]*:", link[2], re.I)
+        return link[0] if own else f"{link[1]}../{link[2]}{link[3]}"
+    return LINK_TARGET.sub(fix, text)
+
+
 def example(path, kind="backend", date=None):
     """A default path from vars.toml as it looks in a sample project: <docs> is docs/, the part folder docs/<kind>/,
     the work folder (<WORK>) is the first work of the kind, started the same day."""
@@ -252,8 +280,7 @@ def with_header(text, header):
 
 
 def digest(path):
-    text = strip(path.read_text(encoding="utf-8").replace("\r\n", "\n"))
-    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+    return hashlib.sha256(source_text(path).encode("utf-8")).hexdigest()
 
 
 def build_files():
@@ -275,6 +302,7 @@ def compile_all():
         built.add(out.relative_to(BUILD).as_posix())
         if path.suffix == ".md":
             text = path.read_text(encoding="utf-8").replace("\r\n", "\n")
+            text = links_in_build(text, len(rel.parts) == 1 and rel.name.split("-")[0] in kinds)
             header = f"<!-- BUILD копия src/{rel.as_posix()}, без шаблона. Правим в src/. -->\n"
             out.write_text(with_header(text, header), encoding="utf-8", newline="\n")
             print(f"copied    {out.relative_to(ROOT).as_posix()}")
@@ -292,6 +320,7 @@ def compile_all():
             text = marks_out_of_code(env.get_template(name).render(context))
         except (TemplateError, GapInCode) as error:
             sys.exit(f"{name}: {error}")
+        text = links_in_build(text, len(rel.parts) == 1 and kind in kinds)
         names = chain(env, name)
         sources = " + ".join(f"src/{n}" for n in names)
         rest = f"; текст вне меток FROM — из src/{names[0]}" if len(names) > 1 else ""
@@ -382,7 +411,7 @@ LINK = re.compile(r"\]\(([^)\s#]+)(?:#[^)\s]*)?\)")
 
 def russian_links(english):
     """Links of an English file that lead to a Russian one - doc/ru/, build/ or README.ru.md; the link of README.md
-    to README.ru.md (the other language) is fine."""
+    to README.ru.md (the other language) is fine. Folders are fine: a link to build/ shows the folder."""
     text = re.sub(r"```.*?```", "", english.read_text(encoding="utf-8"), flags=re.S)
     found = []
     for target in LINK.findall(text):
@@ -391,7 +420,7 @@ def russian_links(english):
         path = (english.parent / target).resolve()
         if path == README_RU and english == ROOT / "README.md":
             continue
-        if path == README_RU or path.is_relative_to(DOC_RU) or path.is_relative_to(BUILD):
+        if path.suffix == ".md" and (path == README_RU or path.is_relative_to(DOC_RU) or path.is_relative_to(BUILD)):
             found.append(target)
     return found
 
@@ -552,7 +581,7 @@ def main():
     if command == "compile" and not args:
         compile_all()
     elif command == "strip" and len(args) == 1:
-        sys.stdout.write(strip(Path(args[0]).read_text(encoding="utf-8").replace("\r\n", "\n")))
+        sys.stdout.write(source_text(Path(args[0]).resolve()))
     elif command == "changed" and args in ([], ["code"], ["doc"]):
         changed(args[0] if args else None)
     elif command == "mark" and args:

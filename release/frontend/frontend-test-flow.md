@@ -1,4 +1,4 @@
-<!-- file version 2.0-dev.10 -->
+<!-- file version 2.0-dev.11 -->
 # Frontend tests - how to reach the goal
 
 The goal - `RULES` ("Frontend tests - how it should be"), terms - `TERMS`; document keys and their paths -
@@ -165,6 +165,10 @@ How we plan the work - "3.3". One is active - without `-success` and `-invalid`.
 - **Key parts and main paths** - the `KEY-PARTS` list ("0.5") is ready: without it the coverage of key parts cannot be
   counted and it is unclear what to do first; critical first.
 - **Test repository** - `REPO`; none - the human creates it, AI does not create repositories.
+- **Tools** - before the analysis check that the machine has everything the project is built and the tests are run
+  with, and in the right versions; what is needed - by the project's files (**example:** JDK and Gradle, Node, Docker,
+  Playwright). Something is missing -> tell the human in one list: what, which version and what for; the human
+  installs it, or AI after their "yes".
 - **Long runs** - the last step ("3.1") and the quality check ("4"): one error at a time in a copy of the code. How
   long - AI estimates it; after the first errors - make it exact in the main file. The human decides before the start:
   do it without them or wait for "yes".

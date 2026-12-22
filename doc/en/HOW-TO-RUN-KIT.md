@@ -67,8 +67,7 @@ Windows: the path `C:\CODE\my-project` works too.
 
 **Example:**
 ```text
-Install the test kit into this project: read ~/code/ai-test-manager/.claude/skills/tests-install/SKILL.md and do as it
-says, the kind is frontend.
+Install the test kit into this project: read ~/code/ai-test-manager/.claude/skills/tests-install/SKILL.md and do as it says, the kind is frontend.
 ```
 
 It does the same as the skill.
