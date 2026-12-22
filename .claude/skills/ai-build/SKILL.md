@@ -56,7 +56,8 @@ again from 1; not named - the same version, do not ask.
 2. `python3 -I tools/ai-build.py changed` - what to translate, in pairs "Russian -> English"; `changed code` - only the
    kit, `changed doc` - only the documents. The kit: `build/` -> `release/` (a file of a kind - into `release/<kind>/`)
    or `.claude/skills/`; the documents: `doc/ru/` -> `doc/en/`, `README.ru.md` -> `README.md`; `new`,
-   `changed`, `removed`. Show the list and wait for "yes".
+   `changed`, `removed`, `no source` - an English document in `doc/en/` without a Russian one. Show the list and wait
+   for "yes".
 3. **Translation.** Every `new` and `changed` Russian file -> its English file, one to one: the same sections, items,
    table rows, order, code blocks; change nothing, do not shorten and do not retell. A `build/` file - without marks:
    `python3 -I tools/ai-build.py strip build/<path>`; the `SET` marks stay in it - carry them over as they are, do not
@@ -68,8 +69,11 @@ again from 1; not named - the same version, do not ask.
 4. After each translated file - `python3 -I tools/ai-build.py mark <Russian file>` (path from the root). The kit - at
    the end `python3 -I tools/ai-build.py pack`: the scripts of `tools/` into `release/tools/`. The copies are not edited
    by hand.
-5. `removed` -> delete the English file only after "yes".
-6. **Check:** `changed` (with the same `code` or `doc`) is empty, no `copy` lines in it. The kit -
+5. `removed` -> delete the English file only after "yes", then `python3 -I tools/ai-build.py mark <Russian file>` -
+   the script forgets it. `no source` -> delete the English document only after "yes" or write its Russian source.
+6. **Check:** `changed` (with the same `code` or `doc`) is empty, no `copy`, `ru link` and `en link` lines in it: in
+   the English files every link leads to an English one, in the Russian documents - to a Russian one (`doc/ru/`,
+   `build/`); except the links to the other language between `README.md` and `README.ru.md`. The kit -
    `python3 -I tools/ai-build.py gaps`: the `SET` marks in the English files are the same as in `build/`. No `BUILD` or
    `FROM` marks and no Cyrillic in the English files, except the link "Russian" (written in Russian) to `README.ru.md`
    (`grep -rlP --include='*.md' '\p{Cyrillic}|<!-- (BUILD|/?FROM)' release/ .claude/skills/ doc/en/ README.md`);

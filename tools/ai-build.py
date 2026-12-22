@@ -54,10 +54,12 @@ Usage (the repository root is the parent of tools/):
       print the file without the source marks: the text to translate
   python3 -I tools/ai-build.py changed [code|doc]
       code - only build/ (the kit), doc - only doc/ru/ and README.ru.md; none - both. Sources whose hash differs
-      from hashes.json, with their English file: what to translate; scripts in release/tools/ that differ from
-      tools/ (run pack); build/ files with no place in release ([release])
+      from hashes.json, with their English file: what to translate; removed sources; English documents in doc/en/
+      with no Russian source; links of English files to Russian ones (doc/ru/, build/, README.ru.md) and of Russian
+      documents to English ones (doc/en/, release/, README.md); scripts in release/tools/ that differ from tools/ (run pack); build/ files with no
+      place in release ([release])
   python3 -I tools/ai-build.py mark <source>...
-      after translating: record the hash of each given source in hashes.json
+      after translating: record the hash of each given source in hashes.json; a removed source - forget its hash
   python3 -I tools/ai-build.py pack
       copy the scripts of tools/ into release/tools/; list files in release/ that have no source
   python3 -I tools/ai-build.py gaps
@@ -375,6 +377,51 @@ def is_code(path):
     return path.is_relative_to(BUILD)
 
 
+LINK = re.compile(r"\]\(([^)\s#]+)(?:#[^)\s]*)?\)")
+
+
+def russian_links(english):
+    """Links of an English file that lead to a Russian one - doc/ru/, build/ or README.ru.md; the link of README.md
+    to README.ru.md (the other language) is fine."""
+    text = re.sub(r"```.*?```", "", english.read_text(encoding="utf-8"), flags=re.S)
+    found = []
+    for target in LINK.findall(text):
+        if target.startswith(("http:", "https:", "mailto:")):
+            continue
+        path = (english.parent / target).resolve()
+        if path == README_RU and english == ROOT / "README.md":
+            continue
+        if path == README_RU or path.is_relative_to(DOC_RU) or path.is_relative_to(BUILD):
+            found.append(target)
+    return found
+
+
+def english_links(russian):
+    """Links of a Russian document to an English one - doc/en/, release/, the kit's skills, README.md; the link of
+    README.ru.md to README.md (the other language) is fine. Folders are fine: a link to release/ shows the folder."""
+    text = re.sub(r"```.*?```", "", russian.read_text(encoding="utf-8"), flags=re.S)
+    english = [DOC_EN, RELEASE, ROOT / ".claude" / "skills"]
+    found = []
+    for target in LINK.findall(text):
+        if target.startswith(("http:", "https:", "mailto:")):
+            continue
+        path = (russian.parent / target).resolve()
+        if path == ROOT / "README.md" and russian == README_RU:
+            continue
+        if path.suffix == ".md" and (path == ROOT / "README.md" or any(path.is_relative_to(e) for e in english)):
+            found.append(target)
+    return found
+
+
+def english_of(source):
+    """' -> <English file>' of a document source, known from its path alone; '' for a build/ file."""
+    if source == name(README_RU):
+        return " -> README.md"
+    if source.startswith("doc/ru/"):
+        return " -> doc/en/" + source[len("doc/ru/"):]
+    return ""
+
+
 def changed(scope=None):
     hashes = load_hashes()
     pairs = {s: t for s, t in translations().items() if scope is None or is_code(s) == (scope == "code")}
@@ -383,10 +430,21 @@ def changed(scope=None):
             print(f"new       {name(source)} -> {name(target)}")
         elif hashes[name(source)] != digest(source):
             print(f"changed   {name(source)} -> {name(target)}")
+        if target.exists() and target.suffix == ".md":
+            for link in russian_links(target):
+                print(f"ru link   {name(target)} -> {link} - link the English file")
+        if not is_code(source) and source.suffix == ".md":
+            for link in english_links(source):
+                print(f"en link   {name(source)} -> {link} - link the Russian file")
     known = {name(source) for source in translations()}
     for gone in sorted(set(hashes) - known):
         if scope is None or gone.startswith("build/") == (scope == "code"):
-            print(f"removed   {gone}")
+            print(f"removed   {gone}{english_of(gone)} - delete the English file, then mark {gone}")
+    if scope != "code":
+        sources = {target for source, target in translations().items() if not is_code(source)}
+        for path in sorted(DOC_EN.rglob("*")) if DOC_EN.exists() else []:
+            if path.is_file() and path not in sources:
+                print(f"no source {name(path)} - delete it or add its Russian source in doc/ru/")
     if scope == "doc":
         return
     for original, copy in copies():
@@ -401,6 +459,10 @@ def mark(args):
     pairs = translations()
     for arg in args:
         path = Path(arg).resolve() if Path(arg).is_absolute() else (ROOT / arg).resolve()
+        if path not in pairs and not path.exists() and path.is_relative_to(ROOT) and name(path) in hashes:
+            del hashes[name(path)]
+            print(f"forgot    {name(path)} - its source is gone")
+            continue
         if path not in pairs:
             sys.exit(f"not a source release translates: {arg}")
         hashes[name(path)] = digest(path)
