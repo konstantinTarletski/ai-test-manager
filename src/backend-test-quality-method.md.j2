@@ -12,7 +12,7 @@
 {% block source_9 %}повторные прогоны, случайный порядок, вызовы текущего времени, пропущенные тесты{% endblock %}
 {% block source_10 %}`ignoreFailures` и похожее, сколько падающих и пропущенных пряталось за зелёной сборкой{% endblock %}
 {% block source_11 %}как стартуют интеграционные тесты; `testmetrics.py`: моки своих бинов в интеграционных{% endblock %}
-{% block source_12 %}основные пути из `KEY-PARTS` проекта (ключи — `documents.md`; как составить — скилл [`/tests-key-parts`](skills/tests-key-parts/SKILL.md)): сколько проверено цепочкой{% endblock %}
+{% block source_12 %}основные пути из `KEY-PARTS` проекта (ключи — `documents.md`; как составить — скилл [`/tests-key-parts`](../skills/tests-key-parts/SKILL.md)): сколько проверено цепочкой{% endblock %}
 {% block source_13 %}находки проверки безопасности, у которых есть тест; тесты прав{% endblock %}
 {% block source_14 %}mutation testing, ниже{% endblock %}
 {% block source_15 %}откат исправлений, ниже{% endblock %}
@@ -22,10 +22,10 @@
 ## Метрики по git
 
 ```text
-python3 -I <кит>/tools/testmetrics.py <repo> <commit> --dump <file.json>
+python3 -I <docs>/tools/testmetrics.py <repo> <commit> --dump <file.json>
 ```
 
-Скрипт — `<кит>/tools/testmetrics.py`.
+Скрипт — `<docs>/tools/testmetrics.py`.
 Читает прямо из git, без checkout: число тестов, проверки, пустышки, схемы имён, копии, `verify`, моки в
 интеграционных, строки подготовки, базовые классы. Пути (`/src/test/`, `/src/integrationTest/`) — для Java и
 Gradle; у другого проекта поправить шаблоны в начале файла.
@@ -43,10 +43,10 @@ Gradle; у другого проекта поправить шаблоны в н
   копию не трогать. Сначала быстрый набор (юнит-тесты модулей), для выживших — все тесты, с интеграционными:
 
   ```text
-  python3 -I <кит>/tools/mutation-check.py <config.json> <clone> <suite> [<id>,<id>...]
+  python3 -I <docs>/tools/mutation-check.py <config.json> <clone> <suite> [<id>,<id>...]
   ```
 
-- Скрипт — `<кит>/tools/mutation-check.py` (`<кит>` — папка этого файла), как им пользоваться — в его начале.
+- Скрипт — `<docs>/tools/mutation-check.py` (`<docs>` — папка с `documents.md`), как им пользоваться — в его начале.
 - **Пойман** — упал хотя бы один тест, который не падал в базовом прогоне.
 - **Балл:** доля пойманных, примерно десятая часть процента: 12 из 12 — 10, 10 из 12 — 8, 6 из 12 — 5, 2 из 12 — 2.
 

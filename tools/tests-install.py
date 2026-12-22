@@ -2,32 +2,44 @@
 """tests-install: put the test kit into a project, or update it there, with the project's values in the gaps.
 
 A gap is a value the project sets: in the kit files it stands between <!-- SET: <key> --> and <!-- /SET -->.
-The gaps are the document folders (docs, docs.<kind>); their defaults are in the kit's documents.md, the project's
-values - in its <docs>/documents.md, taken again on every update. The coverage norms are not gaps: they are the
-goals of a work in the main file of the kind (the skill tests-main).
+The gap is the documents folder (docs); its default is in the kit's documents.md, the project's value - in its
+<docs>/documents.md, taken again on every update. The coverage norms are not gaps: they are the goals of a work in
+the main file of the kind (the skill tests-work).
 
 The value of a key, first found wins:
   1. key=value on the command line;
   2. the project's <docs>/documents.md, when there is one;
   3. the kit's default.
 
+Layout - where the files of a kind and the documents of its part go (<part docs>), one for the whole <docs>:
+  kinds - each kind in its folder <docs>/<kind>/; flat - everything right in <docs> (one kind, the documents in the
+  repository of that part). Which one a project has - by where <kind>-test-flow.md lies.
+  Recommended: nothing installed yet - flat for one kind, kinds for several; kind folders - kinds; flat and only the
+  same kinds - flat; flat and a new kind - kinds: the flat kinds move into their folders (their kit files and their
+  documents: main file, quality, works, issues), the links in all .md under <docs> are fixed, links from outside
+  <docs> are only listed. Kind folders -> flat is not done.
+  Without --write it prints the trees: now, recommended and the other way, when there is a choice. With --write the
+  recommended layout is taken, unless --layout says otherwise; a move needs --layout=kinds said.
+  Flat: the links of the kind files to the common ones lose their ../ (../documents.md -> documents.md).
+
 What goes where (the kit is the repository this script is in), for each kind installed:
-  <kit>/release/<kind>/**  -> <project>/<docs>/**   the kit files, the scripts in <docs>/tools/
+  <kit>/release/**          -> <project>/<docs>/**  without the folders of the kinds not chosen: the common kit files,
+                                                    skills/ and tools/ (all scripts), the kind's own ones in
+                                                    <part docs>
   <project>/.claude/skills/<skill>  - a link to <project>/<docs>/skills/<skill>, for every kit skill, so that
                                       Claude Code finds it; a junction on Windows and on a Windows drive under WSL,
                                       a symlink elsewhere; a real folder of that name is left alone
 Several kinds - one set: the files they share are the same, each is written once.
 Only the settings of the kinds installed are shown (the others keep their values in the files).
-Every kit file carries the release number (kit 2.0-dev.3 for a build, kit 2.0 for the release); it prints the
-number in the project and in the kit.
-Old places: a kit script in <project>/tools/ (where an older kit put them) is listed, never touched - the skill asks
-the human, deletes it and fixes the links to it in the project's documents. The same for an old file: the settings
-file <docs>/tests-settings.md of an older kit (its values are still read when documents.md has none).
+Every kit file carries the release number (file version 2.0-dev.5 for a build, file version 2.0 for the release);
+it prints the number in the project and in the kit.
 
 Usage:
-  python3 -I <kit>/tools/tests-install.py <project> <kind>... | all [key=value ...] [--from=build] [--write]
+  python3 -I <kit>/tools/tests-install.py <project> <kind>... | all [key=value ...] [--layout=flat|kinds]
+                                          [--from=build] [--write]
       kind: backend, frontend, e2e - the kinds of [kinds] in src/vars.toml; all - every kind;
-      without --write: only prints what it would do - new files, files it would overwrite, files already the same;
+      without --write: only prints what it would do - the layout, new files, files it would overwrite, files
+      already the same, files it would move;
       --from=build takes the Russian build/ and tools/ by [release] of src/vars.toml instead of release/ (to check
       the kit itself)
 """
@@ -41,9 +53,11 @@ from pathlib import Path
 
 KIT = Path(__file__).resolve().parent.parent
 SETTINGS = "documents.md"  # the kit file that carries the gaps
-OLD_SETTINGS = "tests-settings.md"  # the settings file of an older kit
 SET_MARK = re.compile(r"<!-- SET: ([a-z][a-z0-9_.-]*) -->(.*?)<!-- /SET -->")  # not <key>, as text describes it
 VARS = KIT / "src" / "vars.toml"
+LAYOUTS = ("flat", "kinds")
+LINK = re.compile(r"(\]\()([^)\s]+)(\))")  # a markdown link target
+SKIP_DIRS = {"node_modules", "build", "dist", "target", "out"}  # never searched for links from outside <docs>
 
 
 def fail(message):
@@ -64,22 +78,28 @@ def kit_variables():
 
 
 def kind_files(source_name, kind, variables):
-    """The files of one kind: (where, rel) -> kit file; where is docs (under <docs>) or tools (under tools/)."""
+    """The files one kind needs: (where, rel) -> kit file; where is docs (under <docs>). The common part (everything
+    outside the folders of the kinds) and the folder of this kind - as release/ lays them out, and the same from
+    build/ (flat there: <kind>-*.md go into <kind>/)."""
     files = {}
+    all_kinds = list(variables.get("kinds", {}))
     if source_name == "release":
-        base = KIT / "release" / kind
+        base = KIT / "release"
         for path in sorted(base.rglob("*")):
-            if path.is_file():
-                files[("docs", path.relative_to(base).as_posix())] = path
+            rel_path = path.relative_to(base).as_posix()
+            if path.is_file() and (rel_path.split("/")[0] not in all_kinds or rel_path.startswith(f"{kind}/")):
+                files[("docs", rel_path)] = path
         return files
     build, rel = KIT / "build", variables.get("release", {})
     for path in sorted(build.rglob("*")):
         name = path.relative_to(build).as_posix()
         parts = name.split("/")
         shared = name in rel.get("common", []) or parts[0] == "skills" and len(parts) > 2 and parts[1] in rel.get("skills", [])
-        if path.is_file() and (shared or len(parts) == 1 and name.startswith(f"{kind}-")):
+        if path.is_file() and shared:
             files[("docs", name)] = path
-    for script in rel.get("tools", []) + variables["kinds"][kind].get("tools", []):
+        elif path.is_file() and len(parts) == 1 and name.startswith(f"{kind}-"):
+            files[("docs", f"{kind}/{name}")] = path
+    for script in rel.get("tools", []) + [s for k in all_kinds for s in variables["kinds"][k].get("tools", [])]:
         files[("docs", f"tools/{script}")] = KIT / "tools" / script
     return files
 
@@ -93,6 +113,125 @@ def kit_files(source_name, kinds, variables):
                 fail(f"{key[0]}/{key[1]} differs between kinds: {files[key]} and {path} - run ai-build.py pack")
             files.setdefault(key, path)
     return files
+
+
+def place_of(base, kind):
+    """Where a kind is installed: kinds - <docs>/<kind>/<kind>-test-flow.md, flat - <docs>/<kind>-test-flow.md."""
+    if (base / kind / f"{kind}-test-flow.md").is_file():
+        return "kinds"
+    if (base / f"{kind}-test-flow.md").is_file():
+        return "flat"
+    return None
+
+
+def layout_options(places, kinds):
+    """(recommended, the other way or None); places - kind -> place, for the kinds installed now."""
+    present = set(places.values())
+    if not present:
+        return ("flat", "kinds") if len(kinds) == 1 else ("kinds", "flat")
+    if present == {"kinds"}:
+        return "kinds", None
+    if present == {"flat"} and set(kinds) <= set(places):
+        return "flat", None
+    return "kinds", ("flat" if present == {"flat"} else None)
+
+
+def kind_entries(base, kind, kit_names):
+    """The entries of a flat kind right in <docs>: its kit files and its documents - main file, quality, works,
+    issues; other files of the project are not touched."""
+    patterns = [rf"{kind}-testing\.md", rf"{kind}-testing-quality-.+\.md", rf"{kind}-work-\d+-.+",
+                rf"project-issues-{kind}\.md"]
+    return sorted(p for p in base.iterdir() if p.name in kit_names or any(re.fullmatch(x, p.name) for x in patterns))
+
+
+def works_of(folder, kind):
+    """The work folders of a kind in its part folder."""
+    if not folder.is_dir():
+        return []
+    return sorted(p.name for p in folder.iterdir() if p.is_dir() and re.fullmatch(rf"{kind}-work-\d+-.+", p.name))
+
+
+def tree(docs, kinds, layout_of, works, new_kinds):
+    """A short tree: the common files, then each kind - its files and its work folders; notes on the right."""
+    rows = [(1, f"{docs}/", ""), (2, "documents.md terms.md ...", "common"), (2, "skills/ tools/", "")]
+    for kind in kinds:
+        depth = 2
+        if layout_of(kind) == "kinds":
+            rows.append((2, f"{kind}/", ""))
+            depth = 3
+        new = kind in new_kinds
+        rows.append((depth, f"{kind}-*.md", "rules, main file" + ("" if new else ", quality, issues")))
+        for work in works.get(kind, []):
+            rows.append((depth, f"{work}/", "work: plans, violations reports"))
+        if not works.get(kind):
+            rows.append((depth, f"{kind}-work-1-<date>/", f"work, comes with /tests-work {kind}"))
+    width = max(2 * depth + len(text) for depth, text, note in rows) + 2
+    return [f"{'  ' * depth + text:{width}}{'<- ' + note if note else ''}".rstrip() for depth, text, note in rows]
+
+
+def new_place(path, moves):
+    """Where a path is after the moves: the moved entry itself or something inside a moved folder."""
+    for old, new in moves.items():
+        if path == old:
+            return new
+        if old in path.parents:
+            return new / path.relative_to(old)
+    return path
+
+
+def fixed_links(text, old_file, new_file, moves):
+    """The text with the relative links fixed for the moves: each link is resolved from the old place of the file;
+    a link that still leads to the same place is kept as it is."""
+    def fix(match):
+        target = match[2]
+        if re.match(r"[a-z][a-z0-9+.-]*:|#|/", target, re.I):
+            return match[0]
+        rel, hash_, anchor = target.partition("#")
+        old_target = Path(os.path.normpath(old_file.parent / rel))
+        if not rel or not old_target.exists():
+            return match[0]
+        new_target = new_place(old_target, moves)
+        if Path(os.path.normpath(new_file.parent / rel)) == new_target:
+            return match[0]
+        new_rel = os.path.relpath(new_target, new_file.parent).replace(os.sep, "/")
+        if rel.endswith("/") and not new_rel.endswith("/"):
+            new_rel += "/"
+        return f"{match[1]}{new_rel}{hash_}{anchor}{match[3]}"
+    return LINK.sub(fix, text)
+
+
+def outside_links(project, base, moves):
+    """The .md files of the project outside <docs> that name a moved entry by its path (docs/backend-testing.md)."""
+    names = {f"{base.name}/{old.name}" for old in moves}
+    found = []
+    for root, dirs, files in os.walk(project):
+        dirs[:] = [d for d in dirs if not d.startswith(".") and d not in SKIP_DIRS and Path(root, d) != base]
+        for name in files:
+            if name.endswith(".md"):
+                path = Path(root, name)
+                text = path.read_text(encoding="utf-8", errors="replace")
+                hits = sorted(n for n in names if n in text)
+                if hits:
+                    found.append((path.relative_to(project).as_posix(), hits))
+    return found
+
+
+def move_kinds(base, moves):
+    """Move the flat kinds into their folders and fix the links in all .md under <docs> - the texts are read
+    before the moves, written after them, with their own line endings."""
+    texts = {}
+    for path in sorted(base.rglob("*.md")):
+        text = path.read_bytes().decode("utf-8")
+        new_file = new_place(path, moves)
+        fixed = fixed_links(text, path, new_file, moves)
+        if fixed != text:
+            texts[new_file] = fixed
+    for old, new in moves.items():
+        new.parent.mkdir(parents=True, exist_ok=True)
+        old.rename(new)
+    for path, text in texts.items():
+        path.write_bytes(text.encode("utf-8"))
+    return texts
 
 
 def link_way(project):
@@ -158,21 +297,25 @@ def link_plan(project, docs, files):
 BUILD_MARK = r"<!-- (?:BUILD|FROM|/FROM)\b(?:(?!-->).)*-->"
 
 
-def filled(path, values):
-    """The text with the project's values in the gaps; a build/ file also loses its marks for the reader."""
+def filled(path, values, flat=False):
+    """The text with the project's values in the gaps; a build/ file also loses its marks for the reader; a kind
+    file laid flat - its links to the common files lose ../."""
     text = path.read_text(encoding="utf-8").replace("\r\n", "\n")
     text = re.sub(BUILD_MARK, "", re.sub(rf"^[ \t]*{BUILD_MARK}[ \t]*\n", "", text, flags=re.M))
-    return SET_MARK.sub(lambda m: f"<!-- SET: {m[1]} -->{values[m[1]]}<!-- /SET -->", text)
+    text = SET_MARK.sub(lambda m: f"<!-- SET: {m[1]} -->{values[m[1]]}<!-- /SET -->", text)
+    return text.replace("](../", "](") if flat else text
 
 
 def main():
     args = sys.argv[1:]
     write = "--write" in args
     source_name = next((a.split("=", 1)[1] for a in args if a.startswith("--from=")), "release")
+    layout_given = next((a.split("=", 1)[1] for a in args if a.startswith("--layout=")), None)
     given = dict(a.split("=", 1) for a in args if "=" in a and not a.startswith("--"))
     places = [a for a in args if "=" not in a and not a.startswith("--")]
-    unknown = [a for a in args if a.startswith("--") and a != "--write" and not a.startswith("--from=")]
-    if len(places) < 2 or unknown or source_name not in ("release", "build"):
+    unknown = [a for a in args if a.startswith("--") and a != "--write"
+               and not a.startswith("--from=") and not a.startswith("--layout=")]
+    if len(places) < 2 or unknown or source_name not in ("release", "build") or layout_given not in (None, *LAYOUTS):
         sys.exit(__doc__)
 
     variables = kit_variables()
@@ -199,13 +342,10 @@ def main():
     docs = given.get("docs")
     if docs is None:
         found = [p for p in sorted(project.glob(f"*/{SETTINGS}")) if carries_gaps(p)]
-        found = found or [p for p in sorted(project.glob(f"*/{OLD_SETTINGS}")) if carries_gaps(p)]
         if len(found) > 1:
             fail(f"several kit copies: {', '.join(str(p.relative_to(project)) for p in found)} - give docs=<folder>")
         docs = found[0].parent.name if found else defaults["docs"]
     own = project / docs / SETTINGS
-    if not carries_gaps(own) and carries_gaps(project / docs / OLD_SETTINGS):
-        own = project / docs / OLD_SETTINGS  # an older kit: its settings file still holds the values
     project_values = gap_values(own) if carries_gaps(own) else {}
     project_values = {key: value for key, value in project_values.items() if key in defaults}
 
@@ -223,11 +363,11 @@ def main():
         fail(f"docs must be one folder right in the project root, not {docs!r}")
 
     print(f"kit       {KIT / source_name}, kinds: {', '.join(kinds)}")
-    number = re.compile(r"kit (\d[\w.-]*?)(?: -->|\s|$)")
+    number = re.compile(r"file version (\d[\w.-]*?)(?: -->|\s|$)")
     def release_number(path):
         found = number.search(path.read_text(encoding="utf-8")[:3000]) if path.exists() else None
         return found[1] if found else "none"
-    print(f"release   project {release_number(own)} -> kit {release_number(settings)}")
+    print(f"release   project {release_number(own)} -> new {release_number(settings)}")
     print(f"project   {project}")
     print(f"settings  {'from ' + str(own.relative_to(project)) if project_values else 'new, kit defaults'}")
     for key, value in values.items():
@@ -236,16 +376,82 @@ def main():
         mark = "" if value == defaults[key] else f"   (default {defaults[key]})"
         print(f"  {key} = {value}{mark}")
 
+    # Layout: which one there is, which one to take, the trees when there is a choice.
+    base = project / docs
+    installed = {k: p for k in all_kinds if (p := place_of(base, k))}
+    recommended, other = layout_options(installed, kinds)
+    layout = layout_given or recommended
+    if layout == "flat" and "kinds" in installed.values():
+        fail("the kinds are in their folders already - kind folders -> flat is not done")
+    flat_kinds = [k for k, p in installed.items() if p == "flat"] if layout == "kinds" else []
+    if flat_kinds and write and layout_given != "kinds":
+        fail(f"{', '.join(flat_kinds)} would move into {docs}/<kind>/ - say --layout=kinds, or --layout=flat")
+    after = [k for k in all_kinds if k in installed or k in kinds]
+    works_now = {k: works_of(base / k if p == "kinds" else base, k) for k, p in installed.items()}
+    new_kinds = [k for k in kinds if k not in installed]
+    if other:
+        print("layout    a choice:")
+        if installed:
+            print("now:")
+            print("\n".join(tree(docs, list(installed), installed.get, works_now, [])))
+        else:
+            print(f"now:      no test rules in {docs}/" + ("" if base.is_dir() else f" (no {docs}/ folder yet)"))
+        moving = [k for k, p in installed.items() if p == "flat"]
+        def note(way):
+            one = len(moving) == 1
+            if way == "kinds" and moving:
+                return f" ({', '.join(moving)} {'moves' if one else 'move'} into {docs}/<kind>/, links fixed)"
+            if way == "flat" and moving:
+                return f" ({', '.join(moving)} {'stays' if one else 'stay'} as {'it is' if one else 'they are'})"
+            return ""
+        for title, way in (("recommended", recommended), ("or", other)):
+            print(f"{title} - {'flat' if way == 'flat' else 'kind folders'}{note(way)}:")
+            print("\n".join(tree(docs, after, lambda k, way=way: way, works_now, new_kinds)))
+        print(f"layout    {layout}{' (given)' if layout_given else ' (recommended)'}")
+    else:
+        print(f"layout    {layout}")
+
+    kit_names = {k: {rel.split("/", 1)[1] for (where, rel) in kind_files(source_name, k, variables)
+                     if rel.startswith(f"{k}/")} for k in flat_kinds}
+    moves = {e: base / k / e.name for k in flat_kinds for e in kind_entries(base, k, kit_names[k])}
+    taken = [new for new in moves.values() if new.exists()]
+    if taken:
+        fail(f"would move onto files that are there already: {', '.join(str(p.relative_to(project)) for p in taken)}")
+    if moves:
+        print(f"move      {len(moves)}")
+        for old, new in moves.items():
+            print(f"  {old.relative_to(project).as_posix()} -> {new.relative_to(project).as_posix()}")
+        outside = outside_links(project, base, moves)
+        if outside:
+            print("links from outside the documents folder - fix by hand:")
+            for rel, hits in outside:
+                print(f"  {rel}: {', '.join(hits)}")
+        if write:
+            fixed = move_kinds(base, moves)
+            print(f"moved     {len(moves)}, links fixed in {len(fixed)} files")
+
+    def now_place(target):
+        """Where a target of the new layout is now - before the moves (they are only planned without --write)."""
+        if write:
+            return target
+        for old, new in moves.items():
+            if target == new or new in target.parents:
+                return old / target.relative_to(new)
+        return target
+
     plan = {"new": [], "overwrite": [], "same": []}
     for (where, rel), path in files.items():
-        target = project / docs / rel
-        text = filled(path, values) if path.suffix == ".md" else None
-        if not target.exists():
+        first, _, rest = rel.partition("/")
+        flat = layout == "flat" and first in all_kinds
+        target = base / (rest if flat else rel)
+        current = now_place(target)
+        text = filled(path, values, flat) if path.suffix == ".md" else None
+        if not current.exists():
             state = "new"
         elif text is not None:
-            state = "same" if target.read_text(encoding="utf-8").replace("\r\n", "\n") == text else "overwrite"
+            state = "same" if current.read_text(encoding="utf-8").replace("\r\n", "\n") == text else "overwrite"
         else:
-            state = "same" if target.read_bytes() == path.read_bytes() else "overwrite"
+            state = "same" if current.read_bytes() == path.read_bytes() else "overwrite"
         plan[state].append(target.relative_to(project).as_posix())
         if write and state != "same":
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -259,17 +465,6 @@ def main():
         if state != "same":
             for rel in names:
                 print(f"  {rel}")
-
-    old = [project / "tools" / rel[6:] for where, rel in files if rel.startswith("tools/")]
-    old = [p.relative_to(project).as_posix() for p in old if p.is_file()]
-    print(f"old place {len(old)}" + ("   (kit scripts outside <docs>/tools/ - ask, delete, fix links to them)" if old else ""))
-    for rel in old:
-        print(f"  {rel}")
-    old_file = project / docs / OLD_SETTINGS
-    print(f"old file  {1 if old_file.is_file() else 0}" + ("   (the settings file of an older kit - ask, delete;"
-                                                       " its norms - to the talk about the goals)" if old_file.is_file() else ""))
-    if old_file.is_file():
-        print(f"  {old_file.relative_to(project).as_posix()}")
 
     way = link_way(project)
     print(f"skill links in .claude/skills/ ({way}):")

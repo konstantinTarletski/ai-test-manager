@@ -93,7 +93,7 @@
 - ➖ что-то для проекта ослабляем — например, норму покрытия, если до неё не дойти;
 - ➕ что-то добавляем или меняем.
 
-📝 Договорённости записываем в главный файл тестов проекта — <!-- FROM vars.toml: docs.MAIN -->`docs/tests/backend-testing.md`<!-- /FROM -->, разделы «Отличия
+📝 Договорённости записываем в главный файл тестов проекта — <!-- FROM vars.toml: docs.MAIN -->`docs/backend/backend-testing.md`<!-- /FROM -->, разделы «Отличия
 правил» и «Договорённости», — чтобы через неделю их не пришлось вспоминать.
 
 ### 3️⃣ Приводим в порядок то, что есть
@@ -122,12 +122,12 @@
 - 📏 <!-- FROM число признаков — строк таблицы в src/_test-quality.md.j2 -->16<!-- /FROM --> признаков: было и с правилами; что стало хуже — выделяем;
 - 🧬 mutation testing ключевых классов и откат исправлений старых багов: ловят ли тесты ошибки на самом деле.
 
-Это только замер, на новых ошибках: после него тесты не дописываем. Итог — <!-- FROM vars.toml: docs.QUALITY -->`docs/tests/backend-testing-quality.md`<!-- /FROM -->.
+Это только замер, на новых ошибках: после него тесты не дописываем. Итог — <!-- FROM vars.toml: docs.QUALITY -->`docs/backend/backend-testing-quality-<ГГГГ-ММ-ДД>.md`<!-- /FROM -->.
 
 ### 🐞 Если тест нашёл баг
 
 Код не чиним: тест фиксирует, как система работает сейчас, а баг уходит в **список проблем проекта** —
-<!-- FROM vars.toml: docs.ISSUES -->`docs/project-issues-backend.md`<!-- /FROM -->, со ссылкой на тест. Самые критичные — сверху, у каждой — риск и сколько часов AI
+<!-- FROM vars.toml: docs.ISSUES -->`docs/backend/project-issues-backend.md`<!-- /FROM -->, со ссылкой на тест. Самые критичные — сверху, у каждой — риск и сколько часов AI
 уйдёт на правку.
 
 ### 📖 Термины
@@ -142,17 +142,18 @@
 
 | Документ | Файл | Пример | Что в нём |
 |---|---|---|---|
-| 🏠 Главный файл | <!-- FROM vars.toml: docs.MAIN -->`docs/tests/backend-testing.md`<!-- /FROM --> | один на проект, без даты | где мы сейчас: покрытие в начале, сейчас и цель; что сделано, что осталось; о чём договорились |
-| 📋 План | <!-- FROM vars.toml: docs.PLAN -->`docs/tests/backend-testing-plan-<дата>.md`<!-- /FROM --> | <!-- FROM vars.toml: docs.PLAN -->`backend-testing-plan-2026-11-30.md`<!-- /FROM --> — действует;<br>`…-2026-11-24-success.md` — выполнен;<br>`…-2026-11-20-invalid.md` — заменён;<br>`…-2026-11-30-2.md` — второй за день | что делаем сейчас: строки с галочками, сколько часов думали потратить и сколько ушло на деле |
-| ⚠️ Отчёт по нарушениям | <!-- FROM vars.toml: docs.VIOLATIONS -->`docs/tests/backend-testing-violations-<дата>.md`<!-- /FROM --> | <!-- FROM vars.toml: docs.VIOLATIONS -->`backend-testing-violations-2026-11-26.md`<!-- /FROM --> — действует;<br>`…-2026-11-13-invalid.md` — заменён | первый — и новый, если нарушения появились снова |
-| 🐞 Список проблем проекта | <!-- FROM vars.toml: docs.ISSUES -->`docs/project-issues-backend.md`<!-- /FROM -->;<br>нескольких частей — <!-- FROM vars.toml: docs["ISSUES-COMMON"] -->`docs/project-issues-common.md`<!-- /FROM --> | «Нет проверки прав на выгрузку отчёта. Критичность: high. Правка с AI: 2 ч. Tests: `ReportExportITest`» | баги, которые нашли тесты и проверка кода, — по критичности, с риском и часами на правку; тесты, помеченные на удаление |
-| 🧪 Качество тестов | <!-- FROM vars.toml: docs.QUALITY -->`docs/tests/backend-testing-quality.md`<!-- /FROM --> | один на проект: в начале и когда всё сделано | <!-- FROM число признаков — строк таблицы в src/_test-quality.md.j2 -->16<!-- /FROM --> признаков, mutation testing, откат старых багов; что сделать дальше |
+| 🏠 Главный файл | <!-- FROM vars.toml: docs.MAIN -->`docs/backend/backend-testing.md`<!-- /FROM --> | один на вид, без даты | где мы сейчас: текущее покрытие; работы — у каждой цели, «было → стало», шаги, что осталось; о чём договорились |
+| 📁 Папка работы | <!-- FROM vars.toml: docs.WORK -->`docs/backend/backend-work-1-<дата>/`<!-- /FROM --> | <!-- FROM vars.toml: docs.WORK -->`backend-work-1-2026-11-20`<!-- /FROM --> — идёт;<br>`…-success` — закончена;<br>`…-invalid` — прервана новой работой | планы и отчёты по нарушениям этой работы |
+| 📋 План | <!-- FROM vars.toml: docs.PLAN -->`docs/backend/backend-work-1-<дата>/plan-<дата>.md`<!-- /FROM --> | <!-- FROM vars.toml: docs.PLAN -->`plan-2026-11-30.md`<!-- /FROM --> — действует;<br>`…-2026-11-24-success.md` — выполнен;<br>`…-2026-11-20-invalid.md` — заменён;<br>`…-2026-11-30-2.md` — второй за день | что делаем сейчас: строки с галочками, сколько часов думали потратить и сколько ушло на деле |
+| ⚠️ Отчёт по нарушениям | <!-- FROM vars.toml: docs.VIOLATIONS -->`docs/backend/backend-work-1-<дата>/violations-<дата>.md`<!-- /FROM --> | <!-- FROM vars.toml: docs.VIOLATIONS -->`violations-2026-11-26.md`<!-- /FROM --> — действует;<br>`…-2026-11-13-invalid.md` — заменён | первый — и новый, если нарушения появились снова |
+| 🐞 Список проблем проекта | <!-- FROM vars.toml: docs.ISSUES -->`docs/backend/project-issues-backend.md`<!-- /FROM -->;<br>нескольких частей — <!-- FROM vars.toml: docs["ISSUES-COMMON"] -->`docs/project-issues-common.md`<!-- /FROM --> | «Нет проверки прав на выгрузку отчёта. Критичность: high. Правка с AI: 2 ч. Tests: `ReportExportITest`» | баги, которые нашли тесты и проверка кода, — по критичности, с риском и часами на правку; тесты, помеченные на удаление |
+| 🧪 Качество тестов | <!-- FROM vars.toml: docs.QUALITY -->`docs/backend/backend-testing-quality-<дата>.md`<!-- /FROM --> | файл на каждый замер: в начале работы, в конце и отдельно, когда попросят | <!-- FROM число признаков — строк таблицы в src/_test-quality.md.j2 -->16<!-- /FROM --> признаков, mutation testing, откат старых багов; что сделать дальше |
 
 🧰 Документы ведут скиллы Claude Code — по одному на документ, общие для всех видов тестов. Где лежит файл, скиллу
 передаёт flow:
 - `/tests-plan` — план;
 - `/tests-violations` — отчёт по нарушениям;
-- `/tests-main` — главный файл;
+- `/tests-work` — новая работа и главный файл;
 - `/tests-issues` — список проблем проекта;
 - `/tests-key-parts` — ключевые части системы;
 - `/tests-quality` — качество тестов.

@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Test documents with a date in the name (plans, violations reports): names, renames and totals,
-the same way in every project.
+"""Test documents with a date in the name (plans, violations reports, quality) and work folders: names, renames
+and totals, the same way in every project.
 
 No file names inside: what to work on is given as a parameter.
-- base: a path without the date, for example docs/tests/backend-testing-plan.
+- base: a path without the date, for example docs/backend/backend-work-1-2026-12-17/plan.
   Documents of a base: <base>-<YYYY-MM-DD>.md, the second and next of a day <base>-<YYYY-MM-DD>-2.md, -3 ...;
   closed ones end with -success.md or -invalid.md; the active one has neither.
+- work folder: <dir>/<kind>-work-<N>-<YYYY-MM-DD>/, N - the next number of the kind; a closed one ends with
+  -success (the work is done) or -invalid (a new work started before this one was done); the active one has neither.
 
 Usage:
   python3 -I test-docs.py name <base> [--date=YYYY-MM-DD]
@@ -13,10 +15,16 @@ Usage:
   python3 -I test-docs.py active <base>
       the active document; nothing printed - there is none; exit code 1 - more than one
   python3 -I test-docs.py new <base> --title='<text>' [--date=YYYY-MM-DD]
-      create the next document with the title "# <text> <date>"; refused while an active one exists
-  python3 -I test-docs.py close <file> --as=success|invalid [--note='<text>'] [--links=<dir>]...
-      rename to ...-success.md or ...-invalid.md, put the note on its own line under the title,
-      replace the old file name in the .md files under each <dir> (default: the folder of the file)
+      create the next document: the first line <!-- file version <number> --> (the version of this script), then
+      the title "# <text> <date>"; refused while an active one exists
+  python3 -I test-docs.py close <file or work folder> --as=success|invalid [--note='<text>'] [--links=<dir>]...
+      rename to ...-success.md or ...-invalid.md (a folder - ...-success or ...-invalid), put the note on its own
+      line under the title (files only), fix the links in the .md files under each <dir> (default: the folder of the
+      file, the parent of the folder)
+  python3 -I test-docs.py work-new <dir> <kind> [--date=YYYY-MM-DD]
+      create the next work folder <dir>/<kind>-work-<N>-<date>/; refused while an active one exists
+  python3 -I test-docs.py work-active <dir> <kind>
+      the active work folder; nothing printed - there is none; exit code 1 - more than one
   python3 -I test-docs.py keep <base> <n>
       keep the n newest documents of the base, delete the older ones
   python3 -I test-docs.py total <file>
@@ -42,6 +50,9 @@ import re
 import sys
 
 CLOSED = ("success", "invalid")
+# The file version of this script (its line "# file version <number>" under the first line); a new document gets it
+# as its first line. Run from the kit sources (no such line) - no mark.
+VERSION = next(iter(re.findall(r"^# file version (\S+)$", open(__file__, encoding="utf-8").read(3000), re.M)), "")
 HEAD = {"time": ("время", "time"), "tests": ("тесты", "tests"), "files": ("файлов", "files"), "step": ("шаг", "step")}
 
 
@@ -123,8 +134,37 @@ def cmd_new(pos, opt):
         fail("an active document exists, close it first: " + ", ".join(found))
     path, label = next_name(base, today(opt))
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
-    write(path, f"# {title} {label}\n")
+    mark = f"<!-- file version {VERSION} -->\n" if VERSION else ""
+    write(path, f"{mark}# {title} {label}\n")
     print(path)
+
+
+def fix_links(dirs, rx, new):
+    for d in dirs:
+        for root, _, files in os.walk(d):
+            for f in files:
+                if f.endswith(".md"):
+                    p = os.path.join(root, f)
+                    t = read(p)
+                    t2 = rx.sub(new, t)
+                    if t2 != t:
+                        write(p, t2)
+                        print("links:", p)
+
+
+def close_folder(path, state, opt):
+    path = path.rstrip("/\\")
+    parent, name = os.path.split(path)
+    if re.search(r"-(success|invalid)$", name):
+        fail(f"already closed: {path}")
+    if opt.get("note"):
+        fail("--note is for files; the note of a work goes into the main file")
+    new_path = os.path.join(parent, f"{name}-{state}")
+    os.replace(path, new_path)
+    print(new_path)
+    # the folder name as a whole word: not a part of a longer name, not an already closed one
+    rx = re.compile(r"(?<![\w-])" + re.escape(name) + r"(?![\w-])")
+    fix_links(opt.get("links") or [parent or "."], rx, f"{name}-{state}")
 
 
 def cmd_close(pos, opt):
@@ -132,6 +172,8 @@ def cmd_close(pos, opt):
     state = opt.get("as", [""])[-1]
     if state not in CLOSED:
         fail("--as=success or --as=invalid is needed")
+    if os.path.isdir(path):
+        return close_folder(path, state, opt)
     folder, name = os.path.split(path)
     m = re.fullmatch(r"(.+?)(?:-(success|invalid))?\.md", name)
     if not m or not os.path.isfile(path):
@@ -154,15 +196,55 @@ def cmd_close(pos, opt):
     write(path, text)
     os.replace(path, new_path)
     print(new_path)
+    # names in a work folder repeat in other works (plan-2026-12-17.md): in the same folder - the bare name,
+    # elsewhere - only with the folder name before it
+    here = os.path.abspath(folder or ".")
+    up = re.escape(os.path.basename(here) + "/" + name)
     for d in opt.get("links") or [folder or "."]:
         for root, _, files in os.walk(d):
             for f in files:
                 if f.endswith(".md"):
                     p = os.path.join(root, f)
                     t = read(p)
-                    if name in t:
-                        write(p, t.replace(name, new_name))
+                    if os.path.abspath(root) == here:
+                        t2 = re.sub(r"(?<![\w./-])" + re.escape(name), new_name, t)
+                    else:
+                        t2 = re.sub(r"(?<![\w.-])" + up, os.path.basename(here) + "/" + new_name, t)
+                    if t2 != t:
+                        write(p, t2)
                         print("links:", p)
+
+
+def works(d, kind):
+    """Work folders of a kind as (N, state, path), by number."""
+    rx = re.compile(re.escape(kind) + r"-work-(\d+)-\d{4}-\d{2}-\d{2}(?:-(success|invalid))?")
+    out = []
+    if os.path.isdir(d):
+        for f in os.listdir(d):
+            m = rx.fullmatch(f)
+            if m and os.path.isdir(os.path.join(d, f)):
+                out.append((int(m.group(1)), m.group(2) or "", os.path.join(d, f)))
+    return sorted(out)
+
+
+def cmd_work_new(pos, opt):
+    d, kind = pos[0], pos[1]
+    all_works = works(d, kind)
+    found = [p for _, state, p in all_works if not state]
+    if found:
+        fail("an active work exists, close it first: " + ", ".join(found))
+    n = max((n for n, _, _ in all_works), default=0) + 1
+    path = os.path.join(d, f"{kind}-work-{n}-{today(opt)}")
+    os.makedirs(path)
+    print(path)
+
+
+def cmd_work_active(pos, opt):
+    found = [p for _, state, p in works(pos[0], pos[1]) if not state]
+    for p in found:
+        print(p)
+    if len(found) > 1:
+        fail("more than one active work")
 
 
 def cmd_keep(pos, opt):
@@ -434,7 +516,8 @@ def cmd_issues(pos, opt):
 
 
 COMMANDS = {"name": (cmd_name, 1), "active": (cmd_active, 1), "new": (cmd_new, 1), "close": (cmd_close, 1),
-            "keep": (cmd_keep, 2), "total": (cmd_total, 1), "steps": (cmd_steps, 1), "issues": (cmd_issues, 1)}
+            "keep": (cmd_keep, 2), "total": (cmd_total, 1), "steps": (cmd_steps, 1), "issues": (cmd_issues, 1),
+            "work-new": (cmd_work_new, 2), "work-active": (cmd_work_active, 2)}
 
 if __name__ == "__main__":
     if len(sys.argv) < 2 or sys.argv[1] not in COMMANDS:

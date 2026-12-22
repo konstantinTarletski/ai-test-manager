@@ -22,11 +22,10 @@ The root of the repository - three levels above the real skill folder (`readlink
 - **Gap** - `<!-- SET: <key> -->value<!-- /SET -->`: a value the `tests-install` skill sets in a project; which
   variables are gaps - `[gaps]` in `vars.toml`. The mark is not for reading but for the install: it is not mixed with
   `FROM`, in the release it stays. A gap inside code - the build fails.
-- `release/` - the English clean copy by kind: `release/<kind>/` - all a project needs for the kind: the kit files
-  (without `BUILD` and `FROM` marks, with `SET` marks) and `tools/` (the scripts). What goes where - `[release]` in
-  `vars.toml`: the files `<kind>-*.md`, the common files and skills - in every kind, the scripts - the common ones and
-  the kind's own. `release/hashes.json` - from which text of `build/`
-  (without marks) each file was translated.
+- `release/` - the English clean copy, laid out as a project's `<docs>`: the kit files (without `BUILD` and `FROM`
+  marks, with `SET` marks); the common files, `skills/` and `tools/` (all scripts) at the top, the files `<kind>-*.md`
+  in `release/<kind>/`. Each file - once. What goes where - `[release]` in `vars.toml`.
+  `build/hashes.json` - from which text of `build/` (without marks) each file was translated.
 - `.claude/skills/` - the kit's own skills (`ai-build`, `tests-install`) in English: for the kit repository, not for
   projects.
 
@@ -46,7 +45,7 @@ Release - only the English clean copy. It does not copy into projects ("To proje
 | Command | What it releases |
 |---|---|
 | `/ai-build release` | everything: the kit and the documents |
-| `/ai-build release code` | only the kit: `build/` -> `release/<kind>/`, the kit's skills -> `.claude/skills/` |
+| `/ai-build release code` | only the kit: `build/` -> `release/`, the kit's skills -> `.claude/skills/` |
 | `/ai-build release doc` | only the documents: `doc/ru/` -> `doc/en/`, `README.ru.md` -> `README.md` |
 
 Only on the human's word. Every build of the kit has a number (step 7); the real release - also only on the human's
@@ -55,8 +54,8 @@ again from 1; not named - the same version, do not ask.
 
 1. `compile` (above) - except for `release doc`.
 2. `python3 -I tools/ai-build.py changed` - what to translate, in pairs "Russian -> English"; `changed code` - only the
-   kit, `changed doc` - only the documents. The kit: `build/` -> `release/<kind>/` (a common file - into the first kind
-   of `[kinds]`) or `.claude/skills/`; the documents: `doc/ru/` -> `doc/en/`, `README.ru.md` -> `README.md`; `new`,
+   kit, `changed doc` - only the documents. The kit: `build/` -> `release/` (a file of a kind - into `release/<kind>/`)
+   or `.claude/skills/`; the documents: `doc/ru/` -> `doc/en/`, `README.ru.md` -> `README.md`; `new`,
    `changed`, `removed`. Show the list and wait for "yes".
 3. **Translation.** Every `new` and `changed` Russian file -> its English file, one to one: the same sections, items,
    table rows, order, code blocks; change nothing, do not shorten and do not retell. A `build/` file - without marks:
@@ -64,11 +63,11 @@ again from 1; not named - the same version, do not ask.
    translate the key and the value. Style: plain words, ASCII punctuation (`-` instead of dashes,
    straight quotes). Labels that `tools/test-docs.py` reads (plan columns, issue fields, "Open") - exactly the
    English ones from the top of the script. Links to `doc/ru/` -> to `doc/en/`, to a `build/` file -> to its English
-   file in `release/<kind>/` (a common one - in the first kind), to `README.ru.md` -> to `README.md`; the link to the
+   file in `release/`, to `README.ru.md` -> to `README.md`; the link to the
    other language (`README.ru.md` <-> `README.md`, "Russian" written in Russian / "English") stays.
-4. After each translated file - `python3 -I tools/ai-build.py mark <Russian file>` (path from the root): a kit file it
-   also copies into the other kinds. The kit - at the end `python3 -I tools/ai-build.py pack`: the scripts of `tools/`
-   into `release/<kind>/tools/` and all the copies. The copies are not edited by hand.
+4. After each translated file - `python3 -I tools/ai-build.py mark <Russian file>` (path from the root). The kit - at
+   the end `python3 -I tools/ai-build.py pack`: the scripts of `tools/` into `release/tools/`. The copies are not edited
+   by hand.
 5. `removed` -> delete the English file only after "yes".
 6. **Check:** `changed` (with the same `code` or `doc`) is empty, no `copy` lines in it. The kit -
    `python3 -I tools/ai-build.py gaps`: the `SET` marks in the English files are the same as in `build/`. No `BUILD` or
@@ -80,8 +79,9 @@ again from 1; not named - the same version, do not ask.
    `vars.toml`, `N` - one more than the last one, a new `version` - again from 1. The real release - `stamp --release`,
    the number - the `version` itself (`2.0`); after it the next build needs a new `version`; before it the documents
    are translated too (`changed doc` is empty). The number goes into all files of `release/` at once and into
-   `release/VERSION`: `<!-- kit 2.0-dev.3 -->` on top (a skill - after its front matter), a script -
-   `# kit 2.0-dev.3` under the first line.
+   `VERSION` in the root of the repository: `<!-- file version 2.0-dev.5 -->` on top (a skill - after its front
+   matter), a script - `# file version 2.0-dev.5` under the first line; the word "kit" is never written into a
+   project.
 8. **Summary for the human:** the files for the commit and the commit message: `release <number>: <what changed,
    briefly>`, for `release doc` - `docs: <what was translated>`. The human does the commit and push. A tag - only for
    the real release: `v<version>` on its commit in the main branch, set by the human (**example:** `v2.0`).
@@ -102,6 +102,6 @@ How to write a script in `tools/` that is installed into projects:
 ## To projects
 
 Only on the human's word, separately from release - with the `tests-install` skill
-(`.claude/skills/tests-install/SKILL.md`): it puts the needed kinds from `release/<kind>/` into the project and the
-project's values into the gaps. The kit in a
-project is a full copy, without links to AI Test Kit: the project does not need this repository.
+(`.claude/skills/tests-install/SKILL.md`): it puts the common part of `release/` and the folders of the needed kinds
+into the project, the project's values into the gaps. The kit in a project is a full copy, without links to AI Test
+Kit: the project does not need this repository.

@@ -1,9 +1,9 @@
-<!-- kit 2.0-dev.4 -->
+<!-- file version 2.0-dev.9 -->
 # 🧪 Backend tests - quality analysis: method
 
 Coverage shows which code the tests run, but does not say whether the tests are good. This analysis answers three
 questions: did the tests get better, was the work worth it and what to do next. The criteria in plain words, for
-people - [test-quality-criteria.md](test-quality-criteria.md).
+people - [test-quality-criteria.md](../test-quality-criteria.md).
 
 ## Points
 
@@ -46,7 +46,7 @@ table:
 | 9 | Stability | the result does not depend on the run, the order and the day | repeated runs, random order, calls of the current time, skipped tests |
 | 10 | Honest result | a test failed - a red result: of the build or of the run | `ignoreFailures` and the like, how many failing and skipped tests hid behind a green build |
 | 11 | Close to real | the real application, database and access rights; mocks only for external systems | how the integration tests start; `testmetrics.py`: mocks of own beans in integration tests |
-| 12 | Important checked | the main paths are checked from start to end - as a chain of calls or through the screens | the main paths from the project's `KEY-PARTS` (keys - `documents.md`; how to make it - skill [`/tests-key-parts`](skills/tests-key-parts/SKILL.md)): how many are checked as a chain |
+| 12 | Important checked | the main paths are checked from start to end - as a chain of calls or through the screens | the main paths from the project's `KEY-PARTS` (keys - `documents.md`; how to make it - skill [`/tests-key-parts`](../skills/tests-key-parts/SKILL.md)): how many are checked as a chain |
 | 13 | Security | access rights and login are checked | security check findings that have a test; access rights tests |
 | 14 | Tests catch errors | a test notices when a small error is put into the code | mutation testing, below |
 | 15 | Would catch past bugs | real past bugs would not get through | reverted fixes, below |
@@ -57,10 +57,10 @@ CI is not part of the score.
 ## Metrics from git
 
 ```text
-python3 -I <kit>/tools/testmetrics.py <repo> <commit> --dump <file.json>
+python3 -I <docs>/tools/testmetrics.py <repo> <commit> --dump <file.json>
 ```
 
-The script - `<kit>/tools/testmetrics.py`.
+The script - `<docs>/tools/testmetrics.py`.
 Reads straight from git, without checkout: the number of tests, checks, empty tests, name schemes, copies, `verify`,
 mocks in integration tests, setup lines, base classes. The paths (`/src/test/`, `/src/integrationTest/`) are for Java
 and Gradle; for another project fix the patterns at the start of the file.
@@ -80,10 +80,10 @@ and Gradle; for another project fix the patterns at the start of the file.
   with the integration ones:
 
   ```text
-  python3 -I <kit>/tools/mutation-check.py <config.json> <clone> <suite> [<id>,<id>...]
+  python3 -I <docs>/tools/mutation-check.py <config.json> <clone> <suite> [<id>,<id>...]
   ```
 
-- The script - `<kit>/tools/mutation-check.py` (`<kit>` - the folder of this file), how to use it - at its start.
+- The script - `<docs>/tools/mutation-check.py` (`<docs>` - the folder with `documents.md`), how to use it - at its start.
 - **Caught** - at least one test failed that did not fail in the base run.
 - **Score:** the share caught, roughly a tenth of the percentage: 12 of 12 - 10, 10 of 12 - 8, 6 of 12 - 5, 2 of 12 - 2.
 
@@ -100,5 +100,18 @@ and Gradle; for another project fix the patterns at the start of the file.
 
 ## Where to write
 
-- The file passed to the skill `/tests-quality` (the flow of the test kind gives it), in English: a table with "why"
-  for each criterion, "Worse than before:" if there is any, and "what to do next".
+- The first line of the file - `<!-- file version <number> -->`, the number - at the start of this method.
+- The file passed to the skill `/tests-quality`, in English; one file - one measurement. In a work the file is given
+  by the flow of the test kind, a separate measurement - a new file, the name - by `QUALITY` in `documents.md`.
+- Header:
+  - the date of the measurement;
+  - the file version of this method - the number at its start;
+  - the work - number and folder, or "outside a work";
+  - the previous measurement - a link.
+- Columns:
+  - the measurement at the start of a work - "Start";
+  - the final measurement of a work - "Start" and "With the rules";
+  - outside a work - "Now" and the numbers of the previous measurement; another version of the method - say that
+    the difference may come from the method;
+  - the "self" score - only on request, one more column.
+- Then - a table with "why" for each criterion, "Worse than before:" if there is any, and "what to do next".

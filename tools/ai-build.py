@@ -16,32 +16,35 @@ build/    compile output, the same tree with .md.j2 -> .md, with source marks (H
                                                      project's value of <key> between the marks
           FROM is only for the reader of build/, SET is for the install: the two are never mixed. A gap inside
           code stops the build - the mark would show as text there.
-release/  English, by kind: release/<kind>/ is all a project needs for that kind - the kit files of build/ without
-          the FROM and BUILD marks, SET marks kept as they are, and tools/ (the scripts). What goes where - [release]
-          in vars.toml: the files <kind>-*.md, the common files and skills in every kind, the common scripts and the
-          kind's own ones in tools/. Translated by the ai-build skill.
+release/  English, laid out as a project's <docs>: the kit files of build/ without the FROM and BUILD marks, SET
+          marks kept as they are. The common files, skills/ and tools/ (all scripts) at the top, the files
+          <kind>-*.md in release/<kind>/ (in the project - <docs>/<kind>/, next to the documents of that part). A
+          project copies all of it into its <docs>, without the folders of the kinds it does not need. Each file
+          is there once. What goes where - [release] in vars.toml. Translated by the ai-build skill.
 .claude/skills/  the kit's own skills (ai-build, tests-install) in English: not for projects, for the kit repository.
 doc/      documentation: doc/ru/ written in Russian, doc/en/ - its English translation, one to one.
 
 Release translates three things, each source into its English file:
-  build/<path>  -> release/<first kind>/<path>, or .claude/skills/<path> for a kit skill
+  build/<path>  -> release/<path> (a <kind>-*.md file - release/<kind>/<path>), or .claude/skills/<path> for a kit
+                   skill
   doc/ru/<path> -> doc/en/<path>        README.ru.md -> README.md
-A build/ file in several kinds is translated once, into the first kind of [kinds] that has it; mark copies it into
-the others, pack copies the scripts. The copies are never edited by hand.
-Every file of release/ carries the release number, the same in all of them: <!-- kit <number> --> on top (a skill -
-after its front matter), # kit <number> under the first line of a script. An intermediate build is <version>-dev.<N>,
+pack copies the scripts of tools/ into release/tools/. The copies are never edited by hand.
+Every file of release/ carries the release number, the same in all of them: <!-- file version <number> --> on top (a
+skill - after its front matter), # file version <number> under the first line of a script; the word "kit" is never
+written into a project. An intermediate build is <version>-dev.<N>,
 the real release is <version> itself, so a release is always newer than its builds (2.0-dev.5 < 2.0). stamp puts the
 next build number into all files at the end of every build: version from [release] of vars.toml, N + 1 (a new version
 starts again from 1); stamp --release puts the version itself - after it the next build needs a new version;
-release/VERSION holds the same number.
-release/hashes.json - for each source (path from the repository root) the hash of the text, without the marks, its
+VERSION (in the root of the repository) holds the same number.
+build/hashes.json - for each source (path from the repository root) the hash of the text, without the marks, its
 English file was translated from: a source with another hash is translated again.
 
 A template's kind is the start of its name before the first "-" (src/e2e-test-flow.md.j2 -> e2e), or its first folder
 under src/ (src/backend/README.md.j2 -> backend), when vars.toml has [kinds.<kind>]: the template then gets the
-variable kind with those values and kind.code = <kind>. Kind files are flat in src/, as a project keeps them in its
-docs/: tools/tests-install.py (skill tests-install) copies release/<kind>/ into a project's docs/, scripts in
-docs/tools/, puts the project's values into the gaps, and every link still works.
+variable kind with those values and kind.code = <kind>. Kind files are flat in src/ and build/; in release/ and in a
+project they are in the folder of their kind: tools/tests-install.py (skill tests-install) copies the common part of
+release/ and the folders of the kinds chosen into a project's docs/, puts the project's values into the gaps, and
+every link still works.
 
 Usage (the repository root is the parent of tools/):
   python3 -I tools/ai-build.py compile
@@ -50,19 +53,18 @@ Usage (the repository root is the parent of tools/):
   python3 -I tools/ai-build.py strip <build file>
       print the file without the source marks: the text to translate
   python3 -I tools/ai-build.py changed [code|doc]
-      code - only build/ (the kit), doc - only doc/ru/ and README.ru.md; none - both. Sources whose hash differs from release/hashes.json, with their English file: what to translate; copies in
-      release/ that differ from their original (run pack); build/ files with no place in release ([release])
+      code - only build/ (the kit), doc - only doc/ru/ and README.ru.md; none - both. Sources whose hash differs
+      from hashes.json, with their English file: what to translate; scripts in release/tools/ that differ from
+      tools/ (run pack); build/ files with no place in release ([release])
   python3 -I tools/ai-build.py mark <source>...
-      after translating: record the hash of each given source in release/hashes.json and copy its English file into
-      the other kinds that have it
+      after translating: record the hash of each given source in hashes.json
   python3 -I tools/ai-build.py pack
-      copy every English file into the other kinds that have it and the scripts of tools/ into release/<kind>/tools/;
-      list files in release/<kind>/ that have no source
+      copy the scripts of tools/ into release/tools/; list files in release/ that have no source
   python3 -I tools/ai-build.py gaps
       check that every English file, copies too, has the same SET marks, keys and values, as its build/ file
   python3 -I tools/ai-build.py stamp [--release]
       the last step of a build: the next number <version>-dev.<N> into every file of release/ and into
-      release/VERSION; --release - the version itself, for the real release
+      VERSION; --release - the version itself, for the real release
 """
 
 import hashlib
@@ -85,8 +87,8 @@ DOC_RU = ROOT / "doc" / "ru"
 DOC_EN = ROOT / "doc" / "en"
 README_RU = ROOT / "README.ru.md"
 VARS = SRC / "vars.toml"
-HASHES = RELEASE / "hashes.json"
-VERSION = RELEASE / "VERSION"
+HASHES = BUILD / "hashes.json"
+VERSION = ROOT / "VERSION"
 
 # Source marks: blocks of a compiled template go through the filter own, every {{ ... }} through from_var.
 BLOCK_OPEN = re.compile(r"\{%(-?)\s*block\s+(\w+)((?:\s+\w+)*?)\s*(-?)%\}")
@@ -197,8 +199,10 @@ def strip(text):
 
 
 def example(path, kind="backend", date=None):
-    """A default path from vars.toml as it looks in a sample project: both document folders are docs/."""
-    path = path.replace("<docs части>", "docs").replace("<docs>", "docs").replace("<вид>", kind)
+    """A default path from vars.toml as it looks in a sample project: <docs> is docs/, the part folder docs/<kind>/,
+    the work folder (<WORK>) is the first work of the kind, started the same day."""
+    path = path.replace("<WORK>", "<docs части>/<вид>-work-<N>-<ГГГГ-ММ-ДД>").replace("<N>", "1")
+    path = path.replace("<docs части>", "docs/<вид>").replace("<docs>", "docs").replace("<вид>", kind)
     return path.replace("<ГГГГ-ММ-ДД>", date) if date else path
 
 
@@ -251,7 +255,8 @@ def digest(path):
 
 
 def build_files():
-    return {p.relative_to(BUILD).as_posix(): p for p in sorted(BUILD.rglob("*")) if p.is_file()}
+    """The compiled files of build/; hashes.json there is the translation record, not a kit file."""
+    return {p.relative_to(BUILD).as_posix(): p for p in sorted(BUILD.rglob("*")) if p.is_file() and p != HASHES}
 
 
 def compile_all():
@@ -300,8 +305,8 @@ def load_hashes():
 
 
 def release_plan():
-    """build/ file -> its English files (the first is translated, the others are copies of it); script of tools/ ->
-    its copies in release/<kind>/tools/; build/ files with no place in release."""
+    """build/ file -> its English file (a list of one); script of tools/ -> its copy in release/tools/; build/ files
+    with no place in release."""
     variables = tomllib.loads(VARS.read_text(encoding="utf-8"))
     kinds, rel = list(variables.get("kinds", {})), variables.get("release", {})
     files, unplaced = {}, []
@@ -313,20 +318,19 @@ def release_plan():
         if parts[0] == "skills" and len(parts) > 2 and parts[1] in rel.get("kit_skills", []):
             files[path] = [KIT_SKILLS / "/".join(parts[1:])]
         elif parts[0] == "skills" and len(parts) > 2 and parts[1] in rel.get("skills", []) or name in rel.get("common", []):
-            files[path] = [RELEASE / kind / name for kind in kinds]
+            files[path] = [RELEASE / name]
         elif len(parts) == 1 and name.split("-")[0] in kinds:
-            files[path] = [RELEASE / name.split("-")[0] / name]
+            files[path] = [RELEASE / name.split("-")[0] / name]  # in the project - <docs>/<kind>/
         else:
             unplaced.append(path)
     tools = {}
-    for kind in kinds:
-        for script in rel.get("tools", []) + variables["kinds"][kind].get("tools", []):
-            tools.setdefault(TOOLS / script, []).append(RELEASE / kind / "tools" / script)
+    for script in rel.get("tools", []) + [s for kind in kinds for s in variables["kinds"][kind].get("tools", [])]:
+        tools[TOOLS / script] = [RELEASE / "tools" / script]
     return files, tools, unplaced
 
 
 def translations():
-    """Every source release translates -> its English file (for a file in several kinds - the first one)."""
+    """Every source release translates -> its English file."""
     pairs = {path: targets[0] for path, targets in release_plan()[0].items()}
     for path in sorted(DOC_RU.rglob("*")):
         if path.is_file():
@@ -337,15 +341,15 @@ def translations():
 
 
 def copies():
-    """(original, copy) of every copy in release/: English files into the other kinds, scripts into tools/."""
+    """(original, copy) of every copy in release/: the scripts of tools/ in release/tools/."""
     files, tools, _ = release_plan()
     pairs = [(targets[0], copy) for targets in files.values() for copy in targets[1:]]
     return pairs + [(script, copy) for script, targets in tools.items() for copy in targets]
 
 
 NUMBER = r"\d+\.\d+(?:-dev\.\d+)?"
-STAMP = re.compile(rf"^(?:<!-- kit {NUMBER} -->|# kit {NUMBER})\n", re.M)
-STAMP_NUMBER = re.compile(r"kit (\d+\.\d+)(?:-dev\.(\d+))?(?![.\d])")
+STAMP = re.compile(rf"^(?:<!-- file version {NUMBER} -->|# file version {NUMBER})\n", re.M)
+VERSION_NUMBER = re.compile(r"(\d+\.\d+)(?:-dev\.(\d+))?")
 
 
 def bare(path):
@@ -432,8 +436,7 @@ def stamp(release=False):
     """The next number into every file of release/, the same in all files: <version>-dev.<N> for a build, <version>
     for the real release."""
     version = str(tomllib.loads(VARS.read_text(encoding="utf-8")).get("release", {}).get("version", "0.0"))
-    old = next((m for p in release_files() if p.exists() for m in [STAMP_NUMBER.search(p.read_text(encoding="utf-8")[:3000])]
-                if m), None)
+    old = VERSION_NUMBER.fullmatch(VERSION.read_text(encoding="utf-8").strip()) if VERSION.exists() else None
     if old and old[1] == version and old[2] is None and not release:
         sys.exit(f"version {version} is released already - set the next version in [release] of vars.toml")
     if release:
@@ -448,16 +451,16 @@ def stamp(release=False):
         text = bare(path)
         if path.suffix == ".py":
             first, _, rest = text.partition("\n") if text.startswith("#!") else ("", "", text)
-            text = f"{first}\n# kit {number}\n{rest}" if first else f"# kit {number}\n{rest}"
+            text = f"{first}\n# file version {number}\n{rest}" if first else f"# file version {number}\n{rest}"
         elif text.startswith("---\n"):
             end = text.find("\n---\n", 4) + 5
-            text = f"{text[:end]}<!-- kit {number} -->\n{text[end:]}"
+            text = f"{text[:end]}<!-- file version {number} -->\n{text[end:]}"
         else:
-            text = f"<!-- kit {number} -->\n{text}"
+            text = f"<!-- file version {number} -->\n{text}"
         path.write_text(text, encoding="utf-8", newline="\n")
         done += 1
     VERSION.write_text(number + "\n", encoding="utf-8", newline="\n")
-    print(f"stamped   {done} files and release/VERSION: kit {number}" + (f" (was {old[0][4:]})" if old else ""))
+    print(f"stamped   {done} files and VERSION: file version {number}" + (f" (was {old[0]})" if old else ""))
 
 
 def gaps():

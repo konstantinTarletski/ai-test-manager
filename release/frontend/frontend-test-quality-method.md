@@ -1,9 +1,9 @@
-<!-- kit 2.0-dev.4 -->
+<!-- file version 2.0-dev.9 -->
 # 🧪 Frontend tests - quality analysis: method
 
 Coverage shows which code the tests run, but does not say whether the tests are good. This analysis answers three
 questions: did the tests get better, was the work worth it and what to do next. The criteria in plain words, for
-people - [test-quality-criteria.md](test-quality-criteria.md).
+people - [test-quality-criteria.md](../test-quality-criteria.md).
 
 ## Points
 
@@ -46,7 +46,7 @@ table:
 | 9 | Stability | the result does not depend on the run, the order and the day | the whole suite 10 times in a row and in random order (**example:** Vitest - `sequence.shuffle`); real pauses, timers and the current time without a fake |
 | 10 | Honest result | a test failed - a red result: of the build or of the run | the test command exits with an error if a test failed; disabled and skipped tests |
 | 11 | Close to real | the real application, database and access rights; mocks only for external systems | component tests through rendering, with real child components and translations; fake - only the request services and external things |
-| 12 | Important checked | the main paths are checked from start to end - as a chain of calls or through the screens | the screens of the main paths from `KEY-PARTS` (keys - `documents.md`; how to make it - skill [`/tests-key-parts`](skills/tests-key-parts/SKILL.md)): how many forms and field checks of critical paths are checked by a component test |
+| 12 | Important checked | the main paths are checked from start to end - as a chain of calls or through the screens | the screens of the main paths from `KEY-PARTS` (keys - `documents.md`; how to make it - skill [`/tests-key-parts`](../skills/tests-key-parts/SKILL.md)): how many forms and field checks of critical paths are checked by a component test |
 | 13 | Security | access rights and login are checked | permissions on the screen: what a role does not see and cannot click; route guards and the login interceptor |
 | 14 | Tests catch errors | a test notices when a small error is put into the code | mutation testing, below |
 | 15 | Would catch past bugs | real past bugs would not get through | reverted fixes, below |
@@ -57,10 +57,10 @@ CI is not part of the score.
 ## Metrics from git
 
 ```text
-python3 -I <kit>/tools/frontend-testmetrics.py <repo> <commit> [<code folder>] --dump <file.json>
+python3 -I <docs>/tools/frontend-testmetrics.py <repo> <commit> [<code folder>] --dump <file.json>
 ```
 
-The script - `<kit>/tools/frontend-testmetrics.py`.
+The script - `<docs>/tools/frontend-testmetrics.py`.
 Reads straight from git, without checkout: test files and test blocks, tests without a check and only with "it is
 there", disabled tests, name schemes, copies of tests and data, code files with a test of their own, shared helpers,
 finding elements by role and text against CSS, inner fields of components, real pauses and faked time.
@@ -82,11 +82,11 @@ finding elements by role and text against CSS, inner fields of components, real 
   clone - `npm ci`; do not touch the working copy:
 
   ```text
-  python3 -I <kit>/tools/mutation-check.py <config.json> <clone> <suite> [<id>,<id>...]
+  python3 -I <docs>/tools/mutation-check.py <config.json> <clone> <suite> [<id>,<id>...]
   ```
 
-- The script - `<kit>/tools/mutation-check.py` (`<kit>` - the folder of this file), how to use it - at its start. Mutants - by hand,
-  with this script, with any framework and runner.
+- The script - `<docs>/tools/mutation-check.py` (`<docs>` - the folder with `documents.md`), how to use it - at its start.
+  Mutants - by hand, with this script, with any framework and runner.
 - **Caught** - at least one test failed that did not fail in the base run.
 - **Score:** the share caught, roughly a tenth of the percentage: 12 of 12 - 10, 10 of 12 - 8, 6 of 12 - 5, 2 of 12 - 2.
 
@@ -104,5 +104,18 @@ finding elements by role and text against CSS, inner fields of components, real 
 
 ## Where to write
 
-- The file passed to the skill `/tests-quality` (the flow of the test kind gives it), in English: a table with "why"
-  for each criterion, "Worse than before:" if there is any, and "what to do next".
+- The first line of the file - `<!-- file version <number> -->`, the number - at the start of this method.
+- The file passed to the skill `/tests-quality`, in English; one file - one measurement. In a work the file is given
+  by the flow of the test kind, a separate measurement - a new file, the name - by `QUALITY` in `documents.md`.
+- Header:
+  - the date of the measurement;
+  - the file version of this method - the number at its start;
+  - the work - number and folder, or "outside a work";
+  - the previous measurement - a link.
+- Columns:
+  - the measurement at the start of a work - "Start";
+  - the final measurement of a work - "Start" and "With the rules";
+  - outside a work - "Now" and the numbers of the previous measurement; another version of the method - say that
+    the difference may come from the method;
+  - the "self" score - only on request, one more column.
+- Then - a table with "why" for each criterion, "Worse than before:" if there is any, and "what to do next".

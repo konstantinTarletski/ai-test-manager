@@ -1,4 +1,4 @@
-<!-- kit 2.0-dev.4 -->
+<!-- file version 2.0-dev.9 -->
 # 🔐 Permissions for e2e: so that it works without questions
 
 Without permissions Claude Code asks about every command, and the step-by-step work stands still until the human

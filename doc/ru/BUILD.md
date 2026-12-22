@@ -11,9 +11,9 @@
 Весь путь — от исходников до проекта:
 
 ```text
- src/                     build/                  release/<вид>/           проект
- русские шаблоны  ──────► русский текст  ───────► английский текст ──────► <docs>/ и tools/
- правим только здесь      читаем и проверяем      по видам                 ставит скилл установки
+ src/                     build/                  release/                 проект
+ русские шаблоны  ──────► русский текст  ───────► английский текст ──────► <docs>/
+ правим только здесь      читаем и проверяем      как <docs> проекта       ставит скилл установки
           compile                    release                   /tests-install
 ```
 
@@ -95,10 +95,11 @@ python3 -I tools/ai-build.py compile
  ├── terms.md                        │  общие — по одному на все виды
  ├── test-quality-criteria.md        ┘
  ├── skills/                         скиллы — тоже по одному
- └── README.md                       README кита
+ ├── README.md                       README кита
+ └── hashes.json                     с какого текста переведён каждый английский файл (`release/`, `doc/en/`)
 ```
 
-Копии общих файлов в папку каждого вида появляются только в `release/`.
+В `release/` файлы видов лягут в папки видов, остальное — наверху.
 
 ## Выпуск: build → release
 
@@ -111,30 +112,31 @@ python3 -I tools/ai-build.py compile
 
 `release/` — английский перевод `build/`:
 - без меток, один в один;
-- разложен по видам;
-- в папке вида — всё, что нужно виду в проекте: файлы кита и скрипты в `tools/`.
+- разложен так, как ляжет в `<docs>` проекта: общие файлы наверху, файлы вида — в папке вида;
+- каждый файл — один раз.
 
 ```text
  release/
- ├── backend/     backend-*.md + общие (documents, terms, test-quality-criteria) + skills/tests-*
- │   └── tools/   test-docs.py, mutation-check.py, testmetrics.py
- ├── frontend/    frontend-*.md + те же общие + skills/tests-*
- │   └── tools/   test-docs.py, mutation-check.py, frontend-coverage.py, frontend-testmetrics.py
- ├── e2e/         e2e-*.md + те же общие + skills/tests-*
- │   └── tools/   test-docs.py, mutation-check.py
- ├── VERSION       номер выпуска, тот же, что в каждом файле
- └── hashes.json   с какого текста build/ переведён каждый файл
+ ├── documents.md, terms.md, test-quality-criteria.md
+ ├── skills/tests-*
+ ├── tools/        все скрипты: test-docs.py, mutation-check.py, testmetrics.py, frontend-coverage.py,
+ │                 frontend-testmetrics.py
+ ├── backend/      backend-*.md
+ ├── frontend/     frontend-*.md
+ └── e2e/          e2e-*.md
+
+ VERSION           в корне репозитория: номер выпуска, тот же, что в каждом файле
+ build/hashes.json с какого текста build/ переведён каждый файл
 ```
 
-- Общий файл переводим один раз, в первую папку; в остальные его копирует скрипт. Скрипты из `tools/` в папки видов
-  тоже копирует он. Копии руками не правим.
-- Какие файлы перевести — скрипт знает сам: `release/hashes.json` помнит, с какого текста `build/` переведён каждый
+- Скрипты из `tools/` в `release/tools/` копирует скрипт сборки. Копии руками не правим.
+- Какие файлы перевести — скрипт знает сам: `build/hashes.json` помнит, с какого текста `build/` переведён каждый
   английский файл.
 
 ```text
 python3 -I tools/ai-build.py changed        ← что поменялось в build/ и ждёт перевода
-python3 -I tools/ai-build.py mark <файл>    ← перевёл → запомнить и скопировать в другие виды
-python3 -I tools/ai-build.py pack           ← скрипты и все копии — по папкам видов
+python3 -I tools/ai-build.py mark <файл>    ← перевёл → запомнить
+python3 -I tools/ai-build.py pack           ← скрипты — в release/tools/
 python3 -I tools/ai-build.py gaps           ← пропуски в английском те же, что в русском
 python3 -I tools/ai-build.py stamp          ← номер сборки во все файлы
 ```
@@ -143,9 +145,10 @@ python3 -I tools/ai-build.py stamp          ← номер сборки во в�
 ## Номер выпуска
 
 - Номер — в каждом файле `release/`, одинаковый во всех:
-  - сверху — `<!-- kit 2.0-dev.3 -->`;
-  - у скриптов — `# kit 2.0-dev.3`;
-  - тот же номер — в `release/VERSION`.
+  - сверху — `<!-- file version 2.0-dev.5 -->`, «версия файла»;
+  - у скриптов — `# file version 2.0-dev.5`;
+  - слова «kit» в файлах проекта нет;
+  - тот же номер — в `VERSION` в корне репозитория.
 - Промежуточная сборка — `2.0-dev.<N>`: `stamp`, `N` растёт на 1 с каждой сборкой.
 - Настоящий релиз — просто `2.0`: `stamp --release`. Он всегда новее своих сборок.
 - Тег `v2.0` на коммит релиза ставит человек.
@@ -153,8 +156,8 @@ python3 -I tools/ai-build.py stamp          ← номер сборки во в�
 
 ## Пропуски — значения проекта
 
-Часть значений у каждого проекта своя: папки документов. Нормы покрытия — не пропуски, а цели работы в главном
-файле вида (скилл `tests-main`).
+Часть значений у каждого проекта своя: папка документов `<docs>` (папки частей — `<docs>/<вид>/` или, в плоской раскладке, сама `<docs>`). Нормы
+покрытия — не пропуски, а цели работы в главном файле вида (скилл `tests-work`).
 - В файлах кита такое значение стоит между метками `<!-- SET: ключ -->значение<!-- /SET -->`.
 - При установке скрипт ставит туда значение проекта.
 - Какие переменные — пропуски: `[gaps]` в `src/vars.toml`.

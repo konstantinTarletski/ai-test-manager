@@ -3,27 +3,29 @@
 # [kinds.<папка>] — значения вида: шаблон из src/<папка>/ получает их как {{ kind.* }}, а {{ kind.code }} = <папка>;
 # из других шаблонов — {{ kinds.<папка>.* }}.
 
-# Объём одного плана: flow (4.3), скилл tests-main, README бэкенда.
+# Объём одного плана: flow (4.3), скилл tests-work, README бэкенда.
 plan_size = "3–4 ч"
 
-# <docs> — папка документов проекта и файлов кита; в проекте — documents.md. Пропуск ([gaps]).
+# <docs> — папка документов тестов проекта: общие файлы кита и общие документы; <docs части> — файлы кита вида и
+# документы части: папка вида <docs>/<вид>/ или, в плоской раскладке, сама <docs> (выбирает установка).
+# В проекте — documents.md. Пропуск ([gaps]).
 docs_folder = "docs"
 
 # Пути документов и папок проекта по умолчанию: documents.md (1. Где что лежит) и примеры в README бэкенда
-# (фильтр example: <docs> и <docs части> → docs, <вид> → backend). В шаблоне — {{ docs.MAIN }}, {{ docs["KEY-PARTS"] }}.
+# (фильтр example: <docs> → docs, <docs части> → docs/<вид>, <вид> → backend). В шаблоне — {{ docs.MAIN }}, {{ docs["KEY-PARTS"] }}.
 [docs]
 TERMS = "<docs>/terms.md"
 KEY-PARTS = "<docs>/key-parts.md"
 ISSUES-COMMON = "<docs>/project-issues-common.md"
 ISSUES = "<docs части>/project-issues-<вид>.md"
 AUDIT = "<docs>/project-audits/audit-report-<ГГГГ-ММ-ДД>.md"
-FLOW = "<docs>/<вид>-test-flow.md"
-RULES = "<docs>/<вид>-test-rules.md"
-TESTS-README = "<docs>/tests/README.md"
-MAIN = "<docs части>/tests/<вид>-testing.md"
-PLAN = "<docs части>/tests/<вид>-testing-plan-<ГГГГ-ММ-ДД>.md"
-VIOLATIONS = "<docs части>/tests/<вид>-testing-violations-<ГГГГ-ММ-ДД>.md"
-QUALITY = "<docs части>/tests/<вид>-testing-quality.md"
+FLOW = "<docs части>/<вид>-test-flow.md"
+RULES = "<docs части>/<вид>-test-rules.md"
+MAIN = "<docs части>/<вид>-testing.md"
+WORK = "<docs части>/<вид>-work-<N>-<ГГГГ-ММ-ДД>/"
+PLAN = "<WORK>/plan-<ГГГГ-ММ-ДД>.md"
+VIOLATIONS = "<WORK>/violations-<ГГГГ-ММ-ДД>.md"
+QUALITY = "<docs части>/<вид>-testing-quality-<ГГГГ-ММ-ДД>.md"
 STAND = "<REPO[e2e]>/stand/"
 
 # Пропуски выпуска: значения, которые в проекте ставит скилл tests-install (не указал человек — остаётся это).
@@ -32,29 +34,23 @@ STAND = "<REPO[e2e]>/stand/"
 # (столбец «по умолчанию») — фильтр plain: {{ docs_folder | plain }}.
 [gaps]
 docs_folder = "docs"
-"kinds.backend.docs_folder" = "docs.backend"
-"kinds.frontend.docs_folder" = "docs.frontend"
-"kinds.e2e.docs_folder" = "docs.e2e"
 
-# Выпуск — release/<вид>/: всё, что нужно виду в проекте: файлы кита и tools/ — скрипты.
-# Файлы вида — <вид>-*.md; общие файлы и скиллы — в каждый вид: переводим один раз, в первый вид из [kinds],
-# в остальные их копирует mark; скрипты — из tools/ (общие и tools вида), копирует pack.
+# Выпуск — release/, разложен как <docs> проекта: общие файлы, skills/ и tools/ (все скрипты, копирует pack) —
+# наверху, файлы вида <вид>-*.md — в release/<вид>/. Каждый файл — один раз.
 # Скиллы самого кита — не в выпуск, а в .claude/skills/ кита. skip — файлы build/ без перевода.
 # version — версия выпуска; номер промежуточной сборки — <version>-dev.<N>, N растёт на 1 с каждой сборкой
 # (ai-build.py stamp), новая version — N снова с 1; настоящий релиз — сама version (stamp --release).
-# Номер ставится во все файлы release/ сразу и в release/VERSION.
+# Номер ставится во все файлы release/ сразу и в VERSION в корне репозитория.
 [release]
 version = "2.0"
 common = ["documents.md", "terms.md", "test-quality-criteria.md"]
-skills = ["tests-issues", "tests-key-parts", "tests-main", "tests-plan", "tests-quality", "tests-violations"]
+skills = ["tests-issues", "tests-key-parts", "tests-plan", "tests-quality", "tests-violations", "tests-work"]
 tools = ["test-docs.py", "mutation-check.py"]
 kit_skills = ["ai-build", "tests-install"]
 skip = ["README.md"]
 
 [kinds.backend]
 title = "Бэкенд-тесты"
-# <docs части> бэкенда; в проекте — documents.md. Пропуск ([gaps]).
-docs_folder = "docs"
 # Скрипты только этого вида, кроме общих [release].tools.
 tools = ["testmetrics.py"]
 
@@ -66,8 +62,6 @@ key_parts = 80
 
 [kinds.frontend]
 title = "Фронтенд-тесты"
-# <docs части> фронтенда; в проекте — documents.md. Пропуск ([gaps]).
-docs_folder = "docs"
 tools = ["frontend-coverage.py", "frontend-testmetrics.py"]
 
 # Нормы покрытия фронтенда по умолчанию, %: правила (1. Покрытие), «Initial» в «Goals» работы.
@@ -79,6 +73,4 @@ components = 100  # % компонентов с логикой, у которы�
 
 [kinds.e2e]
 title = "E2e-тесты"
-# <docs части> e2e; в проекте — documents.md. Пропуск ([gaps]).
-docs_folder = "docs"
 tools = []

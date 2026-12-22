@@ -1,9 +1,9 @@
-<!-- kit 2.0-dev.4 -->
+<!-- file version 2.0-dev.9 -->
 # 🧪 E2e tests - quality analysis: method
 
 Coverage shows which code the tests run, but does not say whether the tests are good. This analysis answers three
 questions: did the tests get better, was the work worth it and what to do next. The criteria in plain words, for
-people - [test-quality-criteria.md](test-quality-criteria.md).
+people - [test-quality-criteria.md](../test-quality-criteria.md).
 
 ## Points
 
@@ -79,5 +79,18 @@ CI is not part of the score.
 
 ## Where to write
 
-- The file passed to the skill `/tests-quality` (the flow of the test kind gives it), in English: a table with "why"
-  for each criterion, "Worse than before:" if there is any, and "what to do next".
+- The first line of the file - `<!-- file version <number> -->`, the number - at the start of this method.
+- The file passed to the skill `/tests-quality`, in English; one file - one measurement. In a work the file is given
+  by the flow of the test kind, a separate measurement - a new file, the name - by `QUALITY` in `documents.md`.
+- Header:
+  - the date of the measurement;
+  - the file version of this method - the number at its start;
+  - the work - number and folder, or "outside a work";
+  - the previous measurement - a link.
+- Columns:
+  - the measurement at the start of a work - "Start";
+  - the final measurement of a work - "Start" and "With the rules";
+  - outside a work - "Now" and the numbers of the previous measurement; another version of the method - say that
+    the difference may come from the method;
+  - the "self" score - only on request, one more column.
+- Then - a table with "why" for each criterion, "Worse than before:" if there is any, and "what to do next".
