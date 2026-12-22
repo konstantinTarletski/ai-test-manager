@@ -1,4 +1,4 @@
-<!-- file version 2.0-dev.9 -->
+<!-- file version 2.0-dev.10 -->
 # 🧪 E2e tests - quality analysis: method
 
 Coverage shows which code the tests run, but does not say whether the tests are good. This analysis answers three
@@ -58,7 +58,7 @@ CI is not part of the score.
 
 - **What:** 6-12 breakages on critical paths from `KEY-PARTS`, in three places: in the frontend (a display condition,
   a field check), in the backend (a boundary, an access check), where they meet (a field name in the response, an
-  error code).
+  error code). At the point "with rules" - also a new list: the flow, "4. Checking quality".
 - **How to run:** a clone for each point, do not touch the working copy. One breakage at a time: put it in -> rebuild
   the environment (`STAND`) -> the whole suite -> remove the breakage. The script `mutation-check.py` so far handles
   only Gradle suites - e2e is run by hand.

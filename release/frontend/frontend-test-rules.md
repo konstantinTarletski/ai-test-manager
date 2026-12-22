@@ -1,4 +1,4 @@
-<!-- file version 2.0-dev.9 -->
+<!-- file version 2.0-dev.10 -->
 # Frontend tests - how it should be
 
 Terms - `TERMS`; how to get there - `FLOW`. Differences for the project - in the main file of the part (`MAIN`).
@@ -38,7 +38,8 @@ column "Agreed".
 - **2.5** No flaky tests: the result does not change from run to run and does not depend on the order.
 - **2.6** Time and timers - fake (fake timers), no real pauses; the result depends on the day - the test sets the day
   itself.
-- **2.7** Found a bug - we do not fix the code: the test pins how it is now, the bug goes to the issues list.
+- **2.7** Found a bug - whether the code may be changed, see the main file ("Agreements"); by default - **not at
+  all**: the test pins how it is now, the bug goes to the issues list.
 - **2.8** Personal data in tests is made up.
 - **2.9** One of the rules of this file is hard or impossible to follow -> write down why and confirm with the user.
 

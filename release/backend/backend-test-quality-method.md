@@ -1,4 +1,4 @@
-<!-- file version 2.0-dev.9 -->
+<!-- file version 2.0-dev.10 -->
 # 🧪 Backend tests - quality analysis: method
 
 Coverage shows which code the tests run, but does not say whether the tests are good. This analysis answers three
@@ -69,7 +69,8 @@ and Gradle; for another project fix the patterns at the start of the file.
 
 - **What:** 12 mutants - small plausible errors - in 6 key classes, 2 per class. The classes - from the project's
   `KEY-PARTS`, the parts with importance critical. The class - the same at both points; not enough of them - it is
-  enough that the place of the error (the `from` text) is the same.
+  enough that the place of the error (the `from` text) is the same. At the point "with rules" - also a new list: the
+  flow, "4. Checking quality".
 - **Which mutants:** a boundary (`>` -> `>=`), a sign (`subtract` -> `add`), a reversed condition, a dropped access
   check, a dropped term or filter. A mutant must compile.
 - **Where to write it:** into the config `tools/mutation-check/<repo>.json` in the place where you keep the project

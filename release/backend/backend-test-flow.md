@@ -1,4 +1,4 @@
-<!-- file version 2.0-dev.9 -->
+<!-- file version 2.0-dev.10 -->
 # Backend tests - how to reach the goal
 
 The goal - `RULES` ("Backend tests - how it should be"), terms - `TERMS`; document keys and their paths -
@@ -159,8 +159,8 @@ How we plan the work - "3.3". One is active - without `-success` and `-invalid`.
 - **Work** - there is no active one (`test-docs.py work-active <part docs> backend`) -> a new one ("0.2"), skill
   `/tests-work backend`; its goals - also as a question, "Agreed" - after the human's answer.
 - **May the code be changed if a test finds a bug.** By default - **not at all**: the test pins the current behavior,
-  the bug goes to the issues list ("0.4") with a link to the test. Changes allowed -> write down: who, when, what may
-  change.
+  the bug goes to the issues list ("0.4") with a link to the test. The answer - always into the main file
+  ("Agreements"): "not at all" or the permission - who, when, what may change. After that - see the main file.
 - **Key parts and main paths** - the `KEY-PARTS` list ("0.5") is ready: without it the coverage of key parts cannot be
   counted and it is unclear what to do first; critical first.
 - **Test repository** - `REPO`; none - the human creates it, AI does not create repositories.
@@ -175,7 +175,12 @@ How we plan the work - "3.3". One is active - without `-success` and `-invalid`.
   each with the recommended option; the Claude Code permissions - the first question. What is not known without the
   analysis - ask in advance as a permission "if it is needed" (**example:** new packages for the tests, long runs). The
   goals of a new work - here too: "Agreed" - as "Initial"? One question - one permission, no questions with several
-  ticks. Then - no stops until the end of all steps, the report - at the end; stop only when the human asks for it
+  ticks.
+  While the human is here - do everything that needs a confirmation: network and stand checks, clones, installing
+  packages. Without the human - only commands that pass without a question: one at a time, without variables and
+  chains (`$S`, `&&`, `&`, `$(...)`). Commands the organization's rules always ask about (**example:** `curl`) - not
+  without the human: needed - do them before the human leaves.
+  Then - no stops until the end of all steps, the report - at the end; stop only when the human asks for it
   directly. A message of the human in the middle of the work - answer it and go on.
 
 ## 2. Analysis
@@ -321,8 +326,12 @@ Skill `/tests-quality backend <file>`, a new file ("0.6").
 - 16 criteria - "before" and "with rules"; what got worse - highlighted. The "self" score (what an "improve the
   tests" request without the rules would give) - only on request.
 - A link to the result - in the main file ("0.1").
-- Errors in the code (criterion 14) - new ones, not from the last step ("3.1"): chosen by the code, without opening
-  the tests.
+- Errors in the code (criterion 14) - two lists:
+  - the same as at "before" - a comparison at the same places;
+  - a new one - chosen by a separate agent or a new session that did not write the tests: by the code, without
+    opening the tests, not from the "before" list and not from the last step ("3.1").
+
+  The score - by the new list; the same one - a line next to it.
 - The check is the last thing: not caught (a surviving mutant, an old bug) -> into the result and into "what to do
   next", no tests are added after the check.
 - The check started too early (the goal of some step is not reached) -> do not ask the human:

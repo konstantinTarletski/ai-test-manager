@@ -1,4 +1,4 @@
-<!-- file version 2.0-dev.9 -->
+<!-- file version 2.0-dev.10 -->
 # 🧪 Frontend tests - quality analysis: method
 
 Coverage shows which code the tests run, but does not say whether the tests are good. This analysis answers three
@@ -69,7 +69,8 @@ finding elements by role and text against CSS, inner fields of components, real 
 
 - **What:** 12 mutants - small plausible errors - in 6 key files, 2 per file: logic and components of the parts with
   importance critical from `KEY-PARTS`. The file - the same at both points; not enough of them - it is enough that
-  the place of the error (the `from` text) is the same.
+  the place of the error (the `from` text) is the same. At the point "with rules" - also a new list: the flow,
+  "4. Checking quality".
 - **Which mutants:** a boundary (`>` -> `>=`), a reversed display or availability condition, a dropped field or access
   check, a wrong field in a request to the backend, a dropped filter. A mutant must build: the script does not tell a
   TypeScript build error from a failed test. Mutants also in the screen markup (template, JSX), not only in the

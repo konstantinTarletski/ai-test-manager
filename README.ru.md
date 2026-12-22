@@ -91,9 +91,9 @@
 
 **Пример:**
 ```text
-/tests-install C:\CODE\XXX frontend
-/tests-install C:\CODE\XXX backend e2e
-/tests-install C:\CODE\XXX all
+/tests-install ~/code/XXX frontend
+/tests-install ~/code/XXX backend e2e
+/tests-install ~/code/XXX all
 ```
 
 **Работать по киту** — ставятся в проект вместе с китом, по ним AI работает сам:

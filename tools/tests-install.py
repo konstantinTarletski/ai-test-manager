@@ -28,7 +28,9 @@ What goes where (the kit is the repository this script is in), for each kind ins
                                                     <part docs>
   <project>/.claude/skills/<skill>  - a link to <project>/<docs>/skills/<skill>, for every kit skill, so that
                                       Claude Code finds it; a junction on Windows and on a Windows drive under WSL,
-                                      a symlink elsewhere; a real folder of that name is left alone
+                                      a symlink elsewhere; a real folder of that name is left alone; a link there into
+                                      <docs>/skills/ to a skill the kit has no more is removed, such a folder in
+                                      <docs>/skills/ is only listed
 Several kinds - one set: the files they share are the same, each is written once.
 Only the settings of the kinds installed are shown (the others keep their values in the files).
 Every kit file carries the release number (file version 2.0-dev.5 for a build, file version 2.0 for the release);
@@ -37,6 +39,7 @@ it prints the number in the project and in the kit.
 Usage:
   python3 -I <kit>/tools/tests-install.py <project> <kind>... | all [key=value ...] [--layout=flat|kinds]
                                           [--from=build] [--write]
+      project: a Linux path, ~/..., or a Windows one (C:\\CODE\\x - under WSL it becomes /mnt/c/CODE/x);
       kind: backend, frontend, e2e - the kinds of [kinds] in src/vars.toml; all - every kind;
       without --write: only prints what it would do - the layout, new files, files it would overwrite, files
       already the same, files it would move;
@@ -58,6 +61,19 @@ VARS = KIT / "src" / "vars.toml"
 LAYOUTS = ("flat", "kinds")
 LINK = re.compile(r"(\]\()([^)\s]+)(\))")  # a markdown link target
 SKIP_DIRS = {"node_modules", "build", "dist", "target", "out"}  # never searched for links from outside <docs>
+WINDOWS_PATH = re.compile(r"^([A-Za-z]):[\\/](.*)$")  # C:\CODE\my-project
+
+
+def project_path(given):
+    """The project folder as given: a Linux path, ~/..., or a Windows one - outside Windows (WSL) it becomes its
+    /mnt/ path: by wslpath, without it - /mnt/<drive>/..."""
+    found = WINDOWS_PATH.match(given)
+    if found and os.name != "nt":
+        try:
+            given = subprocess.run(["wslpath", "-u", given], capture_output=True, text=True, check=True).stdout.strip()
+        except (OSError, subprocess.CalledProcessError):
+            given = f"/mnt/{found[1].lower()}/{found[2].replace(chr(92), '/')}"
+    return Path(given).expanduser().resolve()
 
 
 def fail(message):
@@ -247,9 +263,15 @@ def link_way(project):
 
 def is_link(path):
     """A symlink or a junction (a junction is a symlink under WSL; on Windows it resolves to another path)."""
-    if os.path.islink(path):
+    if os.path.islink(path) or getattr(os.path, "isjunction", lambda p: False)(path):
         return True
     return os.name == "nt" and path.exists() and os.path.normcase(os.path.realpath(path)) != os.path.normcase(path)
+
+
+def same_place(a, b, windows_drive):
+    """Two paths lead to one place; on a Windows drive the case does not count (C:\\code and /mnt/c/CODE)."""
+    a, b = os.path.normcase(os.path.realpath(a)), os.path.normcase(os.path.realpath(b))
+    return a.lower() == b.lower() if windows_drive else a == b
 
 
 def make_link(link, target, way):
@@ -277,21 +299,37 @@ def remove_link(link):
         os.rmdir(link)  # a junction on Windows
 
 
-def link_plan(project, docs, files):
-    """Kit skill -> (link, target, state): new, same, relink (a link to somewhere else), own (a real folder)."""
+def kit_skills(files):
+    return {rel.split("/")[1] for where, rel in files if where == "docs" and rel.startswith("skills/") and rel.count("/") > 1}
+
+
+def link_plan(project, docs, files, windows_drive):
+    """Kit skill -> (link, target, state): new, same, relink (a link to somewhere else), own (a real folder);
+    then the old links - into <docs>/skills/ to a skill the kit has no more (left by an earlier release)."""
     plan = []
-    skills = {rel.split("/")[1] for where, rel in files if where == "docs" and rel.startswith("skills/") and rel.count("/") > 1}
+    skills = kit_skills(files)
     for skill in sorted(skills):
         link, target = project / ".claude" / "skills" / skill, project / docs / "skills" / skill
         if not os.path.lexists(link):
             state = "new"
         elif is_link(link):
-            same = os.path.normcase(os.path.realpath(link)) == os.path.normcase(os.path.realpath(target))
-            state = "same" if same else "relink"
+            state = "same" if same_place(link, target, windows_drive) else "relink"
         else:
             state = "own"
         plan.append((link, target, state))
+    folder = project / ".claude" / "skills"
+    for link in sorted(folder.iterdir()) if folder.is_dir() else []:
+        if link.name not in skills and is_link(link) and same_place(
+                os.path.dirname(os.path.realpath(link)), project / docs / "skills", windows_drive):
+            plan.append((link, None, "old"))
     return plan
+
+
+def old_skill_folders(project, docs, files):
+    """Folders in <docs>/skills/ of a skill the kit has no more."""
+    folder = project / docs / "skills"
+    skills = kit_skills(files)
+    return [p for p in sorted(folder.iterdir()) if p.is_dir() and p.name not in skills] if folder.is_dir() else []
 
 
 BUILD_MARK = r"<!-- (?:BUILD|FROM|/FROM)\b(?:(?!-->).)*-->"
@@ -320,7 +358,7 @@ def main():
 
     variables = kit_variables()
     all_kinds = list(variables.get("kinds", {}))
-    project, kinds = Path(places[0]).resolve(), places[1:]
+    project, kinds = project_path(places[0]), places[1:]
     kinds = all_kinds if kinds == ["all"] else kinds
     for kind in kinds:
         if kind not in all_kinds:
@@ -468,15 +506,22 @@ def main():
 
     way = link_way(project)
     print(f"skill links in .claude/skills/ ({way}):")
-    for link, target, state in link_plan(project, docs, files):
+    for link, target, state in link_plan(project, docs, files, way != "symlink"):
         rel = link.relative_to(project).as_posix()
         note = {"new": "new", "same": "same", "relink": "relink (points elsewhere now)",
-                "own": "own folder - left alone, not linked"}[state]
+                "own": "own folder - left alone, not linked",
+                "old": "old - no such skill in the kit, the link is removed"}[state]
         print(f"  {rel:40} {note}")
-        if write and state in ("new", "relink"):
-            if state == "relink":
+        if write and state in ("new", "relink", "old"):
+            if state in ("relink", "old"):
                 remove_link(link)
-            make_link(link, target, way)
+            if state != "old":
+                make_link(link, target, way)
+    old = old_skill_folders(project, docs, files)
+    if old:
+        print("old skill folders - no such skill in the kit; delete after the human's yes:")
+        for folder in old:
+            print(f"  {folder.relative_to(project).as_posix()}")
     print("written" if write else "nothing written - run again with --write")
 
 

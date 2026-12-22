@@ -1,13 +1,14 @@
 ---
 name: tests-install
-description: Install the test kit into a project or update it there - the kit files into the project's documents folder (the common ones into it, the files of a kind into the kind folder or next to them, flat), the scripts into tools/, the gap (the documents folder) with the project's value, not given by the human - the default; the layout - by kind folders or flat - show it as trees and ask; the main file of each kind - create it without works or bring it to the sample. It does not start a work - that is /tests-work in the project. Installs the test kinds separately or together: backend, frontend, e2e, all. Use when asked to "install the test kit", "set up the test rules", "update the kit in the project". Called as /tests-install <project folder> <kind>... | all, for example /tests-install C:\CODE\my-project frontend.
+description: Install the test kit into a project or update it there - the kit files into the project's documents folder (the common ones into it, the files of a kind into the kind folder or next to them, flat), the scripts into tools/, the gap (the documents folder) with the project's value, not given by the human - the default; the layout - by kind folders or flat - show it as trees and ask; the main file of each kind - create it without works or bring it to the sample. It does not start a work - that is /tests-work in the project. Installs the test kinds separately or together: backend, frontend, e2e, all. Use when asked to "install the test kit", "set up the test rules", "update the kit in the project". Called as /tests-install <project folder> <kind>... | all, for example /tests-install ~/code/my-project frontend.
 ---
 
 # /tests-install - install or update the test kit
 
 Parameters - the project folder (the root of the repository we install into) and the test kinds: `backend`,
-`frontend`, `e2e`, several separated by spaces or `all`; what is missing - ask. The kit - three levels above the real
-skill folder (`readlink -f`); what is installed - `release/` of the kit into the project's documents folder:
+`frontend`, `e2e`, several separated by spaces or `all`; what is missing - ask. The path - as the human gave it:
+`~/code/my-project` or `C:\CODE\my-project`, the script takes both. The kit - three levels above the real skill
+folder (`readlink -f`); what is installed - `release/` of the kit into the project's documents folder:
 the common part and the folders of the kinds chosen, without the folders of the other kinds. The script -
 `python3 -I <kit>/tools/tests-install.py` (below - `tests-install.py`).
 
@@ -40,13 +41,15 @@ The word "kit" is not in the project's files and not in the summary for the huma
    - **would overwrite a file that is not in the kit** (the project's own file with the same name) - ask, do not
      overwrite;
    - **own skill folder** in `.claude/skills/` with the name of a kit skill (`own folder` in the output) - ask; the
-     script leaves it alone and sets no link.
+     script leaves it alone and sets no link;
+   - **old skill folders** in `<docs>/skills/` - of skills the kit has no more (`old skill folders` in the output) -
+     ask, delete after "yes".
 3. **Install:** `tests-install.py <project> <kinds> <key>=<value> ... [--layout=flat|kinds] --write` - only the keys
    the human named differently from the default or from the project's `documents.md`; `--layout` - always, when there
    was a choice. The move into folders - only after the human's "yes". The project's own file with the same name is
    not overwritten - first the human renames or moves it. The script connects the kit skills with links
    `.claude/skills/<skill>` -> `<docs>/skills/<skill>`: on Windows and on a Windows drive under WSL - a junction,
-   otherwise - a symlink.
+   otherwise - a symlink. Old links - to skills the kit has no more (`old` in the output) - the script removes itself.
 4. **Links from outside** - there was a move and the script named files outside the documents folder: fix the path
    in them to the new one.
 5. **The main file of each kind** - by the skill `tests-work`, already installed in the project
@@ -54,9 +57,9 @@ The word "kit" is not in the project's files and not in the summary for the huma
    is one, but not as in the sample - bring it to the sample. Do not start a new work.
 6. **Summary for the human:** the file version - in the project before and now (`release` in the output); the layout;
    what was installed and where, which values are not the defaults, what was overwritten and moved, where the links
-   from outside were fixed, which skills are connected; the main files - created, brought to the sample or already
-   like it. The last line - how to start a work: `/tests-work <kind>` or a new session "Write the tests by
-   `<path to <kind>-test-flow.md>`". The commit - the human.
+   from outside were fixed, which skills are connected and which old links and folders are removed; the main files -
+   created, brought to the sample or already like it. The last line - how to start a work, in the human's language:
+   `/tests-work <kind>` or a new session "Write the tests by `<path to <kind>-test-flow.md>`". The commit - the human.
 
 To change later: the documents folder - `/tests-install` again with the same kinds and `<key>=<value>`; the flat
 layout to folders - `/tests-install` again with `--layout=kinds`; the norms - with a new work (`/tests-work`), the

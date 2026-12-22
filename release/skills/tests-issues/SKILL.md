@@ -2,7 +2,7 @@
 name: tests-issues
 description: Project issues list - bugs found by the tests and by code checks, and tests to delete; by criticality, the most critical on top, with the risk and the hours to fix (AI pure coding). What to write where - by parameters: the issues file of the part and the common file for issues of several parts; the flow of the test kind gives them. Use when a test found a bug, a code check finding is confirmed, a test is marked for deletion, or when asked to "write down the issue", "issues list". Invoked as /tests-issues <part file> <common file>.
 ---
-<!-- file version 2.0-dev.9 -->
+<!-- file version 2.0-dev.10 -->
 
 # /tests-issues - project issues list
 
@@ -12,7 +12,8 @@ itself.
 
 - An issue of one part -> into the part's file; of several parts or of the project documentation itself -> into the
   common file.
-- We do not fix the code: each issue is fixed by a separate task, after permission.
+- Whether the code may be changed - see the main file ("Agreements"); by default - **not at all**. Allowed - each
+  issue is fixed by a separate task.
 - Creating the file - by the flow of the test kind ("0. Documents -> 0.4"); no open ones -> in "Open" - "None found,
   checked <YYYY-MM-DD>".
 - Order and tables - only by the script, after every edit of the file:

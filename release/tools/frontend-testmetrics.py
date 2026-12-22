@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# file version 2.0-dev.9
+# file version 2.0-dev.10
 """Static frontend test metrics of one commit, read straight from git objects (no checkout): JavaScript and
 TypeScript, any runner with it/test blocks (Jest, Vitest, Jasmine and Karma).
 

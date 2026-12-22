@@ -26,16 +26,18 @@
 
 **Пример:**
 ```text
-/tests-install C:\CODE\XXX frontend
-/tests-install C:\CODE\XXX backend e2e
-/tests-install C:\CODE\XXX all
+/tests-install ~/code/XXX frontend
+/tests-install ~/code/XXX backend e2e
+/tests-install ~/code/XXX all
 ```
+
+Windows: путь `C:\CODE\XXX` тоже подходит.
 
 **2. Из сессии в проекте** — Claude Code открыт в папке проекта, одной строкой:
 
 **Пример:**
 ```text
-Поставь кит тестов в этот проект: прочитай C:\CODE\ai-test-manager\.claude\skills\tests-install\SKILL.md и сделай по нему, вид frontend.
+Поставь кит тестов в этот проект: прочитай ~/code/ai-test-manager/.claude/skills/tests-install/SKILL.md и сделай по нему, вид frontend.
 ```
 
 Делает то же, что скилл:

@@ -1,4 +1,4 @@
-<!-- file version 2.0-dev.9 -->
+<!-- file version 2.0-dev.10 -->
 # Backend tests - how it should be
 
 Terms - `TERMS`; how to get there - `FLOW`. Differences for the project - in the main file of the part (`MAIN`).
@@ -35,6 +35,8 @@ the norm of a work - in its "Goals" in `MAIN`, the column "Agreed".
 - **2.9** Personal data in tests is made up.
 - **2.10** One of the rules of this file is hard or impossible to meet -> write down why and confirm with the
   user.
+- **2.11** Found a bug - whether the code may be changed, see the main file ("Agreements"); by default - **not at
+  all**: the test pins how it is now, the bug goes to the issues list.
 
 ## 3. Architecture and structure
 

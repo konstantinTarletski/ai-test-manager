@@ -1,4 +1,4 @@
-<!-- file version 2.0-dev.9 -->
+<!-- file version 2.0-dev.10 -->
 # E2e tests - how it should be
 
 Terms - `TERMS`; how to get there - `FLOW`. Differences for the project - in the main file of the part (`MAIN`).
@@ -28,9 +28,9 @@ Every branch and every error is checked by unit and integration tests; e2e - the
   cause is in the product -> to the issues list; a workaround in the test - only by the human's decision.
 - **2.5** No disabled tests (`test.skip`, `test.fixme`) without a reason in the main file.
 - **2.6** Failed - a screenshot, a video and a trace are kept.
-- **2.7** Found a bug - we do not fix the code: the test pins how it is now, the bug goes to the issues list. A bug that
-  an e2e test cannot pin reliably (**example:** a race of two saves) - to the issues list, in the "Tests:" line - which
-  test would pin it.
+- **2.7** Found a bug - whether the code may be changed, see the main file ("Agreements"); by default - **not at
+  all**: the test pins how it is now, the bug goes to the issues list. A bug that an e2e test cannot pin reliably
+  (**example:** a race of two saves) - to the issues list, in the "Tests:" line - which test would pin it.
 - **2.8** One test suite, two environments: own environment (4a) - the whole suite, creating, changing and deleting
   are allowed; shared environment (4b) - only smoke tests, read only.
 - **2.9** Addresses of the environments, logins and passwords - in environment variables, not in the code.

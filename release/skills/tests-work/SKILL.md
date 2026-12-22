@@ -2,7 +2,7 @@
 name: tests-work
 description: A test work of a kind and the main file - start a new work (the last one is not finished - warn: it becomes invalid), create the main file or bring it to the sample, the sample of the main file for every update: current coverage, general agreements, how we write tests here, works - each with its folder, goals ("Initial" and "Agreed"), "before -> after", links, rule differences, steps, "Next", agreements of the work, measurements. The paths - from documents.md next to the skill. Use when asked for "a new work", "start again with other goals", "update the main file", when the rules are installed and when the flow says to start a work or update the main file. Invoked as /tests-work [<backend|e2e|frontend>] [what to do].
 ---
-<!-- file version 2.0-dev.9 -->
+<!-- file version 2.0-dev.10 -->
 
 # /tests-work - test work and the main file
 
@@ -49,8 +49,9 @@ work.
 4. The section of the work - on top of "Works" (below, "A work - in order"): "Initial" - the norms of
    `RULES -> 1. Coverage`; ask the human, "Agreed" - as "Initial" or their own, the answer -> "Agreed". The flow calls
    it ("1. Before you start") - this question goes into its common list of questions.
-5. The human called it - say where to start: a new session "Write the tests by `<part docs>/<kind>-test-flow.md`"
-   (the real path) or go on in this one.
+5. The human called it - ask in the human's language: "Shall I start the flow now?". "Yes" - go on in this session
+   by `<part docs>/<kind>-test-flow.md` (the real path); "no" - say where to start later: a new session "Write the
+   tests by `<part docs>/<kind>-test-flow.md`".
 
 ## Create the main file
 
@@ -68,8 +69,9 @@ By the sections below: "Current coverage" and "How we write tests here" - "none 
   - what is counted - which code, without what, where it is set;
   - how to measure - a link to "How we write tests here";
   - dropped since the last measurement -> why.
-- **Agreements** - general, for any work (**example:** a test found a bug - the code is not changed, the test pins
-  how it is, the bug goes to the issues list).
+- **Agreements** - general, for any work. The first line - always: "A test found a bug - may the code be changed:
+  **not at all**" (the default) or the permission - who, when, what may change. Then - the others (**example:**
+  new packages for the tests - allowed).
 - **How we write tests here** - with subheadings:
   - "Commands" - code blocks, one command per line, with the folder: run, one file, coverage and where the
     line-by-line report is, random order, build; scripts - the coverage numbers, errors one at a time; under the

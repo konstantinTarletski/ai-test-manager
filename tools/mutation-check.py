@@ -12,6 +12,7 @@ Usage:
   The script changes one file at a time and restores it after the run; never point it at a working copy.
 - suite: a key of "suites" in the config (for example unit or it).
 - A baseline run first: tests that already fail are not counted. --no-baseline reuses the saved one.
+  The baseline finds no tests or all of them fail -> it stops: nothing to measure, fix the run first.
 - env: environment variables for the build (JAVA_HOME); when the two commits need different ones,
   "env" holds named sets and --env=<name> picks one.
 
@@ -88,6 +89,17 @@ def run(repo, suite, env, limit=None):
     return round(time.time() - start), compiled, text, timed_out
 
 
+def baseline_stop(baseline):
+    """Why the items cannot be measured on this baseline, or None."""
+    if not baseline:
+        return None
+    if not baseline.get("tests"):
+        return "no test results - did the suite run? check the command and the results folders of the suite"
+    if baseline.get("failing") == baseline["tests"]:
+        return f"all {baseline['tests']} tests fail before any error - nothing to measure; fix the run first"
+    return None
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     config = json.load(open(args[0]))
@@ -110,9 +122,14 @@ def main():
         open(base_file, "w").write("\n".join(sorted(base)))
         results["baseline"] = {"tests": total, "failing": len(base), "secs": secs, "compiled": compiled}
         print("baseline", results["baseline"], flush=True)
-        if not compiled:
+        if not compiled or baseline_stop(results["baseline"]):
             print(text[-3000:])
-            sys.exit(1)
+    if not results.get("baseline", {}).get("compiled", True):
+        sys.exit(1)
+    stop = baseline_stop(results.get("baseline"))
+    if stop:
+        print("stop:", stop, flush=True)
+        sys.exit(1)
     base_secs = results.get("baseline", {}).get("secs")
     limit = suite.get("timeout") or (max(60, 3 * base_secs) if base_secs else None)
     print("time limit of an item:", f"{limit}s" if limit else "none (no saved baseline time)", flush=True)

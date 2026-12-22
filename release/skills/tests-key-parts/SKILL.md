@@ -2,7 +2,7 @@
 name: tests-key-parts
 description: Key parts of the system - find the parts, their importance and the main user paths, across the whole system (backend and frontend in one table); tests of any kind need them - what to test first and how to count the coverage of what is important. What to write where - by a parameter: the result file (key KEY-PARTS in documents.md), the flow of the test kind gives it. Use when there is no result yet, it is out of date, or when asked for "key parts", "main paths". Invoked as /tests-key-parts <result file>.
 ---
-<!-- file version 2.0-dev.9 -->
+<!-- file version 2.0-dev.10 -->
 
 # /tests-key-parts - key parts of the system
 
