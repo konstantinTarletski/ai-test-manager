@@ -10,4 +10,4 @@ We measure test quality the same way everywhere - [16 criteria, errors in the co
 | Frontend | [v2.0](frontend-tests-results-v2.0/README.md) | 3: Angular and React | 3.3-4.0 → 7.9-8.5 of 10 | 0-22% → 93-99% | about 90 issues in the application |
 | e2e | [v2.0](e2e-tests-results-v2.0/README.md) | 1: Angular | 7.1 → 8.1 of 10 | 0 → 4 of 4 main paths | 2 real backend bugs |
 
-> 📝 **TODO:** e2e tests on two more projects, then correct this table.
+> 🔭 **Plans:** e2e tests on two more projects, then correct this table.

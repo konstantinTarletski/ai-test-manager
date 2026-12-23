@@ -36,12 +36,12 @@ The key ones are critical and major.
 
 **Example** (a made-up order system):
 ```text
-| # | Part             | What it does       | Importance | Screen (frontend)            | Entry (backend)                             | Where the logic is     |
-|---|------------------|--------------------|------------|------------------------------|---------------------------------------------|------------------------|
-| 1 | Login            | login and rights   | critical   | /login, LoginPage            | POST /auth/login, AuthController.login      | AuthService.login      |
-| 2 | Order            | create, save       | critical   | /orders/new, OrderForm       | POST /orders, OrderController.create        | OrderService.create    |
-| 3 | Amount           | price, discount,tax| critical   | -                            | -                                           | PriceService.calculate |
-| 4 | Monthly report   | export to CSV      | major      | /reports, ReportPage         | GET /reports/month, ReportController.month  | ReportService.month    |
+| # | Part           | What it does         | Importance | Screen (frontend)      | Entry (backend)                            | Where the logic is     | SQL                |
+|---|----------------|----------------------|------------|------------------------|--------------------------------------------|------------------------|--------------------|
+| 1 | Login          | login and rights     | critical   | /login, LoginPage      | POST /auth/login, AuthController.login     | AuthService.login      | -                  |
+| 2 | Order          | create, save         | critical   | /orders/new, OrderForm | POST /orders, OrderController.create       | OrderService.create    | -                  |
+| 3 | Amount         | price, discount, tax | critical   | -                      | -                                          | PriceService.calculate | -                  |
+| 4 | Monthly report | export to CSV        | major      | /reports, ReportPage   | GET /reports/month, ReportController.month | ReportService.month    | ReportMapper.month |
 
 Main paths:
 1. Place an order: login → 1 → 2 → 3

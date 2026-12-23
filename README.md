@@ -2,12 +2,6 @@
 
 English | [Русский](README.ru.md)
 
-> 📝 **TODO:**
-> 1. The morning report - as a nice table.
-> 2. Go over the form of the plan and the other reports again - make them nicer.
-> 3. Go over the rules of all three kinds again and regroup them: the same structure, handy numbering, above all for
->    the groups - the big items, so that we refer mostly to them everywhere.
-
 **AI writes the tests. You answer the questions and go home.**
 
 ## 🚀 How it works
@@ -17,27 +11,39 @@ English | [Русский](README.ru.md)
    - frontend (Angular, React);
    - e2e (Playwright).
 
-2. ⚙️ **You install the kit and start the flow** - in Claude Code:
+2. ⚙️ **You download the kit and install it into the project:**
    ```text
+   git clone https://github.com/konstantinTarletski/ai-test-manager.git ~/code/ai-test-manager
+   cd ~/code/ai-test-manager
+   claude
    /tests-install ~/code/my-project frontend
+   ```
 
+3. ▶️ **You start the flow** - in a new Claude Code session, in the project folder:
+   ```text
+   cd ~/code/my-project
+   claude
    Write the frontend tests by docs/frontend-test-flow.md
    ```
    🔍 AI makes an analysis: quality 4.0 of 10, coverage 7.8%.
 
-3. 🌙 **You set the goals, answer the questions and leave for the night:**
+4. 🌙 **You set the goals, answer the questions and leave for the night:**
    ```text
    Norms - as you suggest (the default), permissions granted. I am leaving until the morning.
    ```
 
-4. ☀️ **In the morning - the result:** new tests, coverage and quality "before → after", a list of the bugs found.
+5. ☀️ **In the morning - the result:** new tests, coverage and quality "before → after", a list of the bugs found.
 
    > 🛡️ **AI does not touch the application code - it only writes the bugs down.**
 
    - 🧪 Tests: 106 → **1196**
    - 📈 Coverage: 7.8% → **96.8%**
+   - 🎯 Errors put into a copy of the code that the tests catch: 1 of 12 → **11 of 12**
    - ⭐ Test quality: 4.0 → **8.5**
    - 🐞 Issues found in the application: **39**
+
+   The numbers are from a real React project, the second one in the
+   [frontend report](doc/en/frontend-tests-results-v2.0/README.md); how we measured - [QUALITY.md](doc/en/QUALITY.md).
 
 📚 More:
 - 🚀 [how to install and run it](doc/en/HOW-TO-RUN-KIT.md);
@@ -78,6 +84,16 @@ In a project, without a work by the flow:
 - 📦 Build and release: `/ai-build compile`, `/ai-build release`.
 
 👉 More - [how to build your own version](doc/en/BUILD.md).
+
+## 🔭 Plans: what we will improve in the kit
+
+1. The morning report - as a nice table.
+2. Go over the form of the plan and the other reports again - make them nicer.
+3. Go over the rules of all three kinds again and regroup them: the same structure, handy numbering, above all for
+   the groups - the big items, so that we refer mostly to them everywhere.
+4. Check more often whether the tests catch errors: not only at the end of the work but after every plan - a few errors
+   in a copy of the code and only the tests of that plan, so that it is fast. Now weak tests are seen only at the last
+   step.
 
 ## 📄 License
 

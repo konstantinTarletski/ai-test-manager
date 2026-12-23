@@ -229,14 +229,14 @@ python3 -I tools/ai-build.py stamp          ← the build number into all files
 ## Release number
 
 - The number is in every file of `release/`, the same in all of them:
-  - at the top - `<!-- file version 2.0-dev.10 -->`, "file version";
-  - in scripts - `# file version 2.0-dev.10`;
+  - at the top - `<!-- file version 2.1.0 -->`, "file version";
+  - in scripts - `# file version 2.1.0`;
   - the word "kit" is not in the project's files;
-  - the same number - in `VERSION` in the root of the repository.
-- An intermediate build - `2.0-dev.<N>`: `stamp`, `N` grows by 1 with every build.
-- The real release - just `2.0`: `stamp --release`. It is always newer than its builds.
-- The tag `v2.0` on the release commit is set by the human.
-- `2.0` is the version from `src/vars.toml`. After a release the next build needs a new version.
+  - the same number - in `VERSION` in the root of the repository and in `.claude-plugin/plugin.json`.
+- An intermediate build - `2.1.0-dev.<N>`: `stamp`, `N` grows by 1 with every build.
+- The real release - just `2.1.0`: `stamp --release`. It is always newer than its builds.
+- The tag `v2.1.0` on the release commit is set by the human.
+- `2.1.0` is the version from `src/vars.toml`, always three numbers. After a release the next build needs a new version.
 
 ## Gaps - the project's values
 

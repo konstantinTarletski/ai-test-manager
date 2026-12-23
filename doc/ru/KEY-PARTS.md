@@ -35,12 +35,12 @@ claude
 
 **Пример** (выдуманная система заказов):
 ```text
-| # | Часть            | Что делает         | Важность | Экран (фронт)                  | Вход (бэк)                                  | Где логика             |
-|---|------------------|--------------------|----------|--------------------------------|---------------------------------------------|------------------------|
-| 1 | Вход             | вход и права       | critical | /login, LoginPage              | POST /auth/login, AuthController.login      | AuthService.login      |
-| 2 | Заказ            | создать, сохранить | critical | /orders/new, OrderForm         | POST /orders, OrderController.create        | OrderService.create    |
-| 3 | Расчёт суммы     | цена, скидки, налог| critical | —                              | —                                           | PriceService.calculate |
-| 4 | Отчёт за месяц   | выгрузка в CSV     | major    | /reports, ReportPage           | GET /reports/month, ReportController.month  | ReportService.month    |
+| # | Часть          | Что делает          | Важность | Экран (фронт)          | Вход (бэк)                                 | Где логика             | SQL                |
+|---|----------------|---------------------|----------|------------------------|--------------------------------------------|------------------------|--------------------|
+| 1 | Вход           | вход и права        | critical | /login, LoginPage      | POST /auth/login, AuthController.login     | AuthService.login      | —                  |
+| 2 | Заказ          | создать, сохранить  | critical | /orders/new, OrderForm | POST /orders, OrderController.create       | OrderService.create    | —                  |
+| 3 | Расчёт суммы   | цена, скидки, налог | critical | —                      | —                                          | PriceService.calculate | —                  |
+| 4 | Отчёт за месяц | выгрузка в CSV      | major    | /reports, ReportPage   | GET /reports/month, ReportController.month | ReportService.month    | ReportMapper.month |
 
 Основные пути:
 1. Оформить заказ: вход → 1 → 2 → 3

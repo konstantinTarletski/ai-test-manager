@@ -12,6 +12,7 @@ Only where which folders and files are.
 | [`build/`](../../build/) | the compiled rules in Russian - we read and check them |
 | [`tools/`](../../tools/) | scripts: build, install, test metrics |
 | [`.claude/skills/`](../../.claude/skills/) | the kit's own skills: `ai-build` - build and release, `tests-install` - install into a project |
+| [`.claude-plugin/`](../../.claude-plugin/) | the description of the Claude Code plugin: the kit can be installed [as a plugin](HOW-TO-RUN-KIT.md#1-install-the-kit) too |
 | [`doc/ru/`](../ru/), [`doc/en/`](./) | documentation in Russian and in English |
 | [`VERSION`](../../VERSION) | the release number |
 
@@ -21,7 +22,7 @@ Only where which folders and files are.
 ```text
  ai-test-manager/
  ├── README.ru.md                   the main page; README.md - its English translation
- ├── VERSION                        the release number: 2.0-dev.10
+ ├── VERSION                        the release number (for example, 2.1.0)
  │
  ├── src/                           the sources of the rules in Russian - we edit only here
  │   ├── vars.toml                  values: coverage norms, document paths, what goes into which kind
@@ -58,6 +59,7 @@ Only where which folders and files are.
  │   └── frontend-coverage.py, frontend-testmetrics.py   coverage and metrics - into projects with a frontend
  │
  ├── .claude/skills/                the kit's own skills in English: ai-build, tests-install
+ ├── .claude-plugin/                plugin.json, marketplace.json - the kit as a Claude Code plugin
  │
  └── doc/
      ├── ru/                        documentation in Russian - we write here

@@ -1,4 +1,4 @@
-<!-- file version 2.0 -->
+<!-- file version 2.1.0 -->
 # Backend tests - how it should be
 
 Terms - `TERMS`; how to get there - `FLOW`. Differences for the project - in the main file of the part (`MAIN`).
@@ -84,6 +84,11 @@ logic.
   least once.
 - **6.2** Main paths - as a chain of requests from start to end, both successful and with an error. The chain is not
   a repeat of 6.1 (2.1).
+- **6.3** Other people's data: in the key parts for each role - a test that someone else's record (**example:** of
+  another company) is not seen in lists and cannot be opened or changed by its id.
+- **6.4** Saving at the same time: in the critical parts where a new value is counted from the ones already saved
+  (**example:** the next document number, a balance) - a test for two parallel saves. The test itself sets the order, so
+  that the result does not change (2.6); not possible -> into the issues list.
 
 ## 7. Other tests: SQL, scheduled jobs and the like
 

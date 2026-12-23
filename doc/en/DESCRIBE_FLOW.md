@@ -10,6 +10,8 @@ AI keeps the documents itself. How to install and run it - [HOW-TO-RUN-KIT.md](H
 
 - **Questions in one list** - the goals, may the code be changed, long runs, permissions; what they mean -
   [HOW-TO-RUN-KIT.md → 3. Questions before the start](HOW-TO-RUN-KIT.md#3-questions-before-the-start).
+- **Tools** - checks that the machine has everything for the build and the tests; what is missing - names it in one
+  list.
 - **[Key parts of the system](KEY-PARTS.md)** - there is no list or it is out of date → makes it: which parts matter
   and how much, the main paths of the user. Without it, it is unclear what to test first.
 - **A new work** - its own folder and its own section in the main file; the goals - "Initial" from the rules.

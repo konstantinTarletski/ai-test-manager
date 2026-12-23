@@ -45,7 +45,7 @@ The layout in the project - [by folders or flat](PROJECT-STRUCTURE.md).
 The kit is like a game installer: the kit repository is needed only for the install. A full copy stays in the
 project, it does not refer to the kit repository.
 
-Three ways, choose one.
+Four ways, choose one.
 
 **1. The skill `/tests-install`** - in Claude Code opened in the kit folder: the root of the kit repository, where you
 cloned it (**example:** `~/code/ai-test-manager`). The skill is there, in `.claude/skills/tests-install/`
@@ -79,6 +79,27 @@ copy the folder `e2e/`). The differences from the install:
 - the layout - only by kind folders;
 - the main file is created by the first work.
 
+**4. As a Claude Code plugin** - we do not clone the repository, Claude Code downloads the kit itself.
+
+**Example:**
+```text
+# once: add the plugin source and install the plugin
+claude plugin marketplace add konstantinTarletski/ai-test-manager
+claude plugin install ai-test-kit@ai-test-kit
+
+# go to the project folder
+cd ~/code/my-project
+claude
+/ai-test-kit:tests-install ~/code/my-project frontend
+```
+
+- It installs the same into the project as way 1; only the name of the command is different.
+- To update the plugin, then install the kit into the project once more:
+  ```text
+  claude plugin marketplace update ai-test-kit
+  claude plugin update ai-test-kit@ai-test-kit
+  ```
+
 ### What the install asks
 
 First it shows what it will install: which files are new, which it will overwrite, which are already the same, the
@@ -97,7 +118,7 @@ nothing.
 
 **The kit is already installed - we update it or add a kind.** The same install skill once more: with the same
 kinds - update, with a new one - add. The kit files are replaced by the new ones; where the kit is newer is seen from
-the file version: "in the project 2.0-dev.9 → installing 2.0-dev.10".
+the file version: "in the project 2.0 → installing 2.1.0".
 - **The documents folder** is not asked - it is taken from the project's `documents.md`.
 - **The layout** is asked only if you add a new kind to a flat one: it suggests laying things out by folders. You
   agree - it moves the documents itself and fixes the links inside the documents folder; the links from outside it
@@ -161,6 +182,8 @@ In one list, each with the recommended option. "As you suggest" - it takes that 
   run the tests ([QUALITY.md](QUALITY.md)). It can take hours. Do it without you or wait for "yes".
 - **New packages for the tests** - if they are needed (**example:** JaCoCo, Testcontainers): install without a
   question or ask.
+- **Tools** - what the machine lacks for the build and the tests (**example:** JDK, Node, Docker, Playwright): AI names
+  it in one list before the analysis. You install it, or AI after your "yes".
 - **Claude Code permissions** - without them Claude Code asks about every command. "Yes" - AI shows the ready block,
   you add it to `.claude/settings.local.json` yourself. Not needed in auto mode.
 - **Only e2e:**

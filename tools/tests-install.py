@@ -33,7 +33,7 @@ What goes where (the kit is the repository this script is in), for each kind ins
                                       <docs>/skills/ is only listed
 Several kinds - one set: the files they share are the same, each is written once.
 Only the settings of the kinds installed are shown (the others keep their values in the files).
-Every kit file carries the release number (file version 2.0-dev.5 for a build, file version 2.0 for the release);
+Every kit file carries the release number (file version 2.1.0-dev.5 for a build, 2.1.0 for the release);
 it prints the number in the project and in the kit.
 
 Usage:

@@ -2,7 +2,7 @@
 name: tests-quality
 description: Score the quality of the project's tests by 16 criteria - in a work "before" and "with rules" (the "self" score - only on request), separately, without a work - "now" and a comparison with the previous measurement; mutation testing, reverting fixes of past bugs; mark what got worse. A file per measurement, the header has the file version of the method. What to write where - by a parameter: the result file; in a work the flow of the test kind gives it, without it - a new file by documents.md. Use when asked to "rate the tests", "did the tests get better", "test quality", "measure the quality again", "mutation testing", or the flow says to measure quality. Invoked as /tests-quality <backend|e2e|frontend> [<result file>].
 ---
-<!-- file version 2.0 -->
+<!-- file version 2.1.0 -->
 
 # /tests-quality - test quality analysis
 

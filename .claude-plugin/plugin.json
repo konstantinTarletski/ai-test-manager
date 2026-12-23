@@ -1,0 +1,11 @@
+{
+  "name": "ai-test-kit",
+  "version": "2.1.0",
+  "description": "Rules and skills for Claude Code: AI writes backend, frontend and e2e tests, measures their quality and lists the bugs it finds",
+  "author": { "name": "konstantinTarletski" },
+  "homepage": "https://github.com/konstantinTarletski/ai-test-manager",
+  "repository": "https://github.com/konstantinTarletski/ai-test-manager",
+  "license": "Apache-2.0",
+  "keywords": ["testing", "test-generation", "java", "angular", "react", "playwright"],
+  "skills": ["./.claude/skills/tests-install"]
+}

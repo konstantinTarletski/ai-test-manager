@@ -1,4 +1,4 @@
-<!-- file version 2.0 -->
+<!-- file version 2.1.0 -->
 # 🧪 Frontend tests - quality analysis: method
 
 Coverage shows which code the tests run, but does not say whether the tests are good. This analysis answers three

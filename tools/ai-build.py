@@ -34,10 +34,10 @@ pack copies the scripts of tools/ into release/tools/. The copies are never edit
 Every file of release/ carries the release number, the same in all of them: <!-- file version <number> --> on top (a
 skill - after its front matter), # file version <number> under the first line of a script; the word "kit" is never
 written into a project. An intermediate build is <version>-dev.<N>,
-the real release is <version> itself, so a release is always newer than its builds (2.0-dev.5 < 2.0). stamp puts the
-next build number into all files at the end of every build: version from [release] of vars.toml, N + 1 (a new version
-starts again from 1); stamp --release puts the version itself - after it the next build needs a new version;
-VERSION (in the root of the repository) holds the same number.
+the real release is <version> itself, so a release is always newer than its builds (2.1.0-dev.5 < 2.1.0). stamp puts
+the next build number into all files at the end of every build: version from [release] of vars.toml, N + 1 (a new
+version starts again from 1); stamp --release puts the version itself - after it the next build needs a new version;
+VERSION (in the root of the repository) and .claude-plugin/plugin.json hold the same number.
 build/hashes.json - for each source (path from the repository root) the hash of the text, without the marks, its
 English file was translated from: a source with another hash is translated again.
 
@@ -67,8 +67,8 @@ Usage (the repository root is the parent of tools/):
   python3 -I tools/ai-build.py gaps
       check that every English file, copies too, has the same SET marks, keys and values, as its build/ file
   python3 -I tools/ai-build.py stamp [--release]
-      the last step of a build: the next number <version>-dev.<N> into every file of release/ and into
-      VERSION; --release - the version itself, for the real release
+      the last step of a build: the next number <version>-dev.<N> into every file of release/, into VERSION and
+      into .claude-plugin/plugin.json; --release - the version itself, for the real release
 """
 
 import hashlib
@@ -93,6 +93,7 @@ README_RU = ROOT / "README.ru.md"
 VARS = SRC / "vars.toml"
 HASHES = BUILD / "hashes.json"
 VERSION = ROOT / "VERSION"
+PLUGIN = ROOT / ".claude-plugin" / "plugin.json"
 
 # Source marks: blocks of a compiled template go through the filter own, every {{ ... }} through from_var.
 BLOCK_OPEN = re.compile(r"\{%(-?)\s*block\s+(\w+)((?:\s+\w+)*?)\s*(-?)%\}")
@@ -378,9 +379,9 @@ def copies():
     return pairs + [(script, copy) for script, targets in tools.items() for copy in targets]
 
 
-NUMBER = r"\d+\.\d+(?:-dev\.\d+)?"
+NUMBER = r"\d+(?:\.\d+)+(?:-dev\.\d+)?"  # 2.0, 2.0.1, 2.0.1-dev.3
 STAMP = re.compile(rf"^(?:<!-- file version {NUMBER} -->|# file version {NUMBER})\n", re.M)
-VERSION_NUMBER = re.compile(r"(\d+\.\d+)(?:-dev\.(\d+))?")
+VERSION_NUMBER = re.compile(r"(\d+(?:\.\d+)+)(?:-dev\.(\d+))?")
 
 
 def bare(path):
@@ -551,7 +552,12 @@ def stamp(release=False):
         path.write_text(text, encoding="utf-8", newline="\n")
         done += 1
     VERSION.write_text(number + "\n", encoding="utf-8", newline="\n")
-    print(f"stamped   {done} files and VERSION: file version {number}" + (f" (was {old[0]})" if old else ""))
+    plugin, found = re.subn(r'("version":\s*)"[^"]*"', rf'\g<1>"{number}"', PLUGIN.read_text(encoding="utf-8"), count=1)
+    if not found:
+        sys.exit(f"no version in {name(PLUGIN)}")
+    PLUGIN.write_text(plugin, encoding="utf-8", newline="\n")
+    print(f"stamped   {done} files, VERSION and {name(PLUGIN)}: file version {number}" +
+          (f" (was {old[0]})" if old else ""))
 
 
 def gaps():

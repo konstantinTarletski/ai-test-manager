@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# file version 2.0
+# file version 2.1.0
 """Static test metrics of one commit, read straight from git objects (no checkout).
 
 Usage: testmetrics.py <repo> <commit> [--dump <file>]

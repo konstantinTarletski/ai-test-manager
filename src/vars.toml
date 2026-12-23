@@ -38,11 +38,12 @@ docs_folder = "docs"
 # Выпуск — release/, разложен как <docs> проекта: общие файлы, skills/ и tools/ (все скрипты, копирует pack) —
 # наверху, файлы вида <вид>-*.md — в release/<вид>/. Каждый файл — один раз.
 # Скиллы самого кита — не в выпуск, а в .claude/skills/ кита. skip — файлы build/ без перевода.
-# version — версия выпуска; номер промежуточной сборки — <version>-dev.<N>, N растёт на 1 с каждой сборкой
-# (ai-build.py stamp), новая version — N снова с 1; настоящий релиз — сама version (stamp --release).
+# version — версия выпуска, всегда три цифры (2.1.0); номер промежуточной сборки — <version>-dev.<N>, N растёт
+# на 1 с каждой сборкой (ai-build.py stamp), новая version — N снова с 1; настоящий релиз — сама version
+# (stamp --release).
 # Номер ставится во все файлы release/ сразу и в VERSION в корне репозитория.
 [release]
-version = "2.0"
+version = "2.1.0"
 common = ["documents.md", "terms.md", "test-quality-criteria.md"]
 skills = ["tests-issues", "tests-key-parts", "tests-plan", "tests-quality", "tests-violations", "tests-work"]
 tools = ["test-docs.py", "mutation-check.py"]

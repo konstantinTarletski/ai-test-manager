@@ -1,0 +1,12 @@
+{
+  "name": "ai-test-kit",
+  "owner": { "name": "konstantinTarletski" },
+  "description": "AI Test Kit: backend, frontend and e2e tests written by AI, by rules",
+  "plugins": [
+    {
+      "name": "ai-test-kit",
+      "source": "./",
+      "description": "Rules and skills for Claude Code: AI writes backend, frontend and e2e tests, measures their quality and lists the bugs it finds"
+    }
+  ]
+}
