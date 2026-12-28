@@ -1,5 +1,7 @@
 # 📊 How it was tested and what came out
 
+English | [Русский](../../ru/backend-tests-results-v1.0/README.md)
+
 > 🏁 **In short: it was worth it.** On three projects the tests became 1.7-2.1 times better and found about 125 real
 > bugs, while just asking AI to "improve the tests" would, by estimate, have given very little.
 

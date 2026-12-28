@@ -1,5 +1,7 @@
 # 🔍 From the outside: a new session
 
+English | [Русский](../../ru/frontend-tests-results-v2.0/outside-view.md)
+
 ← [How it was tested and what came out](README.md)
 
 To check whether the frontend rules work without us, clean sessions worked on three projects - with no history, only the

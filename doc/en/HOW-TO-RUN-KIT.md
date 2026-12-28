@@ -1,5 +1,7 @@
 # ⚙️ How to run the kit
 
+English | [Русский](../ru/HOW-TO-RUN-KIT.md)
+
 **AI writes the tests itself - by the rules, not "as it comes out".**
 
 ## What is in the kit

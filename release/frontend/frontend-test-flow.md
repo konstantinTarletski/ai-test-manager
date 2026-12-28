@@ -1,4 +1,4 @@
-<!-- file version 2.1.0 -->
+<!-- file version 2.1.1 -->
 # Frontend tests - how to reach the goal
 
 The goal - `RULES` ("Frontend tests - how it should be"), terms - `TERMS`; document keys and their paths -
@@ -29,6 +29,8 @@ A file with this name already exists but was not made by the skill - ask the hum
 The scripts - in `<docs>/tools/`: they are templates, they are fitted to the project anyway. They do not fit
 the project or have an error -> AI fixes them itself; what was fixed - a line in the main file. What a script must
 do - where it is called.
+`WARNING`, `ERROR`, `NOT MEASURED` in the output or an exit code that is not 0 -> the numbers are not trusted: AI finds
+the cause, fixes the script, the settings or the document and runs it again.
 
 Numbers - in one place: coverage, the number of tests and the run time - in the main file ("0.1"), the quality score -
 in the quality file ("0.6"); in the other documents - a link to them, not the number.

@@ -81,7 +81,7 @@ In a project, without a work by the flow:
   ["Backend tests - how it should be"](release/backend/backend-test-rules.md)).
 - 🧭 Make your own flow - how to reach the model (**release example:**
   ["Backend tests - how to reach the goal"](release/backend/backend-test-flow.md)).
-- 📦 Build and release: `/ai-build compile`, `/ai-build release`.
+- 📦 Build and release: `/ai-build compile`, `/ai-build release 2.1.1`.
 
 👉 More - [how to build your own version](doc/en/BUILD.md).
 
@@ -94,6 +94,8 @@ In a project, without a work by the flow:
 4. Check more often whether the tests catch errors: not only at the end of the work but after every plan - a few errors
    in a copy of the code and only the tests of that plan, so that it is fast. Now weak tests are seen only at the last
    step.
+5. Separate security tests - only for the backend for now, hard and deep, only security. Still deciding how: build them
+   into the current flow or make a separate one.
 
 ## 📄 License
 

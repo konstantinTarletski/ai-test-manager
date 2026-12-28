@@ -1,0 +1,3 @@
+# Ruff for the scripts of tools/: ruff check tools && ruff format tools
+line-length = 120
+target-version = "py311"

@@ -1,5 +1,7 @@
 # 📊 E2e tests: how it was tested and what came out
 
+English | [Русский](../../ru/e2e-tests-results-v2.0/README.md)
+
 > 🏁 **In short: it was worth it.** On a project without e2e tests AI, working by the rules, went through all steps in one
 > evening: 4 of 4 main paths through the screens are checked from start to end, the test quality is 7.1 of 10, a real
 > backend bug was found. Improvements after the measurement, at the human's request, raised the quality to 8.1 and found

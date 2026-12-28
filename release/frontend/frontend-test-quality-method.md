@@ -1,4 +1,4 @@
-<!-- file version 2.1.0 -->
+<!-- file version 2.1.1 -->
 # 🧪 Frontend tests - quality analysis: method
 
 Coverage shows which code the tests run, but does not say whether the tests are good. This analysis answers three
@@ -72,8 +72,8 @@ finding elements by role and text against CSS, inner fields of components, real 
   the place of the error (the `from` text) is the same. At the point "with rules" - also a new list: the flow,
   "4. Checking quality".
 - **Which mutants:** a boundary (`>` -> `>=`), a reversed display or availability condition, a dropped field or access
-  check, a wrong field in a request to the backend, a dropped filter. A mutant must build: the script does not tell a
-  TypeScript build error from a failed test. Mutants also in the screen markup (template, JSX), not only in the
+  check, a wrong field in a request to the backend, a dropped filter. A mutant must build: `NOT MEASURED` in the
+  output of the script - fix the mutant and run it again. Mutants also in the screen markup (template, JSX), not only in the
   logic; some drawn at random: by a script from the code, with a fixed seed.
 - **Where to write it:** into the config `tools/mutation-check/<repo>.json` in the place where you keep the project
   documentation: the test command, the folder with the results - JUnit XML or the Jest report in JSON (**example:**

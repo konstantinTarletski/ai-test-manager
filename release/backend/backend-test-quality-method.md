@@ -1,4 +1,4 @@
-<!-- file version 2.1.0 -->
+<!-- file version 2.1.1 -->
 # 🧪 Backend tests - quality analysis: method
 
 Coverage shows which code the tests run, but does not say whether the tests are good. This analysis answers three
@@ -72,7 +72,8 @@ and Gradle; for another project fix the patterns at the start of the file.
   enough that the place of the error (the `from` text) is the same. At the point "with rules" - also a new list: the
   flow, "4. Checking quality".
 - **Which mutants:** a boundary (`>` -> `>=`), a sign (`subtract` -> `add`), a reversed condition, a dropped access
-  check, a dropped term or filter. A mutant must compile.
+  check, a dropped term or filter. A mutant must compile: `NOT MEASURED` in the
+  output of the script - fix the mutant and run it again.
 - **Where to write it:** into the config `tools/mutation-check/<repo>.json` in the place where you keep the project
   documentation: the commands of the test suites and the list of mutants (`id`, `file`, `from` - the exact text,
   `to`, `what`).

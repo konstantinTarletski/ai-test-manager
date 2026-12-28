@@ -1,5 +1,7 @@
 # 🔄 Что делает кит и какие документы ведёт
 
+[English](../en/DESCRIBE_FLOW.md) | Русский
+
 AI работает по flow своего вида — `docs/<вид>/<вид>-test-flow.md` ([по папкам](PROJECT-STRUCTURE.md#по-папкам)) или
 `docs/<вид>-test-flow.md` ([плоско](PROJECT-STRUCTURE.md#плоско)): шаги по порядку, на каждом — свои документы.
 Документы AI ведёт сам. Как поставить и запустить — [HOW-TO-RUN-KIT.md](HOW-TO-RUN-KIT.md).

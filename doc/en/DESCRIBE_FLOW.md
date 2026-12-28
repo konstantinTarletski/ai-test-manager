@@ -1,5 +1,7 @@
 # 🔄 What the kit does and which documents it keeps
 
+English | [Русский](../ru/DESCRIBE_FLOW.md)
+
 AI works by the flow of its kind - `docs/<kind>/<kind>-test-flow.md` ([by folders](PROJECT-STRUCTURE.md#by-folders)) or
 `docs/<kind>-test-flow.md` ([flat](PROJECT-STRUCTURE.md#flat)): steps in order, each with its own documents.
 AI keeps the documents itself. How to install and run it - [HOW-TO-RUN-KIT.md](HOW-TO-RUN-KIT.md).

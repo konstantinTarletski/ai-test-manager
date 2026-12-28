@@ -1,5 +1,7 @@
 # 🤖 Мнения сессий AI
 
+[English](../../en/backend-tests-results-v1.0/ai-sessions.md) | Русский
+
 ← [Как проверяли и что получилось](README.md)
 
 ## 🤖 Мнение первой сессии AI

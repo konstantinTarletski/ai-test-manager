@@ -110,7 +110,12 @@ def kind_files(source_name, kind, variables):
     for path in sorted(build.rglob("*")):
         name = path.relative_to(build).as_posix()
         parts = name.split("/")
-        shared = name in rel.get("common", []) or parts[0] == "skills" and len(parts) > 2 and parts[1] in rel.get("skills", [])
+        shared = (
+            name in rel.get("common", [])
+            or parts[0] == "skills"
+            and len(parts) > 2
+            and parts[1] in rel.get("skills", [])
+        )
         if path.is_file() and shared:
             files[("docs", name)] = path
         elif path.is_file() and len(parts) == 1 and name.startswith(f"{kind}-"):
@@ -155,8 +160,12 @@ def layout_options(places, kinds):
 def kind_entries(base, kind, kit_names):
     """The entries of a flat kind right in <docs>: its kit files and its documents - main file, quality, works,
     issues; other files of the project are not touched."""
-    patterns = [rf"{kind}-testing\.md", rf"{kind}-testing-quality-.+\.md", rf"{kind}-work-\d+-.+",
-                rf"project-issues-{kind}\.md"]
+    patterns = [
+        rf"{kind}-testing\.md",
+        rf"{kind}-testing-quality-.+\.md",
+        rf"{kind}-work-\d+-.+",
+        rf"project-issues-{kind}\.md",
+    ]
     return sorted(p for p in base.iterdir() if p.name in kit_names or any(re.fullmatch(x, p.name) for x in patterns))
 
 
@@ -198,9 +207,10 @@ def new_place(path, moves):
 def fixed_links(text, old_file, new_file, moves):
     """The text with the relative links fixed for the moves: each link is resolved from the old place of the file;
     a link that still leads to the same place is kept as it is."""
+
     def fix(match):
         target = match[2]
-        if re.match(r"[a-z][a-z0-9+.-]*:|#|/", target, re.I):
+        if re.match(r"[a-z][a-z0-9+.-]*:|#|/", target, re.IGNORECASE):
             return match[0]
         rel, hash_, anchor = target.partition("#")
         old_target = Path(os.path.normpath(old_file.parent / rel))
@@ -213,6 +223,7 @@ def fixed_links(text, old_file, new_file, moves):
         if rel.endswith("/") and not new_rel.endswith("/"):
             new_rel += "/"
         return f"{match[1]}{new_rel}{hash_}{anchor}{match[3]}"
+
     return LINK.sub(fix, text)
 
 
@@ -278,13 +289,16 @@ def make_link(link, target, way):
     link.parent.mkdir(parents=True, exist_ok=True)
     if way == "junction":
         import _winapi
+
         _winapi.CreateJunction(str(target), str(link))
     elif way == "wsl-junction":
+
         def win(path):
             done = subprocess.run(["wslpath", "-w", str(path)], capture_output=True, text=True, check=True)
             return done.stdout.strip()
-        done = subprocess.run(["cmd.exe", "/c", "mklink", "/J", win(link), win(target)], cwd=link.parent,
-                              capture_output=True, text=True)
+
+        command = ["cmd.exe", "/c", "mklink", "/J", win(link), win(target)]
+        done = subprocess.run(command, cwd=link.parent, capture_output=True, text=True, check=False)
         if done.returncode:
             fail(f"mklink /J {link}: {done.stdout.strip()} {done.stderr.strip()}")
     else:
@@ -300,7 +314,11 @@ def remove_link(link):
 
 
 def kit_skills(files):
-    return {rel.split("/")[1] for where, rel in files if where == "docs" and rel.startswith("skills/") and rel.count("/") > 1}
+    return {
+        rel.split("/")[1]
+        for where, rel in files
+        if where == "docs" and rel.startswith("skills/") and rel.count("/") > 1
+    }
 
 
 def link_plan(project, docs, files, windows_drive):
@@ -319,8 +337,11 @@ def link_plan(project, docs, files, windows_drive):
         plan.append((link, target, state))
     folder = project / ".claude" / "skills"
     for link in sorted(folder.iterdir()) if folder.is_dir() else []:
-        if link.name not in skills and is_link(link) and same_place(
-                os.path.dirname(os.path.realpath(link)), project / docs / "skills", windows_drive):
+        if (
+            link.name not in skills
+            and is_link(link)
+            and same_place(os.path.dirname(os.path.realpath(link)), project / docs / "skills", windows_drive)
+        ):
             plan.append((link, None, "old"))
     return plan
 
@@ -340,7 +361,7 @@ def filled(path, values, kind=None, flat=False):
     file (kind given) - its links to the common files: laid flat - without ../, in the folder of its kind - with it
     (release/ has it already, build/ does not: all files are in one folder there)."""
     text = path.read_text(encoding="utf-8").replace("\r\n", "\n")
-    text = re.sub(BUILD_MARK, "", re.sub(rf"^[ \t]*{BUILD_MARK}[ \t]*\n", "", text, flags=re.M))
+    text = re.sub(BUILD_MARK, "", re.sub(rf"^[ \t]*{BUILD_MARK}[ \t]*\n", "", text, flags=re.MULTILINE))
     text = SET_MARK.sub(lambda m: f"<!-- SET: {m[1]} -->{values[m[1]]}<!-- /SET -->", text)
     if not kind:
         return text
@@ -348,8 +369,9 @@ def filled(path, values, kind=None, flat=False):
         return text.replace("](../", "](")
 
     def fix(link):
-        own = re.match(rf"{re.escape(kind)}-|\.\./|#|/|[a-z][a-z0-9+.-]*:", link[2], re.I)
+        own = re.match(rf"{re.escape(kind)}-|\.\./|#|/|[a-z][a-z0-9+.-]*:", link[2], re.IGNORECASE)
         return link[0] if own else f"{link[1]}../{link[2]}{link[3]}"
+
     return LINK.sub(fix, text)
 
 
@@ -360,8 +382,11 @@ def main():
     layout_given = next((a.split("=", 1)[1] for a in args if a.startswith("--layout=")), None)
     given = dict(a.split("=", 1) for a in args if "=" in a and not a.startswith("--"))
     places = [a for a in args if "=" not in a and not a.startswith("--")]
-    unknown = [a for a in args if a.startswith("--") and a != "--write"
-               and not a.startswith("--from=") and not a.startswith("--layout=")]
+    unknown = [
+        a
+        for a in args
+        if a.startswith("--") and a != "--write" and not a.startswith("--from=") and not a.startswith("--layout=")
+    ]
     if len(places) < 2 or unknown or source_name not in ("release", "build") or layout_given not in (None, *LAYOUTS):
         sys.exit(__doc__)
 
@@ -383,6 +408,7 @@ def main():
     for key in given:
         if key not in defaults:
             fail(f"unknown key {key}; keys: {', '.join(defaults)}")
+
     def carries_gaps(path):
         return path.is_file() and "<!-- SET: docs -->" in path.read_text(encoding="utf-8")
 
@@ -394,6 +420,10 @@ def main():
         docs = found[0].parent.name if found else defaults["docs"]
     own = project / docs / SETTINGS
     project_values = gap_values(own) if carries_gaps(own) else {}
+    for key in sorted(set(project_values) - set(defaults)):
+        print(
+            f"warning   {key} = {project_values[key]} of {own.relative_to(project)} is not in the kit any more - lost"
+        )
     project_values = {key: value for key, value in project_values.items() if key in defaults}
 
     def of_kinds(key):
@@ -411,9 +441,11 @@ def main():
 
     print(f"kit       {KIT / source_name}, kinds: {', '.join(kinds)}")
     number = re.compile(r"file version (\d[\w.-]*?)(?: -->|\s|$)")
+
     def release_number(path):
         found = number.search(path.read_text(encoding="utf-8")[:3000]) if path.exists() else None
         return found[1] if found else "none"
+
     print(f"release   project {release_number(own)} -> new {release_number(settings)}")
     print(f"project   {project}")
     print(f"settings  {'from ' + str(own.relative_to(project)) if project_values else 'new, kit defaults'}")
@@ -444,6 +476,7 @@ def main():
         else:
             print(f"now:      no test rules in {docs}/" + ("" if base.is_dir() else f" (no {docs}/ folder yet)"))
         moving = [k for k, p in installed.items() if p == "flat"]
+
         def note(way):
             one = len(moving) == 1
             if way == "kinds" and moving:
@@ -451,6 +484,7 @@ def main():
             if way == "flat" and moving:
                 return f" ({', '.join(moving)} {'stays' if one else 'stay'} as {'it is' if one else 'they are'})"
             return ""
+
         for title, way in (("recommended", recommended), ("or", other)):
             print(f"{title} - {'flat' if way == 'flat' else 'kind folders'}{note(way)}:")
             print("\n".join(tree(docs, after, lambda k, way=way: way, works_now, new_kinds)))
@@ -458,8 +492,10 @@ def main():
     else:
         print(f"layout    {layout}")
 
-    kit_names = {k: {rel.split("/", 1)[1] for (where, rel) in kind_files(source_name, k, variables)
-                     if rel.startswith(f"{k}/")} for k in flat_kinds}
+    kit_names = {
+        k: {rel.split("/", 1)[1] for (where, rel) in kind_files(source_name, k, variables) if rel.startswith(f"{k}/")}
+        for k in flat_kinds
+    }
     moves = {e: base / k / e.name for k in flat_kinds for e in kind_entries(base, k, kit_names[k])}
     taken = [new for new in moves.values() if new.exists()]
     if taken:
@@ -518,9 +554,13 @@ def main():
     print(f"skill links in .claude/skills/ ({way}):")
     for link, target, state in link_plan(project, docs, files, way != "symlink"):
         rel = link.relative_to(project).as_posix()
-        note = {"new": "new", "same": "same", "relink": "relink (points elsewhere now)",
-                "own": "own folder - left alone, not linked",
-                "old": "old - no such skill in the kit, the link is removed"}[state]
+        note = {
+            "new": "new",
+            "same": "same",
+            "relink": "relink (points elsewhere now)",
+            "own": "own folder - left alone, not linked",
+            "old": "old - no such skill in the kit, the link is removed",
+        }[state]
         print(f"  {rel:40} {note}")
         if write and state in ("new", "relink", "old"):
             if state in ("relink", "old"):

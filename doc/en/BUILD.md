@@ -1,5 +1,7 @@
 # 🏗️ Your own version of the kit: how it is built
 
+English | [Русский](../ru/BUILD.md)
+
 For those who change the kit to suit themselves. Not required: the finished kit is enough. Your own version - if you need
 your own rules, your own order of work or your own test kind. To install the finished kit -
 [HOW-TO-RUN-KIT.md](HOW-TO-RUN-KIT.md).
@@ -8,7 +10,7 @@ your own rules, your own order of work or your own test kind. To install the fin
 
 1. **You edit `src/`** - the rules, the flow, the quality method, the skills.
 2. **You build** - `/ai-build compile` → `build/`. You read `build/`: only what was needed has changed.
-3. **You release** - `/ai-build release`: the kit in English into `release/` and the documents.
+3. **You release** - `/ai-build release 2.1.1`: the kit in English into `release/` and the documents.
 4. **You try it** on an empty project - `/tests-install ~/code/XXX backend`.
 
 The whole way - from the sources to a project:
@@ -88,13 +90,13 @@ All commands - in Claude Code opened in the kit folder.
 git diff --stat build/
 mkdir /tmp/try-project
 python3 -I tools/tests-install.py /tmp/try-project backend --from=build
-/ai-build release
+/ai-build release 2.1.1
 ```
 
 - `git diff --stat build/` - only what was needed has changed.
 - A trial install into an empty folder: `--from=build` takes the Russian `build/`, without `--write` it only shows what it
   would install; with `--write` it installs, you can open and read it.
-- `/ai-build release` translates what has changed, checks the gaps and puts the build number: `changed`, `mark`, `pack`,
+- `/ai-build release 2.1.1` translates what has changed, checks the gaps and puts the number: `changed`, `mark`, `pack`,
   `gaps`, `stamp` - below, "Release".
 - Then - a real project: `/tests-install ~/code/my-project backend`, and a session in it - "Write the tests by ...".
 
@@ -186,9 +188,10 @@ In `release/` the files of the kinds go into the kind folders, the rest - at the
 ## Release: build → release
 
 A skill, three commands:
-- `/ai-build release` - the kit and the documents;
-- `/ai-build release code` - only the kit;
-- `/ai-build release doc` - only the documents: `doc/ru/` → `doc/en/`, `README.ru.md` → `README.md`.
+- `/ai-build release 2.1.1` - everything: `release code 2.1.1`, then `release doc`;
+- `/ai-build release code 2.1.1` - only the kit;
+- `/ai-build release doc` - only the documents: `doc/ru/` → `doc/en/`, `README.ru.md` → `README.md`; under the title of
+  each one - a link to its translation.
 
 Inside it runs the commands below.
 
@@ -218,11 +221,12 @@ Inside it runs the commands below.
   was translated from.
 
 ```text
+python3 -I tools/ai-build.py version 2.1.1  ← is the number in order?
 python3 -I tools/ai-build.py changed [code|doc]  ← what has changed and waits for translation: kit, documents or all
-python3 -I tools/ai-build.py mark <source>       ← translated → remember it
+python3 -I tools/ai-build.py mark <source>       ← translated → remember it; for documents - links to each other
 python3 -I tools/ai-build.py pack           ← the scripts - into release/tools/
 python3 -I tools/ai-build.py gaps           ← the gaps in the English text are the same as in the Russian one
-python3 -I tools/ai-build.py stamp          ← the build number into all files
+python3 -I tools/ai-build.py stamp 2.1.1    ← the number into all files
 ```
 
 
@@ -233,10 +237,12 @@ python3 -I tools/ai-build.py stamp          ← the build number into all files
   - in scripts - `# file version 2.1.0`;
   - the word "kit" is not in the project's files;
   - the same number - in `VERSION` in the root of the repository and in `.claude-plugin/plugin.json`.
-- An intermediate build - `2.1.0-dev.<N>`: `stamp`, `N` grows by 1 with every build.
-- The real release - just `2.1.0`: `stamp --release`. It is always newer than its builds.
-- The tag `v2.1.0` on the release commit is set by the human.
-- `2.1.0` is the version from `src/vars.toml`, always three numbers. After a release the next build needs a new version.
+- The human names the number, always three numbers.
+- In order - the next one after the last release: after `2.1.0` it is `2.1.1`, `2.2.0` or `3.0.0`. Another one - the
+  script warns.
+- An intermediate build - `2.1.1-dev`: the script itself puts `2.1.1-dev.<N>`, `N` grows by 1 with every build. The
+  release is always newer than its builds.
+- The tag `v2.1.1` on the release commit is set by the human.
 
 ## Gaps - the project's values
 
@@ -261,4 +267,6 @@ How to write a script in `tools/` that is installed into projects - the skill `/
 short:
 - it works on any project;
 - only the standard library of Python;
-- everything that differs between projects - by a parameter or a settings file.
+- everything that differs between projects - by a parameter or a settings file;
+- it is not silent: something is not counted - `WARNING`, it cannot count - `ERROR`; AI sees it and fixes it;
+- the check of the code - `ruff check tools && ruff format tools`.

@@ -1,5 +1,7 @@
 # 📊 Frontend tests: how it was tested and what came out
 
+English | [Русский](../../ru/frontend-tests-results-v2.0/README.md)
+
 > 🏁 **In short: it was worth it.** On three projects AI, working by the rules, brought the coverage to 93-99% in an
 > evening or a day, the test quality to 8 of 10 (it was 3-4), and found about 90 issues in the application.
 

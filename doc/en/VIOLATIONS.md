@@ -1,5 +1,7 @@
 # ⚠️ Rule violations: how AI finds them
 
+English | [Русский](../ru/VIOLATIONS.md)
+
 AI checks the existing tests against every item of the rules of its kind - `<kind>-test-rules.md` - and writes a report:
 what does not follow the rules, where, whether it can be fixed and how long it takes.
 

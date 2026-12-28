@@ -1,5 +1,7 @@
 # 📊 What came out: the reports
 
+English | [Русский](../ru/tests-results.md)
+
 How the kit worked on real projects - by test kind, a report per version.
 
 We measure test quality the same way everywhere - [16 criteria, errors in the code, past bugs](QUALITY.md).

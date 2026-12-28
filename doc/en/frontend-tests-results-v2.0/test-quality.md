@@ -1,5 +1,7 @@
 # 🧪 Test quality
 
+English | [Русский](../../ru/frontend-tests-results-v2.0/test-quality.md)
+
 ← [How it was tested and what came out](README.md)
 
 Coverage grew on all three projects - in short in [README.md](README.md), by session - in

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# file version 2.1.0
+# file version 2.1.1
 """Test documents with a date in the name (plans, violations reports, quality) and work folders: names, renames
 and totals, the same way in every project.
 
@@ -44,22 +44,35 @@ Tables: the columns are found by the header, Russian or English: Время / Ti
 Шаг / Step. The first column is done ([x]), the second the row number: 1, 2 are counted, 1.1 is a sub row.
 The total row has the first two columns empty and a bold label (**Итого**, **Total**).
 Use single quotes around --title and --note: backticks in double quotes are run by the shell.
+WARNING in stderr - something in the document is not read and not counted: fix the document (or this script), run again.
 """
+
 import datetime
 import os
 import re
 import sys
+from pathlib import Path
 
 CLOSED = ("success", "invalid")
 # The file version of this script (its line "# file version <number>" under the first line); a new document gets it
 # as its first line. Run from the kit sources (no such line) - no mark.
-VERSION = next(iter(re.findall(r"^# file version (\S+)$", open(__file__, encoding="utf-8").read(3000), re.M)), "")
+HEADER = Path(__file__).read_text(encoding="utf-8")[:3000]
+VERSION = next(iter(re.findall(r"^# file version (\S+)$", HEADER, re.MULTILINE)), "")
 HEAD = {"time": ("время", "time"), "tests": ("тесты", "tests"), "files": ("файлов", "files"), "step": ("шаг", "step")}
 
 
 def fail(msg):
-    print(msg, file=sys.stderr)
+    print("ERROR", msg, file=sys.stderr)
     sys.exit(1)
+
+
+def warn(msg):
+    print("WARNING", msg, file=sys.stderr)
+
+
+def check_folder(folder):
+    if not os.path.isdir(folder or "."):
+        warn(f"no folder {folder} - is the path right?")
 
 
 def parse(argv):
@@ -74,11 +87,11 @@ def parse(argv):
 
 
 def read(path):
-    return open(path, "rb").read().decode("utf-8")
+    return Path(path).read_bytes().decode("utf-8")
 
 
 def write(path, text):
-    open(path, "wb").write(text.encode("utf-8"))
+    Path(path).write_bytes(text.encode("utf-8"))
 
 
 def docs(base):
@@ -114,10 +127,12 @@ def today(opt):
 
 
 def cmd_name(pos, opt):
+    check_folder(os.path.dirname(pos[0]))
     print(next_name(pos[0], today(opt))[0])
 
 
 def cmd_active(pos, opt):
+    check_folder(os.path.dirname(pos[0]))
     found = active(pos[0])
     for p in found:
         print(p)
@@ -173,6 +188,9 @@ def cmd_close(pos, opt):
     state = opt.get("as", [""])[-1]
     if state not in CLOSED:
         fail("--as=success or --as=invalid is needed")
+    for d in opt.get("links", []):
+        if not os.path.isdir(d):
+            fail(f"--links: no folder {d}; nothing is renamed")
     if os.path.isdir(path):
         return close_folder(path, state, opt)
     folder, name = os.path.split(path)
@@ -192,7 +210,7 @@ def cmd_close(pos, opt):
         add = ["", note] if i >= 0 else [note, ""]
         if i >= 0 and i + 1 < len(lines) and lines[i + 1].strip():
             add.append("")
-        lines[i + 1:i + 1] = add
+        lines[i + 1 : i + 1] = add
         text = nl.join(lines)
     write(path, text)
     os.replace(path, new_path)
@@ -241,6 +259,7 @@ def cmd_work_new(pos, opt):
 
 
 def cmd_work_active(pos, opt):
+    check_folder(pos[0])
     found = [p for _, state, p in works(pos[0], pos[1]) if not state]
     for p in found:
         print(p)
@@ -249,9 +268,13 @@ def cmd_work_active(pos, opt):
 
 
 def cmd_keep(pos, opt):
-    base, n = pos[0], int(pos[1])
+    base, n = pos[0], int(pos[1]) if pos[1].isdigit() else 0
+    if n < 1:
+        fail(f"how many to keep: a number from 1, not {pos[1]}")
     all_docs = docs(base)
-    for _, _, _, p in all_docs[:max(0, len(all_docs) - n)]:
+    if not all_docs:
+        warn(f"no documents {base}-<date>.md - is the path right?")
+    for _, _, _, p in all_docs[: max(0, len(all_docs) - n)]:
         os.remove(p)
         print("deleted:", p)
 
@@ -299,6 +322,10 @@ def triple(s):
     return None
 
 
+def empty(s):
+    return s.strip() in ("", "-", "—")
+
+
 def is_total(c):
     return len(c) > 2 and not c[0] and not c[1] and any(re.fullmatch(r"\*\*.+\*\*", x) for x in c)
 
@@ -312,11 +339,12 @@ def cmd_total(pos, opt):
     text = read(path)
     nl = "\r\n" if "\r\n" in text else "\n"
     lines = text.split(nl)
-    changed = False
+    changed = found = False
     for head, rows in list(tables(lines)):
         t = col(head, "time")
         if t is None:
             continue
+        found = True
         ts, fs = col(head, "tests"), col(head, "files")
         dash = "—" if any("—" in lines[r] for r in rows) else "-"
         est = act = None
@@ -332,6 +360,14 @@ def cmd_total(pos, opt):
             parts = c[t].split("/") if t < len(c) else [""]
             e = num(parts[0])
             a = num(parts[1]) if len(parts) > 1 else None
+            if len(c) != len(head):
+                warn(f"row {c[1]}: {len(c)} cells, the header has {len(head)}")
+            if any(num(x) is None and not empty(x) for x in parts):
+                warn(f"row {c[1]}: time not read: {c[t]}")
+            if ts is not None and ts < len(c) and not triple(c[ts]) and not all(empty(x) for x in c[ts].split("/")):
+                warn(f"row {c[1]}: tests not read, new / changed / deleted is needed: {c[ts]}")
+            if fs is not None and fs < len(c) and num(c[fs]) is None and not empty(c[fs]):
+                warn(f"row {c[1]}: files not read: {c[fs]}")
             if e is not None:
                 est = (est or 0) + e
             if a is not None:
@@ -367,12 +403,16 @@ def cmd_total(pos, opt):
             lines[total_row] = row
             changed = True
         print(row)
+    if not found:
+        fail(f"no table with a time column in {path}")
     if changed:
         write(path, nl.join(lines))
 
 
 def cmd_steps(pos, opt):
     sums = {}
+    if not docs(pos[0]):
+        fail(f"no documents {pos[0]}-<date>.md")
     for _, _, _, path in docs(pos[0]):
         lines = read(path).replace("\r\n", "\n").split("\n")
         found = False
@@ -389,8 +429,10 @@ def cmd_steps(pos, opt):
                 if v:
                     step = c[s].strip() if s < len(c) and c[s].strip() not in ("", "-", "—") else "—"
                     sums[step] = [x + y for x, y in zip(sums.get(step, [0, 0, 0]), v)]
+                elif not all(empty(x) for x in c[ts].split("/")):
+                    warn(f"{path}, row {c[1]}: tests not read: {c[ts]}")
         if not found:
-            print("no step or tests column:", path, file=sys.stderr)
+            warn(f"no step or tests column: {path}")
     order = sorted(sums, key=lambda k: (not k.isdigit(), int(k) if k.isdigit() else 0, k))
     print("step\tnew / changed / deleted")
     for k in order:
@@ -400,12 +442,25 @@ def cmd_steps(pos, opt):
 
 
 LEVELS = ["critical", "high", "medium", "low"]
-FIELDS = {"crit": ("Критичность", "Criticality"), "risk": ("Риск", "Risk"), "hours": ("Правка с AI, ч", "Fix with AI, h"),
-          "question": ("Вопрос", "Question"), "confirmed": ("Подтверждено", "Confirmed by")}
-ISSUE_HEAD = {"ru": (["Критичность", "Проблем", "С вопросом", "Правка с AI, ч"],
-                     ["Проблема", "Критичность", "Риск", "Правка с AI, ч", "Вопрос", "Подтверждено"], "**Итого**"),
-              "en": (["Criticality", "Issues", "With a question", "Fix with AI, h"],
-                     ["Issue", "Criticality", "Risk", "Fix with AI, h", "Question", "Confirmed by"], "**Total**")}
+FIELDS = {
+    "crit": ("Критичность", "Criticality"),
+    "risk": ("Риск", "Risk"),
+    "hours": ("Правка с AI, ч", "Fix with AI, h"),
+    "question": ("Вопрос", "Question"),
+    "confirmed": ("Подтверждено", "Confirmed by"),
+}
+ISSUE_HEAD = {
+    "ru": (
+        ["Критичность", "Проблем", "С вопросом", "Правка с AI, ч"],
+        ["Проблема", "Критичность", "Риск", "Правка с AI, ч", "Вопрос", "Подтверждено"],
+        "**Итого**",
+    ),
+    "en": (
+        ["Criticality", "Issues", "With a question", "Fix with AI, h"],
+        ["Issue", "Criticality", "Risk", "Fix with AI, h", "Question", "Confirmed by"],
+        "**Total**",
+    ),
+}
 
 
 def fields(block):
@@ -447,7 +502,7 @@ def cmd_issues(pos, opt):
     lines = text.split(nl)
     start = next((i for i, line in enumerate(lines) if re.fullmatch(r"## (Открытые|Open)\s*", line)), None)
     if start is None:
-        fail("no section \"## Открытые\" / \"## Open\"")
+        fail('no section "## Открытые" / "## Open"')
     end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("## ")), len(lines))
     first = next((i for i in range(start + 1, end) if lines[i].startswith("### ")), None)
     if first is None:
@@ -466,9 +521,18 @@ def cmd_issues(pos, opt):
     info = [fields(b) for b in blocks]
     for b, f in zip(blocks, info):
         if f.get("crit", "").split(" ")[0].lower() not in LEVELS:
-            print("no criticality:", b[0][4:], file=sys.stderr)
-    rank = lambda k: LEVELS.index(info[k].get("crit", "").split(" ")[0].lower()) \
-        if info[k].get("crit", "").split(" ")[0].lower() in LEVELS else len(LEVELS)
+            warn(f"no criticality ({', '.join(LEVELS)}): {b[0][4:]}")
+        if (
+            not empty(f.get("hours", ""))
+            and f["hours"].strip() != "?"
+            and num(f["hours"].split(" ")[0].rstrip(";,")) is None
+        ):
+            warn(f"hours not read: {b[0][4:]}: {f['hours']}")
+    rank = lambda k: (
+        LEVELS.index(info[k].get("crit", "").split(" ")[0].lower())
+        if info[k].get("crit", "").split(" ")[0].lower() in LEVELS
+        else len(LEVELS)
+    )
     order = sorted(range(len(blocks)), key=rank)
     lang = "ru" if any(re.search(r"\*\*(Критичность|Риск|Вопрос):", "\n".join(b)) for b in blocks) else "en"
     head_sum, head_list, total_label = ISSUE_HEAD[lang]
@@ -496,9 +560,20 @@ def cmd_issues(pos, opt):
             s[3] += 1
         else:
             s[2] += h
-        rows.append("| " + " | ".join([f"[{cell(title)}](#{titles.get(title, '')})", level, cell(f.get("risk")) or "—",
-                                       fmt(h) if h is not None else "?", cell(q) or "—",
-                                       cell(f.get("confirmed")) or "—"]) + " |")
+        rows.append(
+            "| "
+            + " | ".join(
+                [
+                    f"[{cell(title)}](#{titles.get(title, '')})",
+                    level,
+                    cell(f.get("risk")) or "—",
+                    fmt(h) if h is not None else "?",
+                    cell(q) or "—",
+                    cell(f.get("confirmed")) or "—",
+                ]
+            )
+            + " |"
+        )
 
     def hours(s):
         return fmt(s[2]) + (f" + {s[3]} ?" if s[3] else "")
@@ -511,14 +586,25 @@ def cmd_issues(pos, opt):
     t = [sum(s[i] for s in sums.values()) for i in range(4)]
     table.append(f"| {total_label} | **{t[0]}** | **{t[1]}** | **{hours(t)}** |")
     table += ["", "| " + " | ".join(head_list) + " |", "|" + "---|" * len(head_list)] + rows
-    lines[start + 1:first] = [""] + table + [""]
+    lines[start + 1 : first] = [""] + table + [""]
     write(path, nl.join(lines))
     print("\n".join(table))
 
 
-COMMANDS = {"name": (cmd_name, 1), "active": (cmd_active, 1), "new": (cmd_new, 1), "close": (cmd_close, 1),
-            "keep": (cmd_keep, 2), "total": (cmd_total, 1), "steps": (cmd_steps, 1), "issues": (cmd_issues, 1),
-            "work-new": (cmd_work_new, 2), "work-active": (cmd_work_active, 2)}
+COMMANDS = {
+    "name": (cmd_name, 1),
+    "active": (cmd_active, 1),
+    "new": (cmd_new, 1),
+    "close": (cmd_close, 1),
+    "keep": (cmd_keep, 2),
+    "total": (cmd_total, 1),
+    "steps": (cmd_steps, 1),
+    "issues": (cmd_issues, 1),
+    "work-new": (cmd_work_new, 2),
+    "work-active": (cmd_work_active, 2),
+}
+
+OPTIONS = {"name": {"date"}, "new": {"title", "date"}, "close": {"as", "note", "links"}, "work-new": {"date"}}
 
 if __name__ == "__main__":
     if len(sys.argv) < 2 or sys.argv[1] not in COMMANDS:
@@ -529,4 +615,7 @@ if __name__ == "__main__":
     if len(pos) < need:
         print(__doc__)
         sys.exit(2)
+    unknown = sorted(set(opt) - OPTIONS.get(sys.argv[1], set()))
+    if unknown or len(pos) > need:
+        fail("not understood: " + ", ".join([f"--{k}" for k in unknown] + pos[need:]) + "; options are --key=value")
     fn(pos, opt)

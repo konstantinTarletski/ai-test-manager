@@ -1,5 +1,7 @@
 # 🧪 How we measure test quality
 
+English | [Русский](../ru/QUALITY.md)
+
 Coverage shows which code the tests run, but does not say whether the tests are good. The quality measurement answers
 three questions: did the tests get better, was the work worth it and what to do next.
 

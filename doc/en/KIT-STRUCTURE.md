@@ -1,5 +1,7 @@
 # 📁 Structure of the kit repository: what is where
 
+English | [Русский](../ru/KIT-STRUCTURE.md)
+
 Only where which folders and files are.
 
 | Folder, file | What is there |
@@ -23,6 +25,7 @@ Only where which folders and files are.
  ai-test-manager/
  ├── README.ru.md                   the main page; README.md - its English translation
  ├── VERSION                        the release number (for example, 2.1.0)
+ ├── ruff.toml                      the settings of Ruff: the check of the scripts in tools/
  │
  ├── src/                           the sources of the rules in Russian - we edit only here
  │   ├── vars.toml                  values: coverage norms, document paths, what goes into which kind

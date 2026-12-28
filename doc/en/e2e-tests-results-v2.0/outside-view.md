@@ -1,5 +1,7 @@
 # 🔍 From the outside: a new session
 
+English | [Русский](../../ru/e2e-tests-results-v2.0/outside-view.md)
+
 ← [How it was tested and what came out](README.md)
 
 > ✏️ **The full version, a draft.** Everything that may be useful is collected here, technical details included. Later we

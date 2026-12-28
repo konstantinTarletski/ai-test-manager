@@ -1,5 +1,7 @@
 # 🔍 From the outside: a new session
 
+English | [Русский](../../ru/backend-tests-results-v1.0/outside-view.md)
+
 ← [How it was tested and what came out](README.md)
 
 To check whether the rules work without us, a clean session worked on the second and third project - with no history,

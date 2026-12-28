@@ -33,11 +33,11 @@ Release translates three things, each source into its English file:
 pack copies the scripts of tools/ into release/tools/. The copies are never edited by hand.
 Every file of release/ carries the release number, the same in all of them: <!-- file version <number> --> on top (a
 skill - after its front matter), # file version <number> under the first line of a script; the word "kit" is never
-written into a project. An intermediate build is <version>-dev.<N>,
-the real release is <version> itself, so a release is always newer than its builds (2.1.0-dev.5 < 2.1.0). stamp puts
-the next build number into all files at the end of every build: version from [release] of vars.toml, N + 1 (a new
-version starts again from 1); stamp --release puts the version itself - after it the next build needs a new version;
-VERSION (in the root of the repository) and .claude-plugin/plugin.json hold the same number.
+written into a project. The number is always three numbers (2.1.0), the human gives it; VERSION (in the root of the
+repository) and .claude-plugin/plugin.json hold the same one. The next one in order after the last release (the last tag
+v<number>, no tags - VERSION): 2.1.1, 2.2.0 or 3.0.0 after 2.1.0. A build on the way to it - 2.1.1-dev: the script puts
+the next 2.1.1-dev.<N> itself, a new version starts from 1; the release is newer than its builds.
+Every document of doc/ and both README have the link to their translation under the title: mark puts it.
 build/hashes.json - for each source (path from the repository root) the hash of the text, without the marks, its
 English file was translated from: a source with another hash is translated again.
 
@@ -58,23 +58,30 @@ Usage (the repository root is the parent of tools/):
       code - only build/ (the kit), doc - only doc/ru/ and README.ru.md; none - both. Sources whose hash differs
       from hashes.json, with their English file: what to translate; removed sources; English documents in doc/en/
       with no Russian source; links of English files to Russian ones (doc/ru/, build/, README.ru.md) and of Russian
-      documents to English ones (doc/en/, release/, README.md); scripts in release/tools/ that differ from tools/ (run pack); build/ files with no
-      place in release ([release])
+      documents to English ones (doc/en/, release/, README.md); documents without the link to their translation;
+      scripts in release/tools/ that differ from tools/ (run pack); build/ files with no place in release ([release])
   python3 -I tools/ai-build.py mark <source>...
-      after translating: record the hash of each given source in hashes.json; a removed source - forget its hash
+      after translating: record the hash of each given source in hashes.json; a removed source - forget its hash;
+      a document - also the link to the translation under the title of both files
   python3 -I tools/ai-build.py pack
       copy the scripts of tools/ into release/tools/; list files in release/ that have no source
   python3 -I tools/ai-build.py gaps
       check that every English file, copies too, has the same SET marks, keys and values, as its build/ file
-  python3 -I tools/ai-build.py stamp [--release]
-      the last step of a build: the next number <version>-dev.<N> into every file of release/, into VERSION and
-      into .claude-plugin/plugin.json; --release - the version itself, for the real release
+  python3 -I tools/ai-build.py version <X.Y.Z>[-dev]
+      the first step of a release: is the number right - three numbers, the next one in order; not in order - WARNING
+      and exit code 1: ask the human
+  python3 -I tools/ai-build.py stamp <X.Y.Z>[-dev] [--anyway]
+      the last step of a release: the number into every file of release/, into VERSION and into
+      .claude-plugin/plugin.json; refused while something is not translated or packed, or the number is not in order
+      (--anyway - the human said yes to it)
 """
 
 import hashlib
 import json
+import os
 import re
 import shutil
+import subprocess
 import sys
 import tomllib
 from pathlib import Path
@@ -100,7 +107,7 @@ BLOCK_OPEN = re.compile(r"\{%(-?)\s*block\s+(\w+)((?:\s+\w+)*?)\s*(-?)%\}")
 BLOCK_CLOSE = re.compile(r"\{%(-?)\s*endblock(?:\s+\w+)?\s*(-?)%\}")
 VARIABLE = re.compile(r"\{\{(-?)\s*(.+?)\s*(-?)\}\}")
 MARK = r"<!-- (?:BUILD|FROM|/FROM)\b(?:(?!-->).)*-->"
-MARK_LINE = re.compile(rf"^[ \t]*{MARK}[ \t]*\n", re.M)
+MARK_LINE = re.compile(rf"^[ \t]*{MARK}[ \t]*\n", re.MULTILINE)
 MARK_INLINE = re.compile(MARK)
 
 # Variables the build counts itself: name -> where the value comes from (for the FROM mark).
@@ -110,13 +117,13 @@ COMPUTED = {"criteria": "число признаков — строк табли
 
 def computed():
     text = METHOD.read_text(encoding="utf-8") if METHOD.exists() else ""
-    return {"criteria": len(set(re.findall(r"^\| (\d+) \|", text, re.M)))}
+    return {"criteria": len(set(re.findall(r"^\| (\d+) \|", text, re.MULTILINE)))}
 
 
 class Loader(FileSystemLoader):
     def get_source(self, environment, template):
         source, filename, uptodate = super().get_source(environment, template)
-        source = VARIABLE.sub(lambda m: "{{%s from_var(%s, %r) %s}}" % (m[1], m[2], m[2], m[3]), source)
+        source = VARIABLE.sub(lambda m: f"{{{{{m[1]} from_var({m[2]}, {m[2]!r}) {m[3]}}}}}", source)
         if not Path(template).name.startswith("_"):
             source = BLOCK_OPEN.sub(r'{%\1 block \2\3 %}{% filter own("\2") \4%}', source)
             source = BLOCK_CLOSE.sub(r"{%\1 endfilter %}{% endblock \2%}", source)
@@ -163,7 +170,7 @@ def from_var(context, value, expression):
 
 
 CODE_SPAN = re.compile(r"`[^`\n]*`")
-CODE_FENCE = re.compile(r"^([ \t]*)```[^\n]*\n.*?^[ \t]*```[ \t]*$", re.M | re.S)
+CODE_FENCE = re.compile(r"^([ \t]*)```[^\n]*\n.*?^[ \t]*```[ \t]*$", re.MULTILINE | re.DOTALL)
 FROM_TEXT = re.compile(r"<!-- FROM ((?:(?!-->).)*) -->")
 SET_MARK = re.compile(r"<!-- SET: ([a-z][a-z0-9_.-]*) -->(.*?)<!-- /SET -->")  # not <key>, as text describes it
 
@@ -195,6 +202,7 @@ def marks_out_of_code(text):
         if not names:
             return code[0]
         return f"<!-- FROM {'; '.join(names)} -->{MARK_INLINE.sub('', code[0])}<!-- /FROM -->"
+
     return CODE_SPAN.sub(span, CODE_FENCE.sub(fence, text))
 
 
@@ -209,9 +217,11 @@ LINK_TARGET = re.compile(r"(\]\()([^()\n]+)(\))")
 def links_in_build(text, kind):
     """The links as they work in build/: no source marks inside a link target (they break the link); a kind file lies
     next to the common files there, not a folder below them as in release/ - its links to them lose ../."""
+
     def fix(link):
         target = MARK_INLINE.sub("", link[2])
         return link[1] + (target.removeprefix("../") if kind else target) + link[3]
+
     return LINK_TARGET.sub(fix, text)
 
 
@@ -224,8 +234,9 @@ def source_text(path):
         return text
 
     def fix(link):
-        own = re.match(rf"{re.escape(kind)}-|\.\./|#|/|[a-z][a-z0-9+.-]*:", link[2], re.I)
+        own = re.match(rf"{re.escape(kind)}-|\.\./|#|/|[a-z][a-z0-9+.-]*:", link[2], re.IGNORECASE)
         return link[0] if own else f"{link[1]}../{link[2]}{link[3]}"
+
     return LINK_TARGET.sub(fix, text)
 
 
@@ -349,7 +360,12 @@ def release_plan():
             continue
         if parts[0] == "skills" and len(parts) > 2 and parts[1] in rel.get("kit_skills", []):
             files[path] = [KIT_SKILLS / "/".join(parts[1:])]
-        elif parts[0] == "skills" and len(parts) > 2 and parts[1] in rel.get("skills", []) or name in rel.get("common", []):
+        elif (
+            parts[0] == "skills"
+            and len(parts) > 2
+            and parts[1] in rel.get("skills", [])
+            or name in rel.get("common", [])
+        ):
             files[path] = [RELEASE / name]
         elif len(parts) == 1 and name.split("-")[0] in kinds:
             files[path] = [RELEASE / name.split("-")[0] / name]  # in the project - <docs>/<kind>/
@@ -380,8 +396,7 @@ def copies():
 
 
 NUMBER = r"\d+(?:\.\d+)+(?:-dev\.\d+)?"  # 2.0, 2.0.1, 2.0.1-dev.3
-STAMP = re.compile(rf"^(?:<!-- file version {NUMBER} -->|# file version {NUMBER})\n", re.M)
-VERSION_NUMBER = re.compile(r"(\d+(?:\.\d+)+)(?:-dev\.(\d+))?")
+STAMP = re.compile(rf"^(?:<!-- file version {NUMBER} -->|# file version {NUMBER})\n", re.MULTILINE)
 
 
 def bare(path):
@@ -410,37 +425,31 @@ def is_code(path):
 LINK = re.compile(r"\]\(([^)\s#]+)(?:#[^)\s]*)?\)")
 
 
-def russian_links(english):
-    """Links of an English file that lead to a Russian one - doc/ru/, build/ or README.ru.md; the link of README.md
-    to README.ru.md (the other language) is fine. Folders are fine: a link to build/ shows the folder."""
-    text = re.sub(r"```.*?```", "", english.read_text(encoding="utf-8"), flags=re.S)
-    found = []
-    for target in LINK.findall(text):
-        if target.startswith(("http:", "https:", "mailto:")):
-            continue
-        path = (english.parent / target).resolve()
-        if path == README_RU and english == ROOT / "README.md":
-            continue
-        if path.suffix == ".md" and (path == README_RU or path.is_relative_to(DOC_RU) or path.is_relative_to(BUILD)):
-            found.append(target)
-    return found
+def links(path):
+    """(link, the path it leads to) of every link inside the repository; code blocks are skipped."""
+    text = re.sub(r"```.*?```", "", path.read_text(encoding="utf-8"), flags=re.DOTALL)
+    inside = [link for link in LINK.findall(text) if not link.startswith(("http:", "https:", "mailto:"))]
+    return [(link, (path.parent / link).resolve()) for link in inside]
 
 
-def english_links(russian):
-    """Links of a Russian document to an English one - doc/en/, release/, the kit's skills, README.md; the link of
-    README.ru.md to README.md (the other language) is fine. Folders are fine: a link to release/ shows the folder."""
-    text = re.sub(r"```.*?```", "", russian.read_text(encoding="utf-8"), flags=re.S)
-    english = [DOC_EN, RELEASE, ROOT / ".claude" / "skills"]
-    found = []
-    for target in LINK.findall(text):
-        if target.startswith(("http:", "https:", "mailto:")):
-            continue
-        path = (russian.parent / target).resolve()
-        if path == ROOT / "README.md" and russian == README_RU:
-            continue
-        if path.suffix == ".md" and (path == ROOT / "README.md" or any(path.is_relative_to(e) for e in english)):
-            found.append(target)
-    return found
+def foreign_links(path, translation, places):
+    """Links of a file to the .md files of the other language, which lie in places; the link of a document to its own
+    translation is fine. Folders are fine: a link to build/ shows the folder."""
+    return [
+        link
+        for link, to in links(path)
+        if to.suffix == ".md" and to != translation and any(to.is_relative_to(place) for place in places)
+    ]
+
+
+def russian_links(english, source):
+    """Links of an English file that lead to a Russian one - doc/ru/, build/ or README.ru.md."""
+    return foreign_links(english, None if is_code(source) else source, [README_RU, DOC_RU, BUILD])
+
+
+def english_links(russian, target):
+    """Links of a Russian document to an English one - doc/en/, release/, the kit's skills, README.md."""
+    return foreign_links(russian, target, [ROOT / "README.md", DOC_EN, RELEASE, KIT_SKILLS])
 
 
 def english_of(source):
@@ -448,40 +457,72 @@ def english_of(source):
     if source == name(README_RU):
         return " -> README.md"
     if source.startswith("doc/ru/"):
-        return " -> doc/en/" + source[len("doc/ru/"):]
+        return " -> doc/en/" + source[len("doc/ru/") :]
     return ""
 
 
 def changed(scope=None):
+    """Prints what is to be done before a release; returns how many lines."""
+    lines = []
+
+    def say(line):
+        print(line)
+        lines.append(line)
+
     hashes = load_hashes()
     pairs = {s: t for s, t in translations().items() if scope is None or is_code(s) == (scope == "code")}
     for source, target in pairs.items():
         if name(source) not in hashes:
-            print(f"new       {name(source)} -> {name(target)}")
+            say(f"new       {name(source)} -> {name(target)}")
         elif hashes[name(source)] != digest(source):
-            print(f"changed   {name(source)} -> {name(target)}")
+            say(f"changed   {name(source)} -> {name(target)}")
         if target.exists() and target.suffix == ".md":
-            for link in russian_links(target):
-                print(f"ru link   {name(target)} -> {link} - link the English file")
+            for link in russian_links(target, source):
+                say(f"ru link   {name(target)} -> {link} - link the English file")
         if not is_code(source) and source.suffix == ".md":
-            for link in english_links(source):
-                print(f"en link   {name(source)} -> {link} - link the Russian file")
+            for link in english_links(source, target):
+                say(f"en link   {name(source)} -> {link} - link the Russian file")
+            for path, other in ((source, target), (target, source)):
+                if path.exists() and other not in [to for _, to in links(path)]:
+                    say(f"no lang   {name(path)} has no link to {name(other)} - mark {name(source)} puts it")
     known = {name(source) for source in translations()}
     for gone in sorted(set(hashes) - known):
         if scope is None or gone.startswith("build/") == (scope == "code"):
-            print(f"removed   {gone}{english_of(gone)} - delete the English file, then mark {gone}")
+            say(f"removed   {gone}{english_of(gone)} - delete the English file, then mark {gone}")
     if scope != "code":
         sources = {target for source, target in translations().items() if not is_code(source)}
         for path in sorted(DOC_EN.rglob("*")) if DOC_EN.exists() else []:
             if path.is_file() and path not in sources:
-                print(f"no source {name(path)} - delete it or add its Russian source in doc/ru/")
+                say(f"no source {name(path)} - delete it or add its Russian source in doc/ru/")
     if scope == "doc":
-        return
+        return len(lines)
     for original, copy in copies():
         if original.exists() and not same(original, copy):
-            print(f"copy      {name(original)} -> {name(copy)} differs - run pack")
+            say(f"copy      {name(original)} -> {name(copy)} differs - run pack")
     for path in release_plan()[2]:
-        print(f"no place  {name(path)} - add it to [release] in vars.toml")
+        say(f"no place  {name(path)} - add it to [release] in vars.toml")
+    return len(lines)
+
+
+LANGUAGE_LINE = re.compile(r"^(?:\[English\]\([^)]*\) \| Русский|English \| \[Русский\]\([^)]*\))\n\n?", re.MULTILINE)
+
+
+def add_language_links(russian, english):
+    """The line with the link to the translation under the title of both files; a right one is left as it is."""
+    for path, other, line in (
+        (russian, english, "[English]({}) | Русский"),
+        (english, russian, "English | [Русский]({})"),
+    ):
+        text = path.read_text(encoding="utf-8").replace("\r\n", "\n")
+        line = line.format(Path(os.path.relpath(other, path.parent)).as_posix())
+        if f"\n{line}\n" in text:
+            continue
+        title, _, rest = LANGUAGE_LINE.sub("", text, count=1).partition("\n")
+        if not title.startswith("# "):
+            sys.exit(f"{name(path)}: the first line is not a title - put the line by hand: {line}")
+        rest = rest.lstrip("\n")
+        path.write_text(f"{title}\n\n{line}\n\n{rest}", encoding="utf-8", newline="\n")
+        print(f"linked    {name(path)} -> {name(other)}")
 
 
 def mark(args):
@@ -495,6 +536,10 @@ def mark(args):
             continue
         if path not in pairs:
             sys.exit(f"not a source release translates: {arg}")
+        if not pairs[path].exists():
+            sys.exit(f"not marked {name(path)}: no {name(pairs[path])} yet - translate it first")
+        if not is_code(path) and path.suffix == ".md":
+            add_language_links(path, pairs[path])
         hashes[name(path)] = digest(path)
         print(f"marked    {name(path)}")
         for original, copy in copies():
@@ -505,10 +550,11 @@ def mark(args):
 
 
 def pack():
+    missing = [name(original) for original, _ in copies() if not original.exists()]
+    if missing:
+        sys.exit(f"nothing packed, no such files of [release] in vars.toml: {', '.join(missing)}")
     for original, copy in copies():
-        if not original.exists():
-            print(f"missing   {name(original)} - translate it first")
-        elif not same(original, copy):
+        if not same(original, copy):
             copy_file(original, copy)
     files, tools, _ = release_plan()
     known = {t for targets in files.values() for t in targets} | {t for targets in tools.values() for t in targets}
@@ -520,26 +566,62 @@ def pack():
 
 def release_files():
     files, tools, _ = release_plan()
-    return sorted({t for ts in files.values() for t in ts if t.is_relative_to(RELEASE)} |
-                  {t for ts in tools.values() for t in ts})
+    return sorted(
+        {t for ts in files.values() for t in ts if t.is_relative_to(RELEASE)} | {t for ts in tools.values() for t in ts}
+    )
 
 
-def stamp(release=False):
-    """The next number into every file of release/, the same in all files: <version>-dev.<N> for a build, <version>
-    for the real release."""
-    version = str(tomllib.loads(VARS.read_text(encoding="utf-8")).get("release", {}).get("version", "0.0"))
-    old = VERSION_NUMBER.fullmatch(VERSION.read_text(encoding="utf-8").strip()) if VERSION.exists() else None
-    if old and old[1] == version and old[2] is None and not release:
-        sys.exit(f"version {version} is released already - set the next version in [release] of vars.toml")
-    if release:
-        number = version
-    else:
-        number = f"{version}-dev.{int(old[2]) + 1 if old and old[1] == version else 1}"
+def last_release():
+    """The last released number: the highest tag v<X.Y.Z>; no tags or no git - VERSION."""
+    try:
+        done = subprocess.run(["git", "-C", str(ROOT), "tag", "-l", "v*"], capture_output=True, text=True, check=False)
+        tags = done.stdout.split()
+    except OSError:
+        tags = []
+    found = [tuple(map(int, tag[1:].split("."))) for tag in tags if re.fullmatch(r"v\d+\.\d+\.\d+", tag)]
+    if found:
+        return max(found)
+    old = re.match(r"(\d+)\.(\d+)\.(\d+)", VERSION.read_text(encoding="utf-8")) if VERSION.exists() else None
+    return tuple(map(int, old.groups())) if old else (0, 0, 0)
+
+
+def check_version(given, anyway=False):
+    """The full number of what is given: 2.1.1 - itself, 2.1.1-dev - the next 2.1.1-dev.<N>. The three numbers must
+    be the next ones in order after the last release; not in order - a warning and stop."""
+    found = re.fullmatch(r"(\d+\.\d+\.\d+)(-dev(?:\.(\d+))?)?", given)
+    if not found:
+        sys.exit(f"ERROR version {given}: exactly three numbers are needed, for example 2.1.1 or 2.1.1-dev")
+    base, dev, build = found.groups()
+    number = base
+    major, minor, patch = last_release()
+    following = [f"{major}.{minor}.{patch + 1}", f"{major}.{minor + 1}.0", f"{major + 1}.0.0"]
+    now = VERSION.read_text(encoding="utf-8").strip() if VERSION.exists() else ""
+    in_order = base in following or now.startswith(f"{base}-dev.")  # its builds are going on
+    if dev:
+        old = re.fullmatch(rf"{re.escape(base)}-dev\.(\d+)", now)
+        number = f"{base}-dev.{int(old[1]) + 1 if old else 1}"
+        in_order = in_order and (build is None or given == number)
+        following = [f"{version}-dev" for version in following]
+        number = given if build else number
+    if in_order:
+        print(f"version   {number}, in order after {major}.{minor}.{patch}")
+        return number
+    print(f"WARNING   version {number} is not in order after {major}.{minor}.{patch}: next is {' or '.join(following)}")
+    if not anyway:
+        sys.exit(1)
+    return number
+
+
+def stamp(given, anyway=False):
+    """The number into every file of release/, the same in all files."""
+    number = check_version(given, anyway)
+    if changed("code"):
+        sys.exit("nothing stamped: first the lines above")
+    missing = [name(path) for path in release_files() if not path.exists()]
+    if missing:
+        sys.exit(f"nothing stamped, translate or pack first: {', '.join(missing)}")
     done = 0
     for path in release_files():
-        if not path.exists():
-            print(f"missing   {name(path)} - translate or pack it first")
-            continue
         text = bare(path)
         if path.suffix == ".py":
             first, _, rest = text.partition("\n") if text.startswith("#!") else ("", "", text)
@@ -556,8 +638,7 @@ def stamp(release=False):
     if not found:
         sys.exit(f"no version in {name(PLUGIN)}")
     PLUGIN.write_text(plugin, encoding="utf-8", newline="\n")
-    print(f"stamped   {done} files, VERSION and {name(PLUGIN)}: file version {number}" +
-          (f" (was {old[0]})" if old else ""))
+    print(f"stamped   {done} files, VERSION and {name(PLUGIN)}: file version {number}")
 
 
 def gaps():
@@ -570,6 +651,8 @@ def gaps():
         used.update(key for key, _ in want)
         for target in targets:
             if not target.exists():
+                bad += 1
+                print(f"missing   {name(target)} - translate {name(source)}")
                 continue
             have = SET_MARK.findall(target.read_text(encoding="utf-8"))
             if have != want:
@@ -577,7 +660,7 @@ def gaps():
                 print(f"differ    {name(target)}: build {want}, release {have}")
     for key in sorted(set(variables.get("gaps", {}).values()) - used):
         print(f"unused    gap {key}: no SET mark in build/")
-    print("gaps ok" if not bad else f"{bad} file(s) differ - translate them again, SET marks as they are")
+    print("gaps ok" if not bad else f"{bad} file(s) differ or missing - translate them, SET marks as they are")
     if bad:
         sys.exit(1)
 
@@ -594,8 +677,10 @@ def main():
         mark(args)
     elif command == "pack" and not args:
         pack()
-    elif command == "stamp" and args in ([], ["--release"]):
-        stamp(release=bool(args))
+    elif command == "version" and len(args) == 1:
+        check_version(args[0])
+    elif command == "stamp" and (len(args) == 1 or args[1:] == ["--anyway"]):
+        stamp(args[0], anyway=len(args) > 1)
     elif command == "gaps" and not args:
         gaps()
     else:

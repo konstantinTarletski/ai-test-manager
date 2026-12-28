@@ -1,5 +1,7 @@
 # 🧪 Качество тестов
 
+[English](../../en/frontend-tests-results-v2.0/test-quality.md) | Русский
+
 ← [Как проверяли и что получилось](README.md)
 
 Покрытие выросло на всех трёх проектах — коротко в [README.md](README.md), по сессиям — в

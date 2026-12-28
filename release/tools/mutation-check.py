@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# file version 2.1.0
+# file version 2.1.1
 """Do the tests catch small errors? Put one error at a time into the code, run a test suite, count new failures.
 
 Usage:
@@ -18,10 +18,14 @@ Usage:
   "env" holds named sets and --env=<name> picks one.
 
 An item is caught when at least one test fails that did not fail in the baseline.
+An item with no answer is NOT MEASURED, never "not caught": the code does not build, the run gave no new results, the
+text is not in the file. The exit code is then 1: fix the item (or the config, or this script) and run it again.
 The run of an item is limited: "timeout" of the suite (seconds), by default 3 times the baseline run, at least 60 s.
 The time is up -> the run is stopped with its child processes and the item is caught (timed out, as in PIT).
 Results: <repo-dir>-<suite>-results.json, printed line by line as well.
 """
+
+import argparse
 import glob
 import json
 import os
@@ -30,6 +34,20 @@ import subprocess
 import sys
 import time
 import xml.etree.ElementTree as ET
+from pathlib import Path
+
+BUILD_FAILED = ("Compilation failed", "compileJava FAILED", "compileTestJava FAILED")  # in the output of the run
+NOT_STARTED = "#the file does not run"
+
+
+def result_files(repo, suite):
+    """The result files as they are now: file -> (time, size); the same before and after a run - it wrote nothing."""
+    found = {}
+    for pattern in suite["results"]:
+        for kind in ("*.xml", "*.json"):
+            for f in glob.glob(os.path.join(repo, pattern, kind), recursive=True):
+                found[f] = (os.stat(f).st_mtime_ns, os.stat(f).st_size)
+    return found
 
 
 def failing(repo, suite):
@@ -52,7 +70,7 @@ def jest_tests(path, repo):
     """The tests of a Jest report (jest --json): (file#test, failed); a test file that did not start - one failed test.
     Any other JSON file in the folder is skipped."""
     try:
-        report = json.load(open(path))
+        report = json.loads(Path(path).read_text(encoding="utf-8"))
     except ValueError:
         return []
     if not isinstance(report, dict) or not isinstance(report.get("testResults"), list):
@@ -62,7 +80,7 @@ def jest_tests(path, repo):
         name = os.path.relpath(file.get("name", ""), repo)
         cases = file.get("assertionResults") or []
         if not cases and file.get("status") == "failed":
-            tests.append((name + "#the file does not run", True))
+            tests.append((name + NOT_STARTED, True))
         for case in cases:
             tests.append((name + "#" + case.get("fullName", ""), case.get("status") == "failed"))
     return tests
@@ -70,14 +88,21 @@ def jest_tests(path, repo):
 
 def run(repo, suite, env, limit=None):
     """Runs the suite; limit - seconds, then the run with its child processes is stopped. Returns
-    (seconds, compiled, output, timed out)."""
+    (seconds, compiled, output, timed out, exit code)."""
     if suite.get("clean", False):
         for pattern in suite["results"]:
             for d in glob.glob(os.path.join(repo, pattern), recursive=True):
-                subprocess.run(["rm", "-rf", d])
+                subprocess.run(["rm", "-rf", d], check=False)
     start = time.time()
-    p = subprocess.Popen(suite["command"], cwd=repo, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                         text=True, start_new_session=True)
+    p = subprocess.Popen(
+        suite["command"],
+        cwd=repo,
+        env=env,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        start_new_session=True,
+    )
     try:
         out, err = p.communicate(timeout=limit)
         timed_out = False
@@ -86,8 +111,21 @@ def run(repo, suite, env, limit=None):
         out, err = p.communicate()
         timed_out = True
     text = out + err
-    compiled = not any(s in text for s in ("Compilation failed", "compileJava FAILED", "compileTestJava FAILED"))
-    return round(time.time() - start), compiled, text, timed_out
+    compiled = not any(s in text for s in BUILD_FAILED)
+    return round(time.time() - start), compiled, text, timed_out, p.returncode
+
+
+def not_measured(compiled, fresh, new, code, base_code):
+    """Why the run of an item says nothing about the tests, or None."""
+    if not compiled:
+        return "the code does not build with this error"
+    if not fresh:
+        return f"the run wrote no new test results (exit code {code}) - does the code build with this error?"
+    if not new and base_code is not None and code != base_code:
+        return f"no test failed, but the exit code is {code}, in the baseline {base_code} - did all tests run?"
+    if new and all(name.endswith(NOT_STARTED) for name in new):
+        return "the test files did not start - does the code build with this error?"
+    return None
 
 
 def baseline_stop(baseline):
@@ -102,26 +140,43 @@ def baseline_stop(baseline):
 
 
 def main():
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    config = json.load(open(args[0]))
-    repo, suite_name = os.path.abspath(args[1]), args[2]
-    ids = args[3].split(",") if len(args) > 3 else None
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("config")
+    parser.add_argument("repo")
+    parser.add_argument("suite")
+    parser.add_argument("ids", nargs="?")
+    parser.add_argument("--no-baseline", action="store_true")
+    parser.add_argument("--env")
+    options = parser.parse_args()
+    config = json.loads(Path(options.config).read_text(encoding="utf-8"))
+    repo, suite_name = os.path.abspath(options.repo), options.suite
+    ids = options.ids.split(",") if options.ids else [item["id"] for item in config["items"]]
+    if suite_name not in config["suites"]:
+        sys.exit(f"ERROR no suite {suite_name} in the config; suites: {', '.join(config['suites'])}")
+    unknown = sorted(set(ids) - {item["id"] for item in config["items"]})
+    if unknown or not ids:
+        sys.exit(f"ERROR no such items in the config: {', '.join(unknown) or 'the list is empty'}")
     suite = config["suites"][suite_name]
     env = dict(os.environ)
-    env_name = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--env=")), None)
+    env_name = options.env
+    if env_name and env_name not in config.get("env", {}):
+        sys.exit(f"ERROR no env {env_name} in the config")
     for k, v in config.get("env", {}).get(env_name, {}).items() if env_name else config.get("env", {}).items():
         env[k] = os.path.expanduser(v)
     out_file = f"{repo}-{suite_name}-results.json"
     base_file = f"{repo}-{suite_name}-baseline.txt"
-    results = json.load(open(out_file)) if os.path.exists(out_file) else {}
+    results = json.loads(Path(out_file).read_text(encoding="utf-8")) if os.path.exists(out_file) else {}
 
-    if "--no-baseline" in sys.argv and os.path.exists(base_file):
-        base = set(open(base_file).read().split())
+    if options.no_baseline and os.path.exists(base_file):
+        base = set(Path(base_file).read_text(encoding="utf-8").splitlines())
     else:
-        secs, compiled, text, _ = run(repo, suite, env)
+        before = result_files(repo, suite)
+        secs, compiled, text, _, code = run(repo, suite, env)
         base, total = failing(repo, suite)
-        open(base_file, "w").write("\n".join(sorted(base)))
-        results["baseline"] = {"tests": total, "failing": len(base), "secs": secs, "compiled": compiled}
+        if before and result_files(repo, suite) == before:
+            total = 0  # only results of an earlier run are there
+        Path(base_file).write_text("\n".join(sorted(base)), encoding="utf-8")
+        results["baseline"] = {"tests": total, "failing": len(base), "secs": secs, "compiled": compiled, "code": code}
         print("baseline", results["baseline"], flush=True)
         if not compiled or baseline_stop(results["baseline"]):
             print(text[-3000:])
@@ -131,38 +186,53 @@ def main():
     if stop:
         print("stop:", stop, flush=True)
         sys.exit(1)
-    base_secs = results.get("baseline", {}).get("secs")
+    base_secs, base_code = (results.get("baseline", {}).get(key) for key in ("secs", "code"))
     limit = suite.get("timeout") or (max(60, 3 * base_secs) if base_secs else None)
     print("time limit of an item:", f"{limit}s" if limit else "none (no saved baseline time)", flush=True)
 
-    for item in config["items"]:
-        if ids and item["id"] not in ids:
+    def save(item, result):
+        results[item["id"]] = {"what": item["what"], **result}
+        Path(out_file).write_text(json.dumps(results, indent=1), encoding="utf-8")
+        if "error" in result:
+            print(item["id"], "NOT MEASURED:", result["error"], flush=True)
+
+    items = [item for item in config["items"] if item["id"] in ids]
+    for item in items:
+        path = Path(repo, item["file"])
+        if not path.is_file():
+            save(item, {"error": f"no file {item['file']}"})
             continue
-        path = os.path.join(repo, item["file"])
-        original = open(path).read()
-        if original.count(item["from"]) < 1:
-            results[item["id"]] = {"what": item["what"], "error": "text not found"}
-            print(item["id"], "text not found", flush=True)
+        original = path.read_bytes()
+        code_text = original.decode("utf-8").replace("\r\n", "\n")
+        found = code_text.count(item["from"])
+        if not found or item["from"] == item["to"]:
+            save(item, {"error": "text not found" if not found else "from and to are the same"})
             continue
-        open(path, "w").write(original.replace(item["from"], item["to"], 1))
+        if found > 1:
+            print("WARNING", item["id"], f"the text is in the file {found} times, the first one is changed", flush=True)
+        before = result_files(repo, suite)
+        path.write_text(code_text.replace(item["from"], item["to"], 1), encoding="utf-8")
         try:
-            secs, compiled, text, timed_out = run(repo, suite, env, limit)
+            secs, compiled, text, timed_out, code = run(repo, suite, env, limit)
         finally:
-            open(path, "w").write(original)
+            path.write_bytes(original)
         if timed_out:
-            results[item["id"]] = {"what": item["what"], "caught": True, "timeout": limit, "secs": secs}
+            save(item, {"caught": True, "timeout": limit, "secs": secs})
             print(item["id"], "caught", f"timeout {limit}s", flush=True)
-            json.dump(results, open(out_file, "w"), indent=1)
             continue
         now, total = failing(repo, suite)
         new = sorted(now - base)
-        results[item["id"]] = {"what": item["what"], "caught": len(new) > 0, "failed": len(new), "tests": total,
-                               "compiled": compiled, "secs": secs, "by": new[:5]}
-        print(item["id"], "caught" if new else "NOT caught", len(new), total, f"{secs}s",
-              "" if compiled else "COMPILE ERROR", new[:2], flush=True)
-        json.dump(results, open(out_file, "w"), indent=1)
-    json.dump(results, open(out_file, "w"), indent=1)
-    print("done")
+        error = not_measured(compiled, result_files(repo, suite) != before, new, code, base_code)
+        if error:
+            save(item, {"error": error, "secs": secs, "output": text[-1500:]})
+            continue
+        save(item, {"caught": len(new) > 0, "failed": len(new), "tests": total, "secs": secs, "by": new[:5]})
+        print(item["id"], "caught" if new else "NOT caught", len(new), total, f"{secs}s", new[:2], flush=True)
+    errors = [item["id"] for item in items if "error" in results[item["id"]]]
+    caught = sum(results[item["id"]].get("caught", False) for item in items)
+    print(f"done: caught {caught} of {len(items) - len(errors)} measured")
+    if errors:
+        sys.exit(f"ERROR not measured: {', '.join(errors)} - fix them and run again, the reasons are above")
 
 
 if __name__ == "__main__":

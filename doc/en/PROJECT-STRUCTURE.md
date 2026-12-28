@@ -1,5 +1,7 @@
 # 📁 Structure in the project: what is where
 
+English | [Русский](../ru/PROJECT-STRUCTURE.md)
+
 Where the kit files and the test documents are in the project after the install. The layout is one for the whole
 project, it is chosen at the install:
 - **by folders** - each test kind in its own folder; for several kinds;

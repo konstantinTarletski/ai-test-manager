@@ -1,5 +1,7 @@
 # ⏱️ How much time it took
 
+English | [Русский](../../ru/backend-tests-results-v1.0/time.md)
+
 ← [How it was tested and what came out](README.md)
 
 Active time of the AI sessions: by the timestamps of the chat, breaks over 15 minutes are not counted.

@@ -1,5 +1,7 @@
 # 📜 How the kit appeared and why it is the way it is
 
+English | [Русский](../ru/HISTORY.md)
+
 ## How it began
 
 I got three projects: weak tests, so-so coverage. It seemed a quick job - sit down with Claude and add the missing ones.

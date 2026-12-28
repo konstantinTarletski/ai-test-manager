@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# file version 2.1.0
+# file version 2.1.1
 """Coverage numbers of the frontend tests: overall, logic, key parts, components with logic that have a test.
 
 Usage:
@@ -27,50 +27,75 @@ Prints:
   key parts  code of the key parts
   key part files at the norm or more
   components with logic that have a test: their own test file, or covered to the norm by the tests of their screen
+WARNING in stderr - the numbers miss something: fix the config or this script and run again.
 """
+
+import argparse
 import json
 import os
 import re
 import sys
+from pathlib import Path
+
+CONFIG_KEYS = {"src", "norm", "wiring", "components", "plain", "key", "not_key", "test"}
+
+
+def warn(message):
+    print("WARNING", message, file=sys.stderr)
 
 
 def matcher(patterns):
-    compiled = [re.compile(p) for p in patterns]
+    compiled = [re.compile(p) for p in ([patterns] if isinstance(patterns, str) else patterns)]
     return lambda name: any(p.search(name) for p in compiled)
 
 
 def percent(covered, total):
-    return f'{100 * covered / total:.1f}% ({covered} of {total} lines)' if total else '-'
+    return f"{100 * covered / total:.1f}% ({covered} of {total} lines)" if total else "-"
 
 
 def main():
-    args = [a for a in sys.argv[1:] if not a.startswith('--')]
-    if len(args) != 2:
-        sys.exit(__doc__)
-    config = json.load(open(args[0], encoding='utf8'))
-    summary = json.load(open(args[1], encoding='utf8'))
-    show_files = '--files' in sys.argv
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("config")
+    parser.add_argument("summary")
+    parser.add_argument("--files", action="store_true")
+    options = parser.parse_args()
+    config = json.loads(Path(options.config).read_text(encoding="utf8"))
+    summary = json.loads(Path(options.summary).read_text(encoding="utf8"))
+    unknown = sorted(set(config) - CONFIG_KEYS)
+    if unknown:
+        warn(f"unknown keys of the config, not used: {', '.join(unknown)}; known: {', '.join(sorted(CONFIG_KEYS))}")
 
-    src = config.get('src', 'src/app/')
-    norm = config.get('norm', 80)
-    wiring = matcher(config.get('wiring', []))
-    component = matcher([config.get('components', r'\.component\.ts$')])
-    plain = matcher(config.get('plain', []))
-    key_given = config.get('key')
+    src = config.get("src", "src/app/")
+    norm = config.get("norm", 80)
+    wiring = matcher(config.get("wiring", []))
+    component = matcher([config.get("components", r"\.component\.ts$")])
+    plain = matcher(config.get("plain", []))
+    key_given = config.get("key")
     key_part = matcher(key_given) if key_given else (lambda name: True)
-    not_key = matcher(config.get('not_key', []))
-    test_suffix = config.get('test', '.spec.ts')
+    not_key = matcher(config.get("not_key", []))
+    test_suffix = config.get("test", ".spec.ts")
 
-    files, root = {}, None
+    files, root, outside = {}, None, []
     for path, numbers in summary.items():
-        marker = '/' + src
-        if path == 'total' or marker not in path:
+        marker = "/" + src
+        if path == "total":
+            continue
+        path = path.replace("\\", "/")  # a report made on Windows
+        if marker not in path:
+            outside.append(path)
             continue
         name = path.split(marker, 1)[1]
-        files[name] = (numbers['lines']['covered'], numbers['lines']['total'])
+        files[name] = (numbers["lines"]["covered"], numbers["lines"]["total"])
         root = root or path.split(marker, 1)[0] + marker
     if not files:
-        sys.exit(f'no files under "{src}" in {args[1]}')
+        sys.exit(f'ERROR no files under "{src}" in {options.summary}')
+    if not os.path.isdir(root):
+        warn(f"no folder {root} here (the report is from another machine?) - own test files are not found")
+    for key in ("wiring", "components", "plain", "key", "not_key"):
+        given = config.get(key, [])
+        for pattern in [given] if isinstance(given, str) else given:
+            if not any(re.search(pattern, name) for name in files):
+                warn(f'"{key}" of the config: no file matches {pattern}')
 
     def total(names):
         return percent(sum(files[n][0] for n in names), sum(files[n][1] for n in names))
@@ -85,24 +110,28 @@ def main():
     with_logic = [n for n in components if not plain(n)]
 
     def has_own_test(name):
-        stem = re.sub(r'\.[cm]?[jt]sx?$', '', name)
+        stem = re.sub(r"\.[cm]?[jt]sx?$", "", name)
         folder, base = os.path.split(stem)
-        tests = (stem + test_suffix, os.path.join(folder, '__tests__', base + test_suffix))
+        tests = (stem + test_suffix, os.path.join(folder, "__tests__", base + test_suffix))
         return any(os.path.exists(root + t) for t in tests)
 
     own_test = [n for n in with_logic if has_own_test(n)]
     in_screen = [n for n in with_logic if n not in own_test and at_norm(n)]
     low = sorted((files[n][0] / files[n][1], n) for n in key if not at_norm(n))
 
-    print('overall:', total(files))
-    print('logic:', total(logic))
-    print('key parts:', total(key))
-    print(f'key part files at {norm}% or more: {len(key) - len(low)} of {len(key)}')
-    print(f'components with logic that have a test: {len(own_test) + len(in_screen)} of {len(with_logic)} '
-          f'({len(own_test)} - their own, {len(in_screen)} - in the test of their screen)')
-    if show_files:
+    print("overall:", total(files))
+    print("logic:", total(logic))
+    print("key parts:", total(key))
+    print(f"key part files at {norm}% or more: {len(key) - len(low)} of {len(key)}")
+    print(
+        f"components with logic that have a test: {len(own_test) + len(in_screen)} of {len(with_logic)} "
+        f"({len(own_test)} - their own, {len(in_screen)} - in the test of their screen)"
+    )
+    if outside:
+        print(f'not counted: {len(outside)} files outside "{src}", for example {outside[0]}')
+    if options.files:
         for share, name in low:
-            print(f'  {100 * share:5.1f}% {files[name][1]:5d} {name}')
+            print(f"  {100 * share:5.1f}% {files[name][1]:5d} {name}")
 
 
 main()

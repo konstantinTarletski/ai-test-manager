@@ -1,5 +1,7 @@
 # ⏱️ How much time it took
 
+English | [Русский](../../ru/e2e-tests-results-v2.0/time.md)
+
 ← [How it was tested and what came out](README.md)
 
 Active time of the AI session: by the timestamps of the chat, breaks over 15 minutes are not counted.

@@ -1,5 +1,7 @@
 # 🧪 Test quality
 
+English | [Русский](../../ru/e2e-tests-results-v2.0/test-quality.md)
+
 ← [How it was tested and what came out](README.md)
 
 The coverage of the main paths grew from 0 to 4 of 4 - in short in [README.md](README.md). But coverage only says which

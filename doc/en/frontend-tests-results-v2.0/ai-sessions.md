@@ -1,5 +1,7 @@
 # 🤖 Opinions of the AI sessions
 
+English | [Русский](../../ru/frontend-tests-results-v2.0/ai-sessions.md)
+
 ← [How it was tested and what came out](README.md)
 
 ## 🤖 Opinion of the first AI session

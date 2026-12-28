@@ -1,6 +1,6 @@
 ---
 name: ai-build
-description: Building the AI Test Kit repository - compile builds the Russian Jinja2 templates from src/ into the Russian build/, release translates the changed files of build/ into English in release/ by hashes. Use when asked to "build", "compile", "release", "release a version", "translate what changed". Invoked as /ai-build compile or /ai-build release [code | doc] [<version>]: release - the kit and the documents, release code - only the kit, release doc - only the documents; for example /ai-build release, /ai-build release code, /ai-build release doc, /ai-build release 2.1.0.
+description: Building the AI Test Kit repository - compile builds the Russian Jinja2 templates from src/ into the Russian build/, release translates the changed files of build/ into English in release/ by hashes. Use when asked to "build", "compile", "release", "release a version", "translate what changed". Invoked as /ai-build compile, /ai-build release <version>, /ai-build release code <version> or /ai-build release doc: release - the kit and the documents, release code - only the kit, release doc - only the documents; for example /ai-build release 2.1.1, /ai-build release 2.1.1-dev, /ai-build release code 2.1.1, /ai-build release doc.
 ---
 
 # /ai-build - building AI Test Kit
@@ -44,46 +44,46 @@ Release - only the English clean copy. It does not copy into projects ("To proje
 
 | Command | What it releases |
 |---|---|
-| `/ai-build release` | everything: the kit and the documents |
-| `/ai-build release code` | only the kit: `build/` -> `release/`, the kit's skills -> `.claude/skills/` |
-| `/ai-build release doc` | only the documents: `doc/ru/` -> `doc/en/`, `README.ru.md` -> `README.md` |
+| `/ai-build release <version>` | `release code <version>`, then `release doc` - nothing more |
+| `/ai-build release code <version>` | only the kit: `build/` -> `release/`, the kit's skills -> `.claude/skills/` |
+| `/ai-build release doc` | only the documents: `doc/ru/` -> `doc/en/`, `README.ru.md` -> `README.md`, without a number |
 
-Only on the human's word. Every build of the kit has a number (step 7); the real release - also only on the human's
-word. A new version, always three numbers (`2.1.0`), - only if the human named it: it goes into `[release]` of
-`vars.toml`, the number starts again from 1; not named - the same version, do not ask.
+Only on the human's word. The human names the version, always three numbers: a release - `2.1.1`, a build on the way to
+it - `2.1.1-dev`. Not named - ask and wait.
 
-1. `compile` (above) - except for `release doc`.
+1. **Version** (except for `release doc`) - `python3 -I tools/ai-build.py version <version>`: `WARNING` - not in order
+   after the last release -> show it to the human and wait for "yes". Then `compile` (above).
 2. `python3 -I tools/ai-build.py changed` - what to translate, in pairs "Russian -> English"; `changed code` - only the
    kit, `changed doc` - only the documents. The kit: `build/` -> `release/` (a file of a kind - into `release/<kind>/`)
    or `.claude/skills/`; the documents: `doc/ru/` -> `doc/en/`, `README.ru.md` -> `README.md`; `new`,
-   `changed`, `removed`, `no source` - an English document in `doc/en/` without a Russian one. Show the list and wait
-   for "yes".
+   `changed`, `removed`, `no source` - an English document in `doc/en/` without a Russian one. Show the list and
+   translate, do not wait for "yes".
 3. **Translation.** Every `new` and `changed` Russian file -> its English file, one to one: the same sections, items,
    table rows, order, code blocks; change nothing, do not shorten and do not retell. A `build/` file - without marks:
    `python3 -I tools/ai-build.py strip build/<path>`; the `SET` marks stay in it - carry them over as they are, do not
    translate the key and the value. Style: plain words, ASCII punctuation (`-` instead of dashes,
    straight quotes). Labels that `tools/test-docs.py` reads (plan columns, issue fields, "Open") - exactly the
    English ones from the top of the script. Links to `doc/ru/` -> to `doc/en/`, to a `build/` file -> to its English
-   file in `release/`, to `README.ru.md` -> to `README.md`; the link to the
-   other language (`README.ru.md` <-> `README.md`, "Russian" written in Russian / "English") stays.
-4. After each translated file - `python3 -I tools/ai-build.py mark <Russian file>` (path from the root). The kit - at
-   the end `python3 -I tools/ai-build.py pack`: the scripts of `tools/` into `release/tools/`. The copies are not edited
+   file in `release/`, to `README.ru.md` -> to `README.md`. The language line under the title of a
+   document (the links "English" and "Russian") is not translated: `mark` puts it.
+4. After each translated file - `python3 -I tools/ai-build.py mark <Russian file>` (path from the root): it remembers
+   the translation, and puts links to each other under the titles of a document and its translation. The kit - at the
+   end `python3 -I tools/ai-build.py pack`: the scripts of `tools/` into `release/tools/`. The copies are not edited
    by hand.
 5. `removed` -> delete the English file only after "yes", then `python3 -I tools/ai-build.py mark <Russian file>` -
    the script forgets it. `no source` -> delete the English document only after "yes" or write its Russian source.
-6. **Check:** `changed` (with the same `code` or `doc`) is empty, no `copy`, `ru link` and `en link` lines in it: in
-   the English files every link leads to an English one, in the Russian documents - to a Russian one (`doc/ru/`,
-   `build/`); except the links to the other language between `README.md` and `README.ru.md` and the links to a whole
+6. **Check:** `changed` (with the same `code` or `doc`) is empty, no `copy`, `ru link`, `en link` and `no lang` lines in
+   it: in the English files every link leads to an English one, in the Russian documents - to a Russian one (`doc/ru/`,
+   `build/`); except the link of a document to its own translation and the links to a whole
    folder (**example:** `build/`). The kit -
    `python3 -I tools/ai-build.py gaps`: the `SET` marks in the English files are the same as in `build/`. No `BUILD` or
-   `FROM` marks and no Cyrillic in the English files, except the link "Russian" (written in Russian) to `README.ru.md`
-   (`grep -rlP --include='*.md' '\p{Cyrillic}|<!-- (BUILD|/?FROM)' release/ .claude/skills/ doc/en/ README.md`);
+   `FROM` marks and no Cyrillic in the English files, except the language line
+   (`grep -rnP --include='*.md' '\p{Cyrillic}|<!-- (BUILD|/?FROM)' release/ .claude/skills/ doc/en/ README.md | grep -v ':English | '`);
    links lead to existing files.
 7. **Number** - the last step of a kit release (`release`, `release code`; `release doc` has no number):
-   `python3 -I tools/ai-build.py stamp`. An intermediate build - `<version>-dev.<N>`: `version` - from `[release]` in
-   `vars.toml`, `N` - one more than the last one, a new `version` - again from 1. The real release - `stamp --release`,
-   the number - the `version` itself (`2.1.0`); after it the next build needs a new `version`; before it the documents
-   are translated too (`changed doc` is empty). The number goes into all files of `release/` at once, into `VERSION` in
+   `python3 -I tools/ai-build.py stamp <version>`; not in order, but the human said "yes" - with `--anyway`. To a build
+   `2.1.1-dev` the script itself gives the next number: `2.1.1-dev.<N>`. Something is not translated - the script does
+   not put the number. Before the real release the documents are translated too (`changed doc` is empty). The number goes into all files of `release/` at once, into `VERSION` in
    the root of the repository and into `.claude-plugin/plugin.json`: `<!-- file version 2.1.0 -->` on top (a skill -
    after its front matter), a script - `# file version 2.1.0` under the first line; the word "kit" is never written
    into a project.
@@ -103,6 +103,9 @@ How to write a script in `tools/` that is installed into projects:
 - It does not change the project's code; it changes it only in a clone (**example:** `mutation-check.py`).
 - Before it goes into the kit - check it on two or three projects with a different layout.
 - That is not possible - the script does not go into the kit: the method says what to count, AI counts it itself.
+- It is not silent: something is not read, not found, not counted - `WARNING <what>` in stderr; it cannot go on -
+  `ERROR <what>` and an exit code that is not 0. AI sees it and fixes it (flow, "0. Documents").
+- After a change - Ruff: `ruff check tools && ruff format tools`, the settings - `ruff.toml`.
 
 ## To projects
 

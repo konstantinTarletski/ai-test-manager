@@ -1,5 +1,7 @@
 # 🗝️ Key parts of the system: how AI finds them
 
+English | [Русский](../ru/KEY-PARTS.md)
+
 Without key parts it is unclear what to test first and how much of the important code is covered by tests. So before the
 first work AI makes a list of them - across the whole system: backend and frontend in one table.
 
