@@ -6,8 +6,10 @@ description: Report to the human about a test work - on the screen, not into a f
 
 # /tests-report - report to the human
 
-Parameter - the test kind. None: one kind is installed in the project - that one; several - a report for each kind with
-an active work.
+Parameter - the test kind, usually not needed. None:
+- this session writes tests - its kind;
+- it does not, but one kind is installed in the project or only one work is active - that one;
+- otherwise - ask which one.
 
 `<docs>` - two levels above the real skill folder (`readlink -f`); `<part docs>` - `<docs>/<kind>/` or `<docs>` itself:
 where `<kind>-test-flow.md` lies; the paths of the documents - from `<docs>/documents.md`.

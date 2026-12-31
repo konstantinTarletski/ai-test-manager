@@ -39,6 +39,8 @@ claude
 # start the flow: AI asks its questions and begins to work
 # (one kind - the flat layout, the path without the kind folder; several - docs/frontend/frontend-test-flow.md)
 Write the frontend tests by docs/frontend-test-flow.md
+# see how things are going - in the same session, at any moment: AI shows a report and goes on working
+/tests-report
 ```
 
 The layout in the project - [by folders or flat](PROJECT-STRUCTURE.md).
@@ -216,8 +218,19 @@ While you are away, a command that nobody has allowed may be needed. Then AI:
 
 What AI does next and which documents it keeps - [DESCRIBE_FLOW.md](DESCRIBE_FLOW.md).
 
-How things are going - `/tests-report <kind>`, at any moment: how much is done, how much is left and what AI is
-waiting for from you.
+### See how things are going
+
+In the same session, at any moment - it does not interrupt the work:
+```text
+/tests-report
+```
+
+It shows:
+- how many % are done and at what time AI will finish;
+- hours and tests by steps;
+- the coverage: at the start and now;
+- the problems found;
+- what AI is waiting for from you.
 
 ## 5. A new work
 

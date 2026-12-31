@@ -78,7 +78,8 @@ In a project, without a work by the flow:
   compare it with the last measurement ([more](doc/en/QUALITY.md)).
 
 During a work, at any moment:
-- ☀️ `/tests-report backend` - a report on the screen: how many % are done, hours, tests, coverage, questions to you.
+- ☀️ `/tests-report` - a report on the screen: how many % are done, when it will be finished, hours, tests, coverage,
+  questions to you.
 
 ## 🛠️ Not everything suits you - make it your own
 
