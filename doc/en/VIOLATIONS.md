@@ -1,3 +1,4 @@
+<!-- file version 2.2.0-dev.1 -->
 # ⚠️ Rule violations: how AI finds them
 
 English | [Русский](../ru/VIOLATIONS.md)

@@ -1,3 +1,4 @@
+<!-- file version 2.2.0-dev.1 -->
 # 🏗️ Своя версия кита: как он собирается
 
 [English](../en/BUILD.md) | Русский
@@ -66,7 +67,7 @@
    key_parts = 80
    ```
 3. **Собрать** — `/ai-build compile`. Блок, который вид обязан заполнить (`required`), остался пустым → сборка
-   остановится и назовёт его. В общем flow таких блоков 10. Нет значения, которое шаблон берёт из `vars.toml`, —
+   остановится и назовёт его. В общем flow таких блоков 11. Нет значения, которое шаблон берёт из `vars.toml`, —
    тоже остановится и назовёт его.
 4. **Скиллы** — в описаниях скиллов виды перечислены (`<backend|e2e|frontend>`): дописать новый.
 5. **Проверить** — пробной установкой (ниже, «Проверить до выпуска»).
@@ -119,7 +120,7 @@ python3 -I tools/tests-install.py /tmp/try-project backend --from=build
 |---|---|---|
 | `_test-flow.md.j2` | flow: шаги, порядок работы, документы | `<вид>-test-flow.md.j2` |
 | `_test-quality.md.j2` | метод анализа качества тестов: 16 признаков, замер | `<вид>-test-quality-method.md.j2` |
-| `_permissions.md.j2` | разрешения Claude Code для работы с тестами | `<вид>-permissions.md.j2` |
+| `_permissions.md.j2` | разрешения Claude Code и работа без человека | `<вид>-permissions.md.j2` |
 
 Правила тестов (`<вид>-test-rules.md`) у каждого вида свои, без общего файла.
 
@@ -138,16 +139,16 @@ python3 -I tools/tests-install.py /tmp/try-project backend --from=build
 
 **Пример:**
 ```text
-_test-flow.md.j2:              Какие ошибки — только эти:
+_test-flow.md.j2:              Какие ошибки — по умолчанию такие …:
                                {% block step_last_what %}{% endblock %}
 
 frontend-test-flow.md.j2:      {% block step_last_what %}
-                                 - мутанты — по 2 в каждый файл critical …
+                                 - мутанты — примерно по 2 на файл critical …
                                {% endblock %}
 
 собрано —
-build/frontend-test-flow.md:   Какие ошибки — только эти:
-                                 - мутанты — по 2 в каждый файл critical …   ◄── вставлено из frontend-test-flow.md.j2
+build/frontend-test-flow.md:   Какие ошибки — по умолчанию такие …:
+                                 - мутанты — примерно по 2 на файл critical …   ◄── из frontend-test-flow.md.j2
 ```
 
 ## Сборка: src → build
@@ -219,7 +220,7 @@ python3 -I tools/ai-build.py compile
 ```text
 python3 -I tools/ai-build.py version 2.1.1  ← номер по порядку?
 python3 -I tools/ai-build.py changed [code|doc]  ← что поменялось и ждёт перевода: кит, документы или всё
-python3 -I tools/ai-build.py mark <исходник>     ← перевёл → запомнить; документам — ссылки друг на друга
+python3 -I tools/ai-build.py mark <исходник>     ← перевёл → запомнить; документам — номер и ссылки друг на друга
 python3 -I tools/ai-build.py pack           ← скрипты — в release/tools/
 python3 -I tools/ai-build.py gaps           ← пропуски в английском те же, что в русском
 python3 -I tools/ai-build.py stamp 2.1.1    ← номер во все файлы
@@ -228,11 +229,12 @@ python3 -I tools/ai-build.py stamp 2.1.1    ← номер во все файл�
 
 ## Номер выпуска
 
-- Номер — в каждом файле `release/`, одинаковый во всех:
-  - сверху — `<!-- file version 2.1.0 -->`, «версия файла»;
+- Номер — одинаковый во всех файлах: `release/`, скиллы кита, скрипты `tools/`, документы `doc/`, оба README:
+  - сверху — `<!-- file version 2.1.0 -->`, «версия файла»; на странице GitHub его не видно, только в самом файле;
   - у скриптов — `# file version 2.1.0`;
   - слова «kit» в файлах проекта нет;
-  - тот же номер — в `VERSION` в корне репозитория и в `.claude-plugin/plugin.json`.
+  - тот же номер — в `VERSION` в корне репозитория и в `.claude-plugin/plugin.json`;
+  - в `src/` и `build/` номера нет: из них собираем следующий выпуск.
 - Номер называет человек, всегда три цифры.
 - По порядку — следующий после прошлого релиза: после `2.1.0` это `2.1.1`, `2.2.0` или `3.0.0`. Другой — скрипт
   предупредит.

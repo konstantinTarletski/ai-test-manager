@@ -1,4 +1,4 @@
-<!-- file version 2.1.1 -->
+<!-- file version 2.2.0-dev.1 -->
 # 🧪 E2e tests - quality analysis: method
 
 Coverage shows which code the tests run, but does not say whether the tests are good. This analysis answers three
@@ -67,13 +67,13 @@ CI is not part of the score.
 
 ## Reverted fixes of past bugs - criterion 15
 
-- 5 fixes of past bugs that the user saw, on the critical paths from `KEY-PARTS`. Where to look and how to pick - AI
-  decides (example: the git history before the start point; the bug - on the screen, in the frontend or in the
-  backend). A fix fits if it can be reverted by one change in the current code. None found - the criterion is not
-  scored, the reason goes into the result.
+- Up to 5 fixes of past bugs that the user saw, on the critical paths from `KEY-PARTS`. Where to look and how to
+  pick - AI decides (example: the git history before the start point; the bug - on the screen, in the frontend or in the
+  backend). A fix fits if it can be reverted by one change in the current code. No usable ones -> do not search for
+  long, the criterion is not scored, the reason goes into the result.
 - The run - as for breakages: revert -> rebuild the environment -> the whole suite. The score - the same way, by the
   share caught.
-- The last step of the flow reverts all past fixes and adds tests for them -> after it the check shows nothing. How
+- The last step of the flow reverts past fixes and adds tests for them -> after it the check shows nothing. How
   to keep the check honest - AI decides and writes into the result how it did it (example: run 5 drawn at random at
   the start of the last step, before the new tests).
 

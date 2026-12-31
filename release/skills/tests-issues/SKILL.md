@@ -2,7 +2,7 @@
 name: tests-issues
 description: Project issues list - bugs found by the tests and by code checks, and tests to delete; by criticality, the most critical on top, with the risk and the hours to fix (AI pure coding). What to write where - by parameters: the issues file of the part and the common file for issues of several parts; the flow of the test kind gives them. Use when a test found a bug, a code check finding is confirmed, a test is marked for deletion, or when asked to "write down the issue", "issues list". Invoked as /tests-issues <part file> <common file>.
 ---
-<!-- file version 2.1.1 -->
+<!-- file version 2.2.0-dev.1 -->
 
 # /tests-issues - project issues list
 
@@ -20,6 +20,11 @@ itself.
   `python3 -I <docs>/tools/test-docs.py issues <file>` - it puts the issues in order of criticality, the most
   critical on top, and rebuilds the two tables under "Open": a summary by criticality and the list. `<docs>` - two
   levels above the real skill folder (`readlink -f`).
+
+**Scripts** - not a ready tool but an idea: they show what we want to get. We tried to make them work at once, but before
+the first run in a project AI reads the script and fits it to the project: paths, names, the build. What it fixed - a
+line in the main file. `WARNING`, `ERROR`, `NOT MEASURED` in the output or an exit code that is not 0 -> we do not trust
+the result: AI finds the cause, fixes it and runs again.
 
 ## File - in order
 

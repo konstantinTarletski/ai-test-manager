@@ -2,6 +2,7 @@
 name: ai-build
 description: Building the AI Test Kit repository - compile builds the Russian Jinja2 templates from src/ into the Russian build/, release translates the changed files of build/ into English in release/ by hashes. Use when asked to "build", "compile", "release", "release a version", "translate what changed". Invoked as /ai-build compile, /ai-build release <version>, /ai-build release code <version> or /ai-build release doc: release - the kit and the documents, release code - only the kit, release doc - only the documents; for example /ai-build release 2.1.1, /ai-build release 2.1.1-dev, /ai-build release code 2.1.1, /ai-build release doc.
 ---
+<!-- file version 2.2.0-dev.1 -->
 
 # /ai-build - building AI Test Kit
 
@@ -46,7 +47,7 @@ Release - only the English clean copy. It does not copy into projects ("To proje
 |---|---|
 | `/ai-build release <version>` | `release code <version>`, then `release doc` - nothing more |
 | `/ai-build release code <version>` | only the kit: `build/` -> `release/`, the kit's skills -> `.claude/skills/` |
-| `/ai-build release doc` | only the documents: `doc/ru/` -> `doc/en/`, `README.ru.md` -> `README.md`, without a number |
+| `/ai-build release doc` | only the documents: `doc/ru/` -> `doc/en/`, `README.ru.md` -> `README.md`, the number - of the last release |
 
 Only on the human's word. The human names the version, always three numbers: a release - `2.1.1`, a build on the way to
 it - `2.1.1-dev`. Not named - ask and wait.
@@ -64,12 +65,13 @@ it - `2.1.1-dev`. Not named - ask and wait.
    translate the key and the value. Style: plain words, ASCII punctuation (`-` instead of dashes,
    straight quotes). Labels that `tools/test-docs.py` reads (plan columns, issue fields, "Open") - exactly the
    English ones from the top of the script. Links to `doc/ru/` -> to `doc/en/`, to a `build/` file -> to its English
-   file in `release/`, to `README.ru.md` -> to `README.md`. The language line under the title of a
-   document (the links "English" and "Russian") is not translated: `mark` puts it.
+   file in `release/`, to `README.ru.md` -> to `README.md`. The top of a document - the number
+   (`<!-- file version ... -->`) and the language line under the title (the links "English" and "Russian") - is not
+   translated: `mark` puts them.
 4. After each translated file - `python3 -I tools/ai-build.py mark <Russian file>` (path from the root): it remembers
-   the translation, and puts links to each other under the titles of a document and its translation. The kit - at the
-   end `python3 -I tools/ai-build.py pack`: the scripts of `tools/` into `release/tools/`. The copies are not edited
-   by hand.
+   the translation, and puts into a document and its translation the number from `VERSION` and, under the title, links
+   to each other. The kit - at the end `python3 -I tools/ai-build.py pack`: the scripts of `tools/` into
+   `release/tools/`. The copies are not edited by hand.
 5. `removed` -> delete the English file only after "yes", then `python3 -I tools/ai-build.py mark <Russian file>` -
    the script forgets it. `no source` -> delete the English document only after "yes" or write its Russian source.
 6. **Check:** `changed` (with the same `code` or `doc`) is empty, no `copy`, `ru link`, `en link` and `no lang` lines in
@@ -80,13 +82,15 @@ it - `2.1.1-dev`. Not named - ask and wait.
    `FROM` marks and no Cyrillic in the English files, except the language line
    (`grep -rnP --include='*.md' '\p{Cyrillic}|<!-- (BUILD|/?FROM)' release/ .claude/skills/ doc/en/ README.md | grep -v ':English | '`);
    links lead to existing files.
-7. **Number** - the last step of a kit release (`release`, `release code`; `release doc` has no number):
+7. **Number** - the last step of a kit release (`release`, `release code`; in `release doc` the number is put by `mark`):
    `python3 -I tools/ai-build.py stamp <version>`; not in order, but the human said "yes" - with `--anyway`. To a build
    `2.1.1-dev` the script itself gives the next number: `2.1.1-dev.<N>`. Something is not translated - the script does
-   not put the number. Before the real release the documents are translated too (`changed doc` is empty). The number goes into all files of `release/` at once, into `VERSION` in
-   the root of the repository and into `.claude-plugin/plugin.json`: `<!-- file version 2.1.0 -->` on top (a skill -
-   after its front matter), a script - `# file version 2.1.0` under the first line; the word "kit" is never written
-   into a project.
+   not put the number. Before the real release the documents are translated too (`changed doc` is empty). The number
+   goes into all files at once: `release/`, the kit's skills in `.claude/skills/`, the scripts `tools/`, the documents
+   `doc/ru/` and `doc/en/`, both README; also into `VERSION` in the root of the repository and into
+   `.claude-plugin/plugin.json`. The form: `<!-- file version 2.1.0 -->` on top (a skill - after its front matter), a
+   script - `# file version 2.1.0` under the first line; the word "kit" is not in the project's files. There is no
+   number in `src/` and `build/`: the next release is built from them.
 8. **Summary for the human:** the files for the commit and the commit message: `release <number>: <what changed,
    briefly>`, for `release doc` - `docs: <what was translated>`. The human does the commit and push. A tag - only for
    the real release: `v<version>` on its commit in the main branch, set by the human (**example:** `v2.1.0`).

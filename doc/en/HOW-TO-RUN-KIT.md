@@ -1,3 +1,4 @@
+<!-- file version 2.2.0-dev.1 -->
 # ⚙️ How to run the kit
 
 English | [Русский](../ru/HOW-TO-RUN-KIT.md)
@@ -38,6 +39,8 @@ claude
 # start the flow: AI asks its questions and begins to work
 # (one kind - the flat layout, the path without the kind folder; several - docs/frontend/frontend-test-flow.md)
 Write the frontend tests by docs/frontend-test-flow.md
+# see how things are going - in the same session, at any moment: AI shows a report and goes on working
+/tests-report
 ```
 
 The layout in the project - [by folders or flat](PROJECT-STRUCTURE.md).
@@ -144,8 +147,9 @@ where - [PROJECT-STRUCTURE.md](PROJECT-STRUCTURE.md).
 ### Documents folder: where the value comes from
 
 The first one found:
-1. in the install command (**example:** `/tests-install ~/code/my-project backend docs=doc`);
-2. in the project's `docs/documents.md` - if the kit is already installed there;
+1. in the install command (**example:** `/tests-install ~/code/my-project backend docs=doc`); a nested one is
+   fine too - `docs=code-writing/tests`;
+2. in the project's `documents.md` - if the kit is already installed there: the install finds the folder itself;
 3. by default - `docs`.
 
 The coverage norms are not install settings but the goals of a work: the work asks for them
@@ -186,8 +190,11 @@ In one list, each with the recommended option. "As you suggest" - it takes that 
   question or ask.
 - **Tools** - what the machine lacks for the build and the tests (**example:** JDK, Node, Docker, Playwright): AI names
   it in one list before the analysis. You install it, or AI after your "yes".
-- **Claude Code permissions** - without them Claude Code asks about every command. "Yes" - AI shows the ready block,
-  you add it to `.claude/settings.local.json` yourself. Not needed in auto mode.
+- **Claude Code permissions** - without them Claude Code asks about every command.
+  - At every start AI checks by itself whether everything is allowed. It takes about 10 minutes.
+  - Something is missing - it shows a ready block, you add it to `.claude/settings.local.json`.
+  - The check is needed in auto mode too: if the company wants a question about a command (**example:** `curl`),
+    Claude Code asks there as well.
 - **Only e2e:**
   - **environment** - an own one is always needed; a shared one - you decide;
   - **test data** - is there enough of it for the main paths; not enough - it asks.
@@ -199,12 +206,31 @@ After the analysis - two more:
 - **Rule differences for the project** - AI suggests what to remove or change in the rules for this project
   (**example:** there is no login - access rights tests are not needed). You decide together.
 
-**You leave for the night** - say so at once: all questions come before the analysis, then - no stops until the end.
-Without you AI runs only the commands that pass without a question.
+**You leave for the night** - say so at once. Then AI asks all its questions before the analysis and works on its own
+after that. Wait until it says that everything is checked and you can go.
+
+While you are away, a command that nobody has allowed may be needed. Then AI:
+- does the same in another way - if the result is no worse;
+- there is no other way - leaves it until you are back and does the rest;
+- in the morning shows such commands first in the report.
 
 ## 4. What AI does
 
 What AI does next and which documents it keeps - [DESCRIBE_FLOW.md](DESCRIBE_FLOW.md).
+
+### See how things are going
+
+In the same session, at any moment - it does not interrupt the work:
+```text
+/tests-report
+```
+
+It shows:
+- how many % are done and at what time AI will finish;
+- hours and tests by steps;
+- the coverage: at the start and now;
+- the problems found;
+- what AI is waiting for from you.
 
 ## 5. A new work
 

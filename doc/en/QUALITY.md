@@ -1,3 +1,4 @@
+<!-- file version 2.2.0-dev.1 -->
 # 🧪 How we measure test quality
 
 English | [Русский](../ru/QUALITY.md)
@@ -18,7 +19,8 @@ claude
 ## 16 criteria
 
 Each one - from 1 to 10: 1-2 - bad, 5 - normal, 9-10 - a model. For each - one line "why", with numbers. The total - the
-sum and the average.
+sum and the average. The average is what the report shows at the end of a work, as one number: "was 4.2 → now 7.4 of
+10".
 
 | # | Criterion | What it means |
 |---|---|---|
@@ -62,8 +64,8 @@ before: checkAccess(user)          after:  (no such line)             a dropped 
 
 ## Would they catch past bugs - criterion 15
 
-We take 5 fixes of real past bugs in critical parts, temporarily bring the code back to how it was before the fix, and
-see whether the tests catch it. Not a single one found - we do not score the criterion, the reason - in the result.
+We take up to 5 fixes of real past bugs in critical parts, temporarily bring the code back to how it was before the
+fix, and see whether the tests catch it. No usable ones - we do not score the criterion, the reason - in the result.
 
 ## When we measure
 

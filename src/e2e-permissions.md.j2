@@ -9,6 +9,8 @@
 
 {% block tests %}e2e-тесты{% endblock %}
 
+{% block start_check %}установку зависимостей, запуск своего стенда, один тест в браузере{% endblock %}
+
 {% block allow_build %}
       "Bash(npm ci)", "Bash(npm test*)", "Bash(npm run *)", "Bash(npx playwright *)",
 {% endblock %}
@@ -33,7 +35,7 @@
 {% block commit_after %}полного прогона{% endblock %}
 
 {% block deny_more %}
-  "Read(**/playwright/.auth/**)"
+      "Read(**/playwright/.auth/**)",
 {% endblock %}
 
 {% block deny_notes %}

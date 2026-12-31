@@ -2,7 +2,7 @@
 name: tests-work
 description: A test work of a kind and the main file - start a new work (the last one is not finished - warn: it becomes invalid), create the main file or bring it to the sample, the sample of the main file for every update: current coverage, general agreements, how we write tests here, works - each with its folder, goals ("Initial" and "Agreed"), "before -> after", links, rule differences, steps, "Next", agreements of the work, measurements. The paths - from documents.md next to the skill. Use when asked for "a new work", "start again with other goals", "update the main file", when the rules are installed and when the flow says to start a work or update the main file. Invoked as /tests-work [<backend|e2e|frontend>] [what to do].
 ---
-<!-- file version 2.1.1 -->
+<!-- file version 2.2.0-dev.1 -->
 
 # /tests-work - test work and the main file
 
@@ -19,6 +19,11 @@ file - `MAIN`, the work folder - `WORK`; `<part docs>` - `<docs>/<kind>/` or `<d
 `<kind>-test-flow.md` lies. When to update and what to measure - by the flow of the test kind ("0. Documents ->
 0.1", the work - "0.2").
 The script - `python3 -I <docs>/tools/test-docs.py <command> ...` (below - `test-docs.py`).
+
+**Scripts** - not a ready tool but an idea: they show what we want to get. We tried to make them work at once, but before
+the first run in a project AI reads the script and fits it to the project: paths, names, the build. What it fixed - a
+line in the main file. `WARNING`, `ERROR`, `NOT MEASURED` in the output or an exit code that is not 0 -> we do not trust
+the result: AI finds the cause, fixes it and runs again.
 
 One main file per kind: the current state, the general agreements and the works. Commits are not written - they are
 in git. Works of different kinds do not get in each other's way: a new backend work does not interrupt the frontend

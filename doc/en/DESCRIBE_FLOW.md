@@ -1,3 +1,4 @@
+<!-- file version 2.2.0-dev.1 -->
 # 🔄 What the kit does and which documents it keeps
 
 English | [Русский](../ru/DESCRIBE_FLOW.md)
@@ -12,6 +13,8 @@ AI keeps the documents itself. How to install and run it - [HOW-TO-RUN-KIT.md](H
 
 - **Questions in one list** - the goals, may the code be changed, long runs, permissions; what they mean -
   [HOW-TO-RUN-KIT.md → 3. Questions before the start](HOW-TO-RUN-KIT.md#3-questions-before-the-start).
+- **Permissions** - at every start AI checks by itself whether everything is allowed. It takes about 10 minutes; then
+  it says that you can go.
 - **Tools** - checks that the machine has everything for the build and the tests; what is missing - names it in one
   list.
 - **[Key parts of the system](KEY-PARTS.md)** - there is no list or it is out of date → makes it: which parts matter
@@ -47,10 +50,28 @@ part is done. Each kind has its own steps:
 - frontend - logic tests, component tests;
 - e2e - new tests by the main paths through the screens.
 
+### After every plan. Do its tests catch errors
+
+A short check, about 15 minutes: AI puts in errors one at a time and runs only the tests of this plan.
+- **Which errors and how many** - it decides itself. Fast - it checks more; a rebuild is needed - only the most
+  important and suspicious.
+- **A test did not notice an error** → AI fixes it.
+- **The result** - in the plan: what was caught, did it help. AI changes the next plans by it.
+
+Where the error is:
+- backend and frontend - in a copy of the code;
+- e2e - in the backend's response: it is replaced right in the browser, the stand is not rebuilt.
+
 ### Last step. Do the tests catch errors
 
-It puts errors into a copy of the code one at a time and runs the tests. No test caught an error → it adds a test that
-catches it.
+The same, but over all the important code: it puts errors into a copy of the code one at a time and runs the tests. No
+test caught an error → it adds a test that catches it. What was caught after the plans is not repeated.
+
+AI decides which errors to put in:
+- more in complex code, fewer in simple code;
+- past bugs from the git history work well: it brings them back and looks whether the tests notice;
+- the history is no good (**example:** everything in one commit) → it does not spend time on it, takes complex places
+  of the code.
 
 ### Checking quality - "before → after"
 
@@ -60,6 +81,9 @@ work folder gets `-success`.
 
 ## How the work goes
 
+- **The goal is firm, the way is free.** The kit says what the result must be, and how to get there AI decides itself.
+  It knows a better way - it does it its own way and writes in the plan: what, why and what came out. Only you change
+  the goals and the bans.
 - **In plans of 3-4 hours** of AI work: AI keeps such a piece in its head as a whole. One plan is active; the next
   one - from "Next" of the main file.
 - **A new session goes on from the same place:** it opens the main file and the plan.
@@ -68,7 +92,12 @@ work folder gets `-success`.
 - **What already follows the rules - it leaves alone.**
 - **Numbers - in one place:** coverage, the number of tests, the run time - in the main file, the quality score - in
   the quality file.
-- **You leave for the night** - all questions before the analysis, then no stops until the end.
+- **You leave for the night** - AI asks all its questions before the analysis, then works on its own:
+  - a question came up - it writes it down and does what does not depend on the answer;
+  - a command was not allowed - it looks for another way, no worse; found none - leaves it until you are back.
+- **In the morning - a report on the screen:** first what is needed from you, then how much is done and left, hours,
+  tests, coverage. The work is finished - also the quality of the tests as one number: "before → after". You can ask
+  for the report at any moment: `/tests-report`.
 
 ## Skills in the project
 
@@ -77,6 +106,8 @@ They are installed together with the kit, AI keeps the documents by them:
 - `/tests-quality` - quality measurement ([QUALITY.md](QUALITY.md)); can be run on its own, without a work;
 - `/tests-violations` - violations report ([VIOLATIONS.md](VIOLATIONS.md)); can be run on its own;
 - `/tests-key-parts` - key parts of the system ([KEY-PARTS.md](KEY-PARTS.md)); can be run on its own;
+- `/tests-report` - a report on the screen: what is needed from you, how much is done and left; can be run in the
+  middle of the work;
 - `/tests-plan`, `/tests-issues` - AI calls them itself: the plan, the issues list.
 
 ## Documents
@@ -86,7 +117,8 @@ in the kind folder (in the flat layout - also right in `docs/`). How it looks, b
 [PROJECT-STRUCTURE.md](PROJECT-STRUCTURE.md).
 
 Next to them are the kit files - the rules, the flow, the quality method, the skills, the scripts. The install puts
-them there, AI does not change them.
+them there, AI does not change them - except the scripts: they are not a ready tool but an idea, AI fits them to the
+project.
 
 | Document | What is in it | When it appears | What happens to it later |
 |---|---|---|---|
@@ -95,7 +127,7 @@ them there, AI does not change them.
 | **Issues lists** `project-issues-<kind>.md`, `project-issues-common.md` | bugs the tests found, and tests to delete; the most critical on top, each with the risk and the hours to fix | before a work starts | a new finding - a new row |
 | **Work folder** `<kind>-work-<N>-<date>/` | the plans and violations reports of this work | a new work | finished - `-success`, interrupted by a new one - `-invalid` |
 | **Violations report** `violations-<date>.md` | what in the tests does not follow the rules | at step 0 and when violations appeared again | no violations left - `-invalid`; no more than five are kept |
-| **Plan** `plan-<date>.md` | rows of work for 3-4 hours, with ticks | before each part of the work | done - `-success`, replaced by a new one - `-invalid` |
+| **Plan** `plan-<date>.md` | rows of work for 3-4 hours, with ticks; under the table - questions to you, do the tests catch errors, what was done differently | before each part of the work | done - `-success`, replaced by a new one - `-invalid` |
 | **Quality** `<kind>-testing-quality-<date>.md` | the score by 16 criteria, errors in the code, past bugs | at the start of a work, at its end and when asked | does not change: a new measurement - a new file |
 
 ### When and which documents are created

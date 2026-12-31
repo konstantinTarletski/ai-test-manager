@@ -1,3 +1,4 @@
+<!-- file version 2.2.0-dev.1 -->
 # 📊 E2e-тесты: как проверяли и что получилось
 
 [English](../../en/e2e-tests-results-v2.0/README.md) | Русский

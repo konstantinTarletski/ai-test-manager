@@ -1,3 +1,4 @@
+<!-- file version 2.2.0-dev.1 -->
 # ⏱️ Сколько времени ушло
 
 [English](../../en/frontend-tests-results-v2.0/time.md) | Русский

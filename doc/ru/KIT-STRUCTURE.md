@@ -1,3 +1,4 @@
+<!-- file version 2.2.0-dev.1 -->
 # 📁 Структура репозитория кита: что где
 
 [English](../en/KIT-STRUCTURE.md) | Русский
@@ -31,7 +32,7 @@
  │   ├── vars.toml                  значения: нормы покрытия, пути документов, что в какой вид идёт
  │   ├── _test-flow.md.j2           общий flow — один на все виды, с блоками
  │   ├── _test-quality.md.j2        общий метод качества
- │   ├── _permissions.md.j2         общие разрешения Claude Code
+ │   ├── _permissions.md.j2         общие разрешения Claude Code и работа без человека
  │   ├── backend-test-flow.md.j2    flow бэкенда — только его блоки
  │   ├── backend-test-rules.md.j2   правила бэкенда
  │   ├── backend-…                  метод качества, разрешения; то же у frontend-… и e2e-…
