@@ -31,6 +31,9 @@ the result: AI finds the cause, fixes it and runs again.
   analysis) - from "Steps" of the main file.
 - **Done, %** - by hours: spent / (spent + left); a finished step - 100%. Not by the number of tests: they differ in
   size.
+- **Will be finished at about** - the time now + the hours left for the whole work, with the final measurement and the
+  closing. Rounded up to half an hour, not today -> with the date. Cannot go on without the human's answer -> "after the
+  answer - about 2 hours more". The work is finished -> no such line.
 - **Coverage** - the last full run, with its date, from the main file; "Start" - the measurement at the start of the
   work, from the same place. "About now" - to the covered lines add the size of the plan rows done after that run.
   E2e - the main paths passed, they are counted exactly.
@@ -50,6 +53,8 @@ block of questions).
 **Example:**
 
 > ### ☀️ Backend, work 2, 30.12 07:40 - 60% done
+>
+> 🏁 **The whole work will be finished** at about 20:00 on 30.12
 >
 > ❓ **Waiting for an answer:** 2 questions
 > 1. The command `<command>` is needed: it was refused while you were away. I suggest: run it now. Row 7 waits, I do
