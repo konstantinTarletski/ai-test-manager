@@ -35,6 +35,9 @@ the result: AI finds the cause, fixes it and runs again.
   of the plan rows done after that run. E2e - the main paths passed, they are counted exactly.
 - **Catch errors** - the sum of the checks after the plans (the results under the tables of the plans): how many were
   caught, how many weak tests were found and fixed, how much time it took.
+- **Quality** - only when the work is finished: the average score "before" and "with rules" from the quality file
+  (`QUALITY`). One overall number; the scores by criteria are in the file itself. "Before" was not measured -> only
+  "now".
 - **Issues** - the table "Open" of the `ISSUES` list; new ones - written down since the start of the work.
 - An approximate number -> with the sign `~`. Nothing to count it from -> "not known", we do not make it up.
 
@@ -47,8 +50,10 @@ block of questions).
 
 > ### ☀️ Backend, work 2, 30.12 07:40 - 60% done
 >
-> ❓ **Waiting for an answer:** 1 question
-> 1. May package X be installed for the tests? I suggest: yes. Meanwhile I do what does not depend on the answer.
+> ❓ **Waiting for an answer:** 2 questions
+> 1. The command `<command>` is needed: it was refused while you were away. I suggest: run it now. Row 7 waits, I do
+>    the rest.
+> 2. The discount at the boundary - 10% or 15%? I suggest: 10%, as in the code.
 >
 > **The whole work**
 >
@@ -82,8 +87,13 @@ block of questions).
 > 🎯 **Catch errors:** 14 of 15; the checks found 4 weak tests, 3 are fixed; took 35 minutes
 > 🐞 **New issues:** 4, critical 1 - `<link to the list>`
 > ⚠️ **Did not work out:** `<what and why, one line>`
-> ➡️ **From you:** answer the question, look through and commit
+> ➡️ **From you:** answer the questions, look through and commit
+
+**The work is finished** -> "finished" in the heading, no block "Now", one line before "Catch errors":
+
+> ⭐ **Test quality:** was 4.2 → now 7.4 of 10
 
 - Steps - all steps of the flow of this kind, in order; the coverage rows - as in the main file, the goals - "Agreed".
 - "What we work on" - the rows of the active plan, without sub-rows.
-- Questions - from the active plan ("Questions" under the table), each with the recommended option.
+- Questions - from the active plan ("Questions" under the table), each with the recommended option. The commands
+  refused without the human - first.

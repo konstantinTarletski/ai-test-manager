@@ -59,7 +59,8 @@ Rows - what we do, sub-rows - `1.1`, `1.2`; a sub-row has no goal and no numbers
 - A row is done -> `[x]`, "actually spent", tests - the fact; `test-docs.py total <plan>`.
 - Under the table, if there is something to write:
   - "**Questions:**" - questions to the human: the question itself, the recommended option, which rows wait for it;
-    answered - the answer goes there too, a general one - into the main file;
+    answered - the answer goes there too, a general one - into the main file. A command that was refused without the
+    human is a question too;
   - "**Catch errors:**" - the result of the check after the plan (flow, "3.4"): how many were caught, did it help, how
     long it took, what we change in the next plan.
 
@@ -68,6 +69,14 @@ Rows - what we do, sub-rows - `1.1`, `1.2`; a sub-row has no goal and no numbers
     Catch errors: 3 of 5 -> after the fixes 5 of 5, took 12 minutes.
     Did it help: yes, 2 weak tests found - a discount at the boundary, someone else's role; fixed.
     Next plan: boundaries are checked from the start; more errors, 6-7.
+    ```
+  - "**Done differently:**" - AI found a better way than the one in the flow ("The main thing: the goal is firm, the
+    way is free"): what, why, what came out.
+
+    **Example:**
+    ```text
+    Done differently: past bugs from git were not brought back - the whole history is one commit; took complex places.
+    Caught 4 of 4.
     ```
 - Rows with ticks - only in the plan. Agreed on something within the plan (for example, "these rows first") - as text
   in the plan. Had to rework it - edit the same file.

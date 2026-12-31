@@ -142,16 +142,16 @@ The templates are Jinja2:
 
 **Example:**
 ```text
-_test-flow.md.j2:              Which errors - only these:
+_test-flow.md.j2:              Which errors - these by default ...:
                                {% block step_last_what %}{% endblock %}
 
 frontend-test-flow.md.j2:      {% block step_last_what %}
-                                 - mutants - 2 in each critical file ...
+                                 - mutants - about 2 per critical file ...
                                {% endblock %}
 
 compiled -
-build/frontend-test-flow.md:   Which errors - only these:
-                                 - mutants - 2 in each critical file ...   ◄── put in from frontend-test-flow.md.j2
+build/frontend-test-flow.md:   Which errors - these by default ...:
+                                 - mutants - about 2 per critical file ...   ◄── from frontend-test-flow.md.j2
 ```
 
 ## Build: src → build

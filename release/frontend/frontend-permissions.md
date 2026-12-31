@@ -73,7 +73,8 @@ Something is left that the work cannot do without:
 
 1. There is another way with the same result -> do it that way.
 2. There is none -> **do not do it worse**: do not simplify the test, do not skip the check, do not put a tick. The plan
-   row - "waits for the human: the command ... is needed"; what depends on it waits too. The rest - do.
+   row - "waits for the human: the command ... is needed", and the command itself - into "Questions" under the plan
+   table: the report (`/tests-report`) takes it from there. What depends on it waits too. The rest - do.
 3. Nothing more can be done -> stop and write the report.
 
 ## 3. What to allow

@@ -13,6 +13,7 @@ AI keeps the documents itself. How to install and run it - [HOW-TO-RUN-KIT.md](H
 
 - **Questions in one list** - the goals, may the code be changed, long runs, permissions; what they mean -
   [HOW-TO-RUN-KIT.md → 3. Questions before the start](HOW-TO-RUN-KIT.md#3-questions-before-the-start).
+- **Permissions** - AI checks them itself at every start, about 10 minutes, and says when you can go.
 - **Tools** - checks that the machine has everything for the build and the tests; what is missing - names it in one
   list.
 - **[Key parts of the system](KEY-PARTS.md)** - there is no list or it is out of date → makes it: which parts matter
@@ -73,6 +74,8 @@ work folder gets `-success`.
 
 ## How the work goes
 
+- **The goal is firm, the way is free:** it knows a better way - it does it the better way and writes in the plan what
+  it did differently. Only you change the goals and the bans.
 - **In plans of 3-4 hours** of AI work: AI keeps such a piece in its head as a whole. One plan is active; the next
   one - from "Next" of the main file.
 - **A new session goes on from the same place:** it opens the main file and the plan.
@@ -82,9 +85,10 @@ work folder gets `-success`.
 - **Numbers - in one place:** coverage, the number of tests, the run time - in the main file, the quality score - in
   the quality file.
 - **You leave for the night** - all questions before the analysis, then no stops until the end. A question came up - AI
-  writes it down and does what does not depend on the answer.
-- **In the morning - a report on the screen:** how much is done and left, hours, tests, coverage, questions to you. The
-  same - at any moment: `/tests-report`.
+  writes it down and does what does not depend on the answer. Something was not allowed - it looks for another way, no
+  worse; there is none - it leaves it until you are back.
+- **In the morning - a report on the screen:** how much is done and left, hours, tests, coverage, questions to you; the
+  work is finished - also the quality "before → after". The same - at any moment: `/tests-report`.
 
 ## Skills in the project
 

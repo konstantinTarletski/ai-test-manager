@@ -139,16 +139,16 @@ python3 -I tools/tests-install.py /tmp/try-project backend --from=build
 
 **Пример:**
 ```text
-_test-flow.md.j2:              Какие ошибки — только эти:
+_test-flow.md.j2:              Какие ошибки — по умолчанию такие …:
                                {% block step_last_what %}{% endblock %}
 
 frontend-test-flow.md.j2:      {% block step_last_what %}
-                                 - мутанты — по 2 в каждый файл critical …
+                                 - мутанты — примерно по 2 на файл critical …
                                {% endblock %}
 
 собрано —
-build/frontend-test-flow.md:   Какие ошибки — только эти:
-                                 - мутанты — по 2 в каждый файл critical …   ◄── вставлено из frontend-test-flow.md.j2
+build/frontend-test-flow.md:   Какие ошибки — по умолчанию такие …:
+                                 - мутанты — примерно по 2 на файл critical …   ◄── из frontend-test-flow.md.j2
 ```
 
 ## Сборка: src → build

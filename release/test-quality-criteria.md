@@ -139,7 +139,7 @@ whether a test fails. This is mutation testing.
 
 Real past bugs would not get through.
 **Why:** a check on real errors, not on made-up ones.
-**How:** we take 5 fixed bugs from the history, temporarily bring the code back to how it was before the fix - the
+**How:** we take up to 5 fixed bugs from the history, temporarily bring the code back to how it was before the fix - the
 bug is in the code again - and see whether a test fails.
 
 - **Backend:** bugs from the git history.

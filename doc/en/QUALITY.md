@@ -63,8 +63,8 @@ before: checkAccess(user)          after:  (no such line)             a dropped 
 
 ## Would they catch past bugs - criterion 15
 
-We take 5 fixes of real past bugs in critical parts, temporarily bring the code back to how it was before the fix, and
-see whether the tests catch it. Not a single one found - we do not score the criterion, the reason - in the result.
+We take up to 5 fixes of real past bugs in critical parts, temporarily bring the code back to how it was before the
+fix, and see whether the tests catch it. No usable ones - we do not score the criterion, the reason - in the result.
 
 ## When we measure
 

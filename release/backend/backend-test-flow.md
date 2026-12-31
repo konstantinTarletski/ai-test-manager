@@ -6,6 +6,16 @@ The goal - `RULES` ("Backend tests - how it should be"), terms - `TERMS`; docume
 its number in quotes (**example:** "3.2"), to an item of the rules - with the key (**example:**
 `RULES -> 2. General -> 2.5`).
 
+## The main thing: the goal is firm, the way is free
+
+- The goals and the rules say what the result must be. How to get there - AI decides.
+- The way written here is the default. There is a better one -> do it the better way, no need to ask.
+- Better means the same result or a stronger one. Faster but weaker is not better.
+- A step gives nothing in this project (**example:** git has no usable history) -> replace it with another one or skip
+  it.
+- Done differently -> one line under the plan table: "Done differently: what, why, what came out".
+- The freedom is only in the way. The goals and the bans are changed by the human.
+
 ## 0. Documents
 
 What to write inside a document - the skill; we pass it the document path as a parameter.
@@ -262,11 +272,14 @@ main paths, critical first: if time runs out, the important part is done.
 - How: in a copy of the code (a clone of the repository) put in one error at a time, the tests after each: all of them
   or only those that run the code with the error (which ones - AI decides). No test failed -> fix an existing test, if
   that is simpler, or add one new test that catches it; the coverage does not drop.
-  Those caught after the plans ("3.4") count and are not repeated. Which errors - only these:
-  - mutants - 2 in each critical file from `KEY-PARTS`, the kinds - in the quality method (criterion 14);
-  - past bugs - revert each fix from the git history that is still in the code and reverts with one change
-    (criterion 15).
-- Done: each error from this list is caught by a test. Not caught, but the user will not notice it or a test cannot
+  Those caught after the plans ("3.4") count and are not repeated. Which errors - these by default; there are
+  more useful ones -> take your own:
+  - mutants - about 2 per critical file from `KEY-PARTS`: more in a complex one, fewer in a simple one; the kinds - in
+    the quality method (criterion 14);
+  - past bugs - revert fixes from the git history that are still in the code and revert with one change
+    (criterion 15). The history is not usable (**example:** messages about nothing, everything in one commit) -> do not
+    dig, take errors where the code is complex.
+- Done: each error put in is caught by a test. Not caught, but the user will not notice it or a test cannot
   catch it -> a line in the plan with the reason.
 
 ### 3.2 Rules for all steps

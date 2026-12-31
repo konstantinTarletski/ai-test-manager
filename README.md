@@ -32,6 +32,7 @@ English | [Русский](README.ru.md)
    ```text
    Norms - as you suggest (the default), permissions granted. I am leaving until the morning.
    ```
+   ✅ AI checks everything for about 10 minutes, asks about everything at once and says when you can go.
 
 5. ☀️ **In the morning - the result:** new tests, coverage and quality "before → after", a list of the bugs found.
 
