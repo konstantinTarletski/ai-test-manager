@@ -34,7 +34,7 @@
      │   ├── backend-test-flow.md              порядок работы             ┐
      │   ├── backend-test-rules.md             какими должны быть тесты   │ файлы кита — вида
      │   ├── backend-test-quality-method.md    как мерить качество        │
-     │   ├── backend-permissions.md            разрешения Claude Code     ┘
+     │   ├── backend-permissions.md            разрешения, работа без вас ┘
      │   │
      │   ├── backend-testing.md                главный файл               ┐
      │   ├── project-issues-backend.md         проблемы, которые нашли    │

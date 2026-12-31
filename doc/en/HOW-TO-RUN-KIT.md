@@ -188,10 +188,11 @@ In one list, each with the recommended option. "As you suggest" - it takes that 
   question or ask.
 - **Tools** - what the machine lacks for the build and the tests (**example:** JDK, Node, Docker, Playwright): AI names
   it in one list before the analysis. You install it, or AI after your "yes".
-- **Claude Code permissions** - without them Claude Code asks about every command. AI checks them itself at every
-  start, it takes about 10 minutes, and shows the ready block. You add it to `.claude/settings.local.json`.
-  The check is needed in auto mode too: Claude Code asks about the commands from the company's rules (**example:**
-  `curl`) there as well.
+- **Claude Code permissions** - without them Claude Code asks about every command.
+  - At every start AI checks by itself whether everything is allowed. It takes about 10 minutes.
+  - Something is missing - it shows a ready block, you add it to `.claude/settings.local.json`.
+  - The check is needed in auto mode too: if the company wants a question about a command (**example:** `curl`),
+    Claude Code asks there as well.
 - **Only e2e:**
   - **environment** - an own one is always needed; a shared one - you decide;
   - **test data** - is there enough of it for the main paths; not enough - it asks.
@@ -203,13 +204,20 @@ After the analysis - two more:
 - **Rule differences for the project** - AI suggests what to remove or change in the rules for this project
   (**example:** there is no login - access rights tests are not needed). You decide together.
 
-**You leave for the night** - say so at once: all questions come before the analysis, then - no stops until the end.
-Wait until AI says that everything is checked and you can go. Without you it runs only the commands that pass without
-a question.
+**You leave for the night** - say so at once. Then AI asks all its questions before the analysis and works on its own
+after that. Wait until it says that everything is checked and you can go.
+
+While you are away, a command that nobody has allowed may be needed. Then AI:
+- does the same in another way - if the result is no worse;
+- there is no other way - leaves it until you are back and does the rest;
+- in the morning shows such commands first in the report.
 
 ## 4. What AI does
 
 What AI does next and which documents it keeps - [DESCRIBE_FLOW.md](DESCRIBE_FLOW.md).
+
+How things are going - `/tests-report <kind>`, at any moment: how much is done, how much is left and what AI is
+waiting for from you.
 
 ## 5. A new work
 

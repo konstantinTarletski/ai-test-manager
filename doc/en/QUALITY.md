@@ -19,7 +19,8 @@ claude
 ## 16 criteria
 
 Each one - from 1 to 10: 1-2 - bad, 5 - normal, 9-10 - a model. For each - one line "why", with numbers. The total - the
-sum and the average.
+sum and the average. The average is what the report shows at the end of a work, as one number: "was 4.2 → now 7.4 of
+10".
 
 | # | Criterion | What it means |
 |---|---|---|

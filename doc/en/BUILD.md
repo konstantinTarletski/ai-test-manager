@@ -69,7 +69,7 @@ All commands - in Claude Code opened in the kit folder.
    key_parts = 80
    ```
 3. **Build** - `/ai-build compile`. A block the kind must fill in (`required`) is left empty → the build stops and names
-   it. The common flow has 10 such blocks. A value that a template takes from `vars.toml` is missing - it also stops and
+   it. The common flow has 11 such blocks. A value that a template takes from `vars.toml` is missing - it also stops and
    names it.
 4. **Skills** - the descriptions of the skills list the kinds (`<backend|e2e|frontend>`): add the new one.
 5. **Check** - by a trial install (below, "Check before a release").
@@ -123,7 +123,7 @@ Three families of files are built this way:
 |---|---|---|
 | `_test-flow.md.j2` | flow: steps, order of work, documents | `<kind>-test-flow.md.j2` |
 | `_test-quality.md.j2` | the method of analyzing test quality: 16 criteria, the measurement | `<kind>-test-quality-method.md.j2` |
-| `_permissions.md.j2` | Claude Code permissions for working with tests | `<kind>-permissions.md.j2` |
+| `_permissions.md.j2` | Claude Code permissions and working without the human | `<kind>-permissions.md.j2` |
 
 The test rules (`<kind>-test-rules.md`) are each kind's own, without a common file.
 

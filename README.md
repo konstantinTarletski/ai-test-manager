@@ -51,7 +51,8 @@ English | [Русский](README.ru.md)
 - 🚀 [how to install and run it](doc/en/HOW-TO-RUN-KIT.md);
 - 📊 [what came out: the reports for all kinds and versions](doc/en/tests-results.md);
 - ⚙️ [how it all works](doc/en/DESCRIBE_FLOW.md);
-- 📄 [which documents AI keeps](doc/en/PROJECT-STRUCTURE.md).
+- 📄 [which documents AI keeps](doc/en/PROJECT-STRUCTURE.md);
+- 📜 [how the kit appeared and what changed by version](doc/en/HISTORY.md).
 
 ## ✅ What you need
 
@@ -90,12 +91,12 @@ During a work, at any moment:
 
 👉 More - [how to build your own version](doc/en/BUILD.md).
 
-## 🔭 Plans: what we will improve in the kit
+## 🔭 Plans for version 3.0
 
 1. Go over the form of the plan and the other reports again - make them nicer.
 2. Go over the rules of all three kinds again and regroup them: the same structure, handy numbering, above all for
    the groups - the big items, so that we refer mostly to them everywhere.
-3. Version 3.0: separate security tests - only for the backend for now, hard and deep, only security. Still deciding
+3. Separate security tests - only for the backend for now, hard and deep, only security. Still deciding
    how: build them into the current flow or make a separate one.
 
 ## 📄 License

@@ -35,7 +35,7 @@ project - in its `docs/documents.md`.
      │   ├── backend-test-flow.md              order of work              ┐
      │   ├── backend-test-rules.md             what tests should be like  │ kit files - of the kind
      │   ├── backend-test-quality-method.md    how to measure quality     │
-     │   ├── backend-permissions.md            Claude Code permissions    ┘
+     │   ├── backend-permissions.md            permissions, night work    ┘
      │   │
      │   ├── backend-testing.md                main file                  ┐
      │   ├── project-issues-backend.md         issues the tests found     │

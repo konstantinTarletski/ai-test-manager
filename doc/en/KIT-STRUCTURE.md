@@ -32,7 +32,7 @@ Only where which folders and files are.
  │   ├── vars.toml                  values: coverage norms, document paths, what goes into which kind
  │   ├── _test-flow.md.j2           the common flow - one for all kinds, with blocks
  │   ├── _test-quality.md.j2        the common quality method
- │   ├── _permissions.md.j2         the common Claude Code permissions
+ │   ├── _permissions.md.j2         the common Claude Code permissions and working without the human
  │   ├── backend-test-flow.md.j2    the backend flow - only its blocks
  │   ├── backend-test-rules.md.j2   the backend rules
  │   ├── backend-...                the quality method, permissions; the same for frontend-... and e2e-...
