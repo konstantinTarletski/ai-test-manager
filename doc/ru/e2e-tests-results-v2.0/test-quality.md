@@ -1,3 +1,4 @@
+<!-- file version 2.2.0-dev.1 -->
 # 🧪 Качество тестов
 
 [English](../../en/e2e-tests-results-v2.0/test-quality.md) | Русский

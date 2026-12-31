@@ -1,3 +1,4 @@
+<!-- file version 2.2.0-dev.1 -->
 # 📁 Structure in the project: what is where
 
 English | [Русский](../ru/PROJECT-STRUCTURE.md)

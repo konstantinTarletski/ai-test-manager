@@ -1,3 +1,4 @@
+<!-- file version 2.2.0-dev.1 -->
 # 🏗️ Your own version of the kit: how it is built
 
 English | [Русский](../ru/BUILD.md)
@@ -223,7 +224,7 @@ Inside it runs the commands below.
 ```text
 python3 -I tools/ai-build.py version 2.1.1  ← is the number in order?
 python3 -I tools/ai-build.py changed [code|doc]  ← what has changed and waits for translation: kit, documents or all
-python3 -I tools/ai-build.py mark <source>       ← translated → remember it; for documents - links to each other
+python3 -I tools/ai-build.py mark <source>       ← translated → remember it; for documents - the number and links to each other
 python3 -I tools/ai-build.py pack           ← the scripts - into release/tools/
 python3 -I tools/ai-build.py gaps           ← the gaps in the English text are the same as in the Russian one
 python3 -I tools/ai-build.py stamp 2.1.1    ← the number into all files
@@ -232,11 +233,13 @@ python3 -I tools/ai-build.py stamp 2.1.1    ← the number into all files
 
 ## Release number
 
-- The number is in every file of `release/`, the same in all of them:
-  - at the top - `<!-- file version 2.1.0 -->`, "file version";
+- The number is the same in all files: `release/`, the kit's skills, the scripts `tools/`, the documents `doc/`, both
+  README:
+  - at the top - `<!-- file version 2.1.0 -->`, "file version"; it is not seen on a GitHub page, only in the file itself;
   - in scripts - `# file version 2.1.0`;
   - the word "kit" is not in the project's files;
-  - the same number - in `VERSION` in the root of the repository and in `.claude-plugin/plugin.json`.
+  - the same number - in `VERSION` in the root of the repository and in `.claude-plugin/plugin.json`;
+  - there is no number in `src/` and `build/`: the next release is built from them.
 - The human names the number, always three numbers.
 - In order - the next one after the last release: after `2.1.0` it is `2.1.1`, `2.2.0` or `3.0.0`. Another one - the
   script warns.

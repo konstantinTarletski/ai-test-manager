@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-# file version 2.1.1
+# file version 2.2.0-dev.1
 """Do the tests catch small errors? Put one error at a time into the code, run a test suite, count new failures.
 
 Usage:
   python3 mutation-check.py <config.json> <repo-dir> <suite> [<id>,<id>...] [--no-baseline] [--env=<name>]
+      [--from=<working copy>] [--minutes=<n>]
 
 - config.json: the suites (test commands and the folders of their results: JUnit XML files or the Jest report of
   `jest --json --outputFile=<folder>/<file>.json`) and the items: errors put into the code
@@ -16,6 +17,10 @@ Usage:
   The baseline finds no tests or all of them fail -> it stops: nothing to measure, fix the run first.
 - env: environment variables for the build (JAVA_HOME); when the two commits need different ones,
   "env" holds named sets and --env=<name> picks one.
+- from: the check after a plan, its tests are not committed yet. The clone is put on the commit of the working copy and
+  gets its changes: changed, new and deleted files. The working copy is only read; one clone is enough for all plans.
+- minutes: about how long the whole check may take; a quarter more is fine. The next item would not fit even so - it
+  is not run, the ids are printed.
 
 An item is caught when at least one test fails that did not fail in the baseline.
 An item with no answer is NOT MEASURED, never "not caught": the code does not build, the run gave no new results, the
@@ -29,6 +34,7 @@ import argparse
 import glob
 import json
 import os
+import shutil
 import signal
 import subprocess
 import sys
@@ -38,6 +44,43 @@ from pathlib import Path
 
 BUILD_FAILED = ("Compilation failed", "compileJava FAILED", "compileTestJava FAILED")  # in the output of the run
 NOT_STARTED = "#the file does not run"
+
+
+def git(repo, *command):
+    """The output of a git command as a list of its NUL-separated parts; git fails - the script stops."""
+    p = subprocess.run(["git", "-C", repo, *command], capture_output=True, check=False)
+    if p.returncode:
+        sys.exit(f"ERROR git {' '.join(command)} in {repo}: {p.stderr.decode('utf-8', 'replace').strip()}")
+    return [part for part in p.stdout.decode("utf-8", "replace").split("\0") if part.strip()]
+
+
+def take_changes(source, clone):
+    """Puts the clone on the commit of the working copy and copies the changes that are not committed."""
+    source = git(source, "rev-parse", "--show-toplevel")[0].strip()
+    clone_root = git(clone, "rev-parse", "--show-toplevel")[0].strip()
+    if os.path.realpath(source) == os.path.realpath(clone_root):
+        sys.exit(f"ERROR {clone} is the working copy itself, a clone is needed: git clone --shared {source} <dir>")
+    copied = Path(f"{clone_root}-copied.txt")  # the new files of the last time: not in git, checkout leaves them
+    for name in copied.read_text(encoding="utf-8").splitlines() if copied.is_file() else []:
+        Path(clone_root, name).unlink(missing_ok=True)
+    git(clone, "checkout", "--quiet", "--force", "--detach", git(source, "rev-parse", "HEAD")[0].strip())
+    changed = []
+    # --ignore-cr-at-eol: a Windows checkout read from WSL shows every file as changed, only the line ends differ
+    for line in git(source, "diff", "HEAD", "--numstat", "-z", "--no-renames", "--ignore-cr-at-eol"):
+        plus, minus, name = line.split("\t", 2)
+        if (plus, minus) != ("0", "0"):
+            changed.append(name)
+    added = git(source, "ls-files", "--others", "--exclude-standard", "-z")
+    copied.write_text("\n".join(added), encoding="utf-8")
+    changed += added
+    for name in changed:
+        old, new = Path(source, name), Path(clone_root, name)
+        if old.is_file():
+            new.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(old, new)
+        elif new.is_file():
+            new.unlink()
+    print(f"changes of the working copy: {len(changed)} files", flush=True)
 
 
 def result_files(repo, suite):
@@ -147,7 +190,10 @@ def main():
     parser.add_argument("ids", nargs="?")
     parser.add_argument("--no-baseline", action="store_true")
     parser.add_argument("--env")
+    parser.add_argument("--from", dest="source")
+    parser.add_argument("--minutes", type=float)
     options = parser.parse_args()
+    started = time.time()
     config = json.loads(Path(options.config).read_text(encoding="utf-8"))
     repo, suite_name = os.path.abspath(options.repo), options.suite
     ids = options.ids.split(",") if options.ids else [item["id"] for item in config["items"]]
@@ -166,6 +212,8 @@ def main():
     out_file = f"{repo}-{suite_name}-results.json"
     base_file = f"{repo}-{suite_name}-baseline.txt"
     results = json.loads(Path(out_file).read_text(encoding="utf-8")) if os.path.exists(out_file) else {}
+    if options.source:
+        take_changes(options.source, repo)
 
     if options.no_baseline and os.path.exists(base_file):
         base = set(Path(base_file).read_text(encoding="utf-8").splitlines())
@@ -186,6 +234,8 @@ def main():
     if stop:
         print("stop:", stop, flush=True)
         sys.exit(1)
+    if base:
+        print("WARNING", f"{len(base)} tests fail before any error, they catch nothing:", sorted(base)[:5], flush=True)
     base_secs, base_code = (results.get("baseline", {}).get(key) for key in ("secs", "code"))
     limit = suite.get("timeout") or (max(60, 3 * base_secs) if base_secs else None)
     print("time limit of an item:", f"{limit}s" if limit else "none (no saved baseline time)", flush=True)
@@ -197,7 +247,12 @@ def main():
             print(item["id"], "NOT MEASURED:", result["error"], flush=True)
 
     items = [item for item in config["items"] if item["id"] in ids]
-    for item in items:
+    longest = base_secs or 0
+    for k, item in enumerate(items):
+        if options.minutes and time.time() - started + longest > options.minutes * 60 * 1.25:
+            print("time is up, not run:", ", ".join(left["id"] for left in items[k:]), flush=True)
+            items = items[:k]
+            break
         path = Path(repo, item["file"])
         if not path.is_file():
             save(item, {"error": f"no file {item['file']}"})
@@ -216,6 +271,7 @@ def main():
             secs, compiled, text, timed_out, code = run(repo, suite, env, limit)
         finally:
             path.write_bytes(original)
+        longest = max(longest, secs)
         if timed_out:
             save(item, {"caught": True, "timeout": limit, "secs": secs})
             print(item["id"], "caught", f"timeout {limit}s", flush=True)

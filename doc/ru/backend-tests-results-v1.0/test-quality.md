@@ -1,3 +1,4 @@
+<!-- file version 2.2.0-dev.1 -->
 # 🧪 Качество тестов
 
 [English](../../en/backend-tests-results-v1.0/test-quality.md) | Русский

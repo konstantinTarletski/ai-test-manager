@@ -1,3 +1,4 @@
+<!-- file version 2.2.0-dev.1 -->
 # 📁 Structure of the kit repository: what is where
 
 English | [Русский](../ru/KIT-STRUCTURE.md)

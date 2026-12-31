@@ -6,6 +6,14 @@
 # Объём одного плана: flow (4.3), скилл tests-work.
 plan_size = "3–4 ч"
 
+# Что сказать о скриптах в скиллах, которые их запускают: tests-issues, tests-plan, tests-quality, tests-report,
+# tests-work.
+scripts_note = """
+не готовый инструмент, а идея: показывают, что мы хотим получить. Мы старались, чтобы работали сразу, но
+перед первым запуском в проекте AI читает скрипт и подгоняет под проект: пути, имена, сборка. Что поправил — строкой в
+главный файл. `WARNING`, `ERROR`, `NOT MEASURED` в выводе или код выхода не 0 → результату не верим: AI находит
+причину, правит и запускает снова."""
+
 # <docs> — папка документов тестов проекта: общие файлы кита и общие документы; <docs части> — файлы кита вида и
 # документы части: папка вида <docs>/<вид>/ или, в плоской раскладке, сама <docs> (выбирает установка).
 # В проекте — documents.md. Пропуск ([gaps]).
@@ -41,7 +49,7 @@ docs_folder = "docs"
 # Номер выпуска — не здесь: его называет человек, ставит ai-build.py stamp <номер>.
 [release]
 common = ["documents.md", "terms.md", "test-quality-criteria.md"]
-skills = ["tests-issues", "tests-key-parts", "tests-plan", "tests-quality", "tests-violations", "tests-work"]
+skills = ["tests-issues", "tests-key-parts", "tests-plan", "tests-quality", "tests-report", "tests-violations", "tests-work"]
 tools = ["test-docs.py", "mutation-check.py"]
 kit_skills = ["ai-build", "tests-install"]
 skip = ["README.md"]

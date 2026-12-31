@@ -2,6 +2,7 @@
 name: tests-install
 description: Install the test kit into a project or update it there - the kit files into the project's documents folder (the common ones into it, the files of a kind into the kind folder or next to them, flat), the scripts into tools/, the gap (the documents folder) with the project's value, not given by the human - the default; the layout - by kind folders or flat - show it as trees and ask; the main file of each kind - create it without works or bring it to the sample. It does not start a work - that is /tests-work in the project. Installs the test kinds separately or together: backend, frontend, e2e, all. Use when asked to "install the test kit", "set up the test rules", "update the kit in the project". Called as /tests-install <project folder> <kind>... | all, for example /tests-install ~/code/my-project frontend.
 ---
+<!-- file version 2.2.0-dev.1 -->
 
 # /tests-install - install or update the test kit
 

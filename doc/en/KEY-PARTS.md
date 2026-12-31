@@ -1,3 +1,4 @@
+<!-- file version 2.2.0-dev.1 -->
 # 🗝️ Key parts of the system: how AI finds them
 
 English | [Русский](../ru/KEY-PARTS.md)

@@ -1,3 +1,4 @@
+<!-- file version 2.2.0-dev.1 -->
 # 📁 Структура репозитория кита: что где
 
 [English](../en/KIT-STRUCTURE.md) | Русский

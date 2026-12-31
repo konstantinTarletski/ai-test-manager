@@ -1,4 +1,4 @@
-<!-- file version 2.1.1 -->
+<!-- file version 2.2.0-dev.1 -->
 # 🧪 Backend tests - quality analysis: method
 
 Coverage shows which code the tests run, but does not say whether the tests are good. This analysis answers three
@@ -86,6 +86,15 @@ and Gradle; for another project fix the patterns at the start of the file.
   ```
 
 - The script - `<docs>/tools/mutation-check.py` (`<docs>` - the folder with `documents.md`), how to use it - at its start.
+- **After a plan** (flow, "3.4") - the same script and config: the suite `plan` - only the tests of the plan
+  (**example:** `./gradlew :orders:test --tests '*OrderServiceTest'`), the errors - with their own `id`. The clone - one for the
+  whole work; the script itself puts it on the commit of the working copy and brings over what is not
+  committed:
+
+  ```text
+  python3 -I <docs>/tools/mutation-check.py <config.json> <clone> plan <id>,<id> --from=<working copy> --minutes=15
+  ```
+
 - **Caught** - at least one test failed that did not fail in the base run.
 - **Score:** the share caught, roughly a tenth of the percentage: 12 of 12 - 10, 10 of 12 - 8, 6 of 12 - 5, 2 of 12 - 2.
 

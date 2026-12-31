@@ -1,3 +1,4 @@
+<!-- file version 2.2.0-dev.1 -->
 # 🔄 What the kit does and which documents it keeps
 
 English | [Русский](../ru/DESCRIBE_FLOW.md)
@@ -47,10 +48,22 @@ part is done. Each kind has its own steps:
 - frontend - logic tests, component tests;
 - e2e - new tests by the main paths through the screens.
 
+### After every plan. Do its tests catch errors
+
+A short check, about 15 minutes: AI puts in errors one at a time and runs only the tests of this plan.
+- **Which errors and how many** - it decides itself. Fast - it checks more; a rebuild is needed - only the most
+  important and suspicious.
+- **A test did not notice an error** → AI fixes it.
+- **The result** - in the plan: what was caught, did it help. AI changes the next plans by it.
+
+Where the error is:
+- backend and frontend - in a copy of the code;
+- e2e - in the backend's response: it is replaced right in the browser, the stand is not rebuilt.
+
 ### Last step. Do the tests catch errors
 
-It puts errors into a copy of the code one at a time and runs the tests. No test caught an error → it adds a test that
-catches it.
+The same, but over all the important code: it puts errors into a copy of the code one at a time and runs the tests. No
+test caught an error → it adds a test that catches it. What was caught after the plans is not repeated.
 
 ### Checking quality - "before → after"
 
@@ -68,7 +81,10 @@ work folder gets `-success`.
 - **What already follows the rules - it leaves alone.**
 - **Numbers - in one place:** coverage, the number of tests, the run time - in the main file, the quality score - in
   the quality file.
-- **You leave for the night** - all questions before the analysis, then no stops until the end.
+- **You leave for the night** - all questions before the analysis, then no stops until the end. A question came up - AI
+  writes it down and does what does not depend on the answer.
+- **In the morning - a report on the screen:** how much is done and left, hours, tests, coverage, questions to you. The
+  same - at any moment: `/tests-report`.
 
 ## Skills in the project
 
@@ -77,6 +93,7 @@ They are installed together with the kit, AI keeps the documents by them:
 - `/tests-quality` - quality measurement ([QUALITY.md](QUALITY.md)); can be run on its own, without a work;
 - `/tests-violations` - violations report ([VIOLATIONS.md](VIOLATIONS.md)); can be run on its own;
 - `/tests-key-parts` - key parts of the system ([KEY-PARTS.md](KEY-PARTS.md)); can be run on its own;
+- `/tests-report` - a report on the screen: how much is done and how much is left; can be run in the middle of the work;
 - `/tests-plan`, `/tests-issues` - AI calls them itself: the plan, the issues list.
 
 ## Documents
@@ -86,7 +103,8 @@ in the kind folder (in the flat layout - also right in `docs/`). How it looks, b
 [PROJECT-STRUCTURE.md](PROJECT-STRUCTURE.md).
 
 Next to them are the kit files - the rules, the flow, the quality method, the skills, the scripts. The install puts
-them there, AI does not change them.
+them there, AI does not change them - except the scripts: they are not a ready tool but an idea, AI fits them to the
+project.
 
 | Document | What is in it | When it appears | What happens to it later |
 |---|---|---|---|

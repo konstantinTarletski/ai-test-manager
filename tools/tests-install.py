@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# file version 2.2.0-dev.1
 """tests-install: put the test kit into a project, or update it there, with the project's values in the gaps.
 
 A gap is a value the project sets: in the kit files it stands between <!-- SET: <key> --> and <!-- /SET -->.
@@ -414,10 +415,10 @@ def main():
 
     docs = given.get("docs")
     if docs is None:
-        found = [p for p in sorted(project.glob(f"*/{SETTINGS}")) if carries_gaps(p)]
+        found = [p for deep in ("*", "*/*") for p in sorted(project.glob(f"{deep}/{SETTINGS}")) if carries_gaps(p)]
         if len(found) > 1:
             fail(f"several kit copies: {', '.join(str(p.relative_to(project)) for p in found)} - give docs=<folder>")
-        docs = found[0].parent.name if found else defaults["docs"]
+        docs = found[0].parent.relative_to(project).as_posix() if found else defaults["docs"]
     own = project / docs / SETTINGS
     project_values = gap_values(own) if carries_gaps(own) else {}
     for key in sorted(set(project_values) - set(defaults)):
@@ -436,8 +437,8 @@ def main():
                 print(f"warning   {key} is not in {own.relative_to(project)} (its SET mark is gone?) - kit default")
     values = {**defaults, **project_values, **given}
     docs = values["docs"]
-    if not docs or "/" in docs or "\\" in docs or docs in (".", ".."):
-        fail(f"docs must be one folder right in the project root, not {docs!r}")
+    if not docs or "\\" in docs or any(part in ("", ".", "..") for part in docs.split("/")):
+        fail(f"docs must be a folder inside the project (docs, code-writing/tests), not {docs!r}")
 
     print(f"kit       {KIT / source_name}, kinds: {', '.join(kinds)}")
     number = re.compile(r"file version (\d[\w.-]*?)(?: -->|\s|$)")

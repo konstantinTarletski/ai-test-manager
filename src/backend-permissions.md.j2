@@ -5,6 +5,8 @@
 
 {% block status %}Собрано по тому, что разрешали на трёх проектах{% endblock %}
 
+{% block start_check %}сборку, один юнит-тест, один интеграционный тест (Docker){% endblock %}
+
 {% block allow_build %}
       "Bash(./gradlew *)",
 {% endblock %}
@@ -24,7 +26,7 @@
 {% endblock %}
 
 {% block quality_allow %}
-"Bash(python3 -I */tools/mutation-check.py *)", "Bash(python3 -I */tools/testmetrics.py *)"
+      "Bash(python3 -I */tools/mutation-check.py *)", "Bash(python3 -I */tools/testmetrics.py *)",
 {% endblock %}
 
 {% block quality_notes %}
@@ -39,5 +41,5 @@
 
 {% block dont_give %}
 - `Bash(curl *)`, `Bash(python3 *)`, `Bash(docker run *)` целиком — это любой запрос наружу или любая программа.
-  Разрешать по одному скрипту, как в разделе 2.
+  Разрешать по одному скрипту, как в «3. Что разрешить».
 {% endblock %}

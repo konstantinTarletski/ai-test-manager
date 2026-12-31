@@ -1,4 +1,4 @@
-<!-- file version 2.1.1 -->
+<!-- file version 2.2.0-dev.1 -->
 # 🧪 Frontend tests - quality analysis: method
 
 Coverage shows which code the tests run, but does not say whether the tests are good. This analysis answers three
@@ -88,6 +88,15 @@ finding elements by role and text against CSS, inner fields of components, real 
 
 - The script - `<docs>/tools/mutation-check.py` (`<docs>` - the folder with `documents.md`), how to use it - at its start.
   Mutants - by hand, with this script, with any framework and runner.
+- **After a plan** (flow, "3.4") - the same script and config: the suite `plan` - only the tests of the plan
+  (**example:** `npx jest --json --outputFile=<folder>/results.json order.test.tsx`), the errors - with their own `id`. The clone - one for the
+  whole work, `npm ci` - once; the script itself puts it on the commit of the working copy and brings over what is not
+  committed:
+
+  ```text
+  python3 -I <docs>/tools/mutation-check.py <config.json> <clone> plan <id>,<id> --from=<working copy> --minutes=15
+  ```
+
 - **Caught** - at least one test failed that did not fail in the base run.
 - **Score:** the share caught, roughly a tenth of the percentage: 12 of 12 - 10, 10 of 12 - 8, 6 of 12 - 5, 2 of 12 - 2.
 

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# file version 2.2.0-dev.1
 """ai-build: the kit is written as Russian Jinja2 templates (src/), compiled into Russian Markdown (build/)
 and translated into English (release/).
 
@@ -31,9 +32,10 @@ Release translates three things, each source into its English file:
                    skill
   doc/ru/<path> -> doc/en/<path>        README.ru.md -> README.md
 pack copies the scripts of tools/ into release/tools/. The copies are never edited by hand.
-Every file of release/ carries the release number, the same in all of them: <!-- file version <number> --> on top (a
-skill - after its front matter), # file version <number> under the first line of a script; the word "kit" is never
-written into a project. The number is always three numbers (2.1.0), the human gives it; VERSION (in the root of the
+Every file of release/, the kit's own skills, the scripts of tools/, the documents of doc/ and both README carry the
+release number, the same in all of them: <!-- file version <number> --> on top (a skill - after its front matter),
+# file version <number> under the first line of a script; the word "kit" is never written into a project. src/ and
+build/ have no number: they are what the next release is made of. The number is always three numbers (2.1.0), the human gives it; VERSION (in the root of the
 repository) and .claude-plugin/plugin.json hold the same one. The next one in order after the last release (the last tag
 v<number>, no tags - VERSION): 2.1.1, 2.2.0 or 3.0.0 after 2.1.0. A build on the way to it - 2.1.1-dev: the script puts
 the next 2.1.1-dev.<N> itself, a new version starts from 1; the release is newer than its builds.
@@ -62,7 +64,7 @@ Usage (the repository root is the parent of tools/):
       scripts in release/tools/ that differ from tools/ (run pack); build/ files with no place in release ([release])
   python3 -I tools/ai-build.py mark <source>...
       after translating: record the hash of each given source in hashes.json; a removed source - forget its hash;
-      a document - also the link to the translation under the title of both files
+      a document - also the link to the translation under the title of both files and the number from VERSION
   python3 -I tools/ai-build.py pack
       copy the scripts of tools/ into release/tools/; list files in release/ that have no source
   python3 -I tools/ai-build.py gaps
@@ -71,7 +73,7 @@ Usage (the repository root is the parent of tools/):
       the first step of a release: is the number right - three numbers, the next one in order; not in order - WARNING
       and exit code 1: ask the human
   python3 -I tools/ai-build.py stamp <X.Y.Z>[-dev] [--anyway]
-      the last step of a release: the number into every file of release/, into VERSION and into
+      the last step of a release: the number into every file that carries it (above), into VERSION and into
       .claude-plugin/plugin.json; refused while something is not translated or packed, or the number is not in order
       (--anyway - the human said yes to it)
 """
@@ -226,9 +228,9 @@ def links_in_build(text, kind):
 
 
 def source_text(path):
-    """The text of a source as its English file has it: without the source marks; a kind file of build/ goes into the
-    folder of its kind in release/ - its links to the common files get ../ back."""
-    text = strip(path.read_text(encoding="utf-8").replace("\r\n", "\n"))
+    """The text of a source as its English file has it: without the source marks and the release number; a kind file of
+    build/ goes into the folder of its kind in release/ - its links to the common files get ../ back."""
+    text = strip(bare(path))
     kind = path.name.split("-")[0]
     if path.parent != BUILD or kind not in tomllib.loads(VARS.read_text(encoding="utf-8")).get("kinds", {}):
         return text
@@ -404,6 +406,15 @@ def bare(path):
     return STAMP.sub("", path.read_text(encoding="utf-8").replace("\r\n", "\n"), count=1)
 
 
+def with_number(path, text, number):
+    """The text (without a number) with the release number on its place."""
+    if path.suffix == ".py":
+        first, _, rest = text.partition("\n") if text.startswith("#!") else ("", "", text)
+        return f"{first}\n# file version {number}\n{rest}" if first else f"# file version {number}\n{rest}"
+    end = text.find("\n---\n", 4) + 5 if text.startswith("---\n") else 0
+    return f"{text[:end]}<!-- file version {number} -->\n{text[end:]}"
+
+
 def same(a, b):
     return b.exists() and bare(a) == bare(b)
 
@@ -507,22 +518,23 @@ def changed(scope=None):
 LANGUAGE_LINE = re.compile(r"^(?:\[English\]\([^)]*\) \| Русский|English \| \[Русский\]\([^)]*\))\n\n?", re.MULTILINE)
 
 
-def add_language_links(russian, english):
-    """The line with the link to the translation under the title of both files; a right one is left as it is."""
+def document_top(russian, english):
+    """The top of both files: the number from VERSION and, under the title, the line with the link to the
+    translation; a right one is left as it is."""
+    number = VERSION.read_text(encoding="utf-8").strip()
     for path, other, line in (
         (russian, english, "[English]({}) | Русский"),
         (english, russian, "English | [Русский]({})"),
     ):
-        text = path.read_text(encoding="utf-8").replace("\r\n", "\n")
+        text = bare(path)
         line = line.format(Path(os.path.relpath(other, path.parent)).as_posix())
-        if f"\n{line}\n" in text:
-            continue
-        title, _, rest = LANGUAGE_LINE.sub("", text, count=1).partition("\n")
-        if not title.startswith("# "):
-            sys.exit(f"{name(path)}: the first line is not a title - put the line by hand: {line}")
-        rest = rest.lstrip("\n")
-        path.write_text(f"{title}\n\n{line}\n\n{rest}", encoding="utf-8", newline="\n")
-        print(f"linked    {name(path)} -> {name(other)}")
+        if f"\n{line}\n" not in text:
+            title, _, rest = LANGUAGE_LINE.sub("", text, count=1).partition("\n")
+            if not title.startswith("# "):
+                sys.exit(f"{name(path)}: the first line is not a title - put the line by hand: {line}")
+            text = "{}\n\n{}\n\n{}".format(title, line, rest.lstrip("\n"))
+            print(f"linked    {name(path)} -> {name(other)}")
+        path.write_text(with_number(path, text, number), encoding="utf-8", newline="\n")
 
 
 def mark(args):
@@ -539,7 +551,7 @@ def mark(args):
         if not pairs[path].exists():
             sys.exit(f"not marked {name(path)}: no {name(pairs[path])} yet - translate it first")
         if not is_code(path) and path.suffix == ".md":
-            add_language_links(path, pairs[path])
+            document_top(path, pairs[path])
         hashes[name(path)] = digest(path)
         print(f"marked    {name(path)}")
         for original, copy in copies():
@@ -569,6 +581,14 @@ def release_files():
     return sorted(
         {t for ts in files.values() for t in ts if t.is_relative_to(RELEASE)} | {t for ts in tools.values() for t in ts}
     )
+
+
+def numbered_files():
+    """Every file that carries the release number: release/, the kit's own skills, tools/, the documents, README."""
+    documents = [path for pair in translations().items() if not is_code(pair[0]) for path in pair]
+    skills = [target for targets in release_plan()[0].values() for target in targets]
+    found = {*release_files(), *skills, *TOOLS.glob("*.py"), *documents}
+    return sorted(path for path in found if path.suffix in (".md", ".py") and path.exists())
 
 
 def last_release():
@@ -613,32 +633,22 @@ def check_version(given, anyway=False):
 
 
 def stamp(given, anyway=False):
-    """The number into every file of release/, the same in all files."""
+    """The number into every file that carries it, the same in all files."""
     number = check_version(given, anyway)
     if changed("code"):
         sys.exit("nothing stamped: first the lines above")
     missing = [name(path) for path in release_files() if not path.exists()]
     if missing:
         sys.exit(f"nothing stamped, translate or pack first: {', '.join(missing)}")
-    done = 0
-    for path in release_files():
-        text = bare(path)
-        if path.suffix == ".py":
-            first, _, rest = text.partition("\n") if text.startswith("#!") else ("", "", text)
-            text = f"{first}\n# file version {number}\n{rest}" if first else f"# file version {number}\n{rest}"
-        elif text.startswith("---\n"):
-            end = text.find("\n---\n", 4) + 5
-            text = f"{text[:end]}<!-- file version {number} -->\n{text[end:]}"
-        else:
-            text = f"<!-- file version {number} -->\n{text}"
-        path.write_text(text, encoding="utf-8", newline="\n")
-        done += 1
+    files = numbered_files()
+    for path in files:
+        path.write_text(with_number(path, bare(path), number), encoding="utf-8", newline="\n")
     VERSION.write_text(number + "\n", encoding="utf-8", newline="\n")
     plugin, found = re.subn(r'("version":\s*)"[^"]*"', rf'\g<1>"{number}"', PLUGIN.read_text(encoding="utf-8"), count=1)
     if not found:
         sys.exit(f"no version in {name(PLUGIN)}")
     PLUGIN.write_text(plugin, encoding="utf-8", newline="\n")
-    print(f"stamped   {done} files, VERSION and {name(PLUGIN)}: file version {number}")
+    print(f"stamped   {len(files)} files, VERSION and {name(PLUGIN)}: file version {number}")
 
 
 def gaps():

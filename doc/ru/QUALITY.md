@@ -1,3 +1,4 @@
+<!-- file version 2.2.0-dev.1 -->
 # 🧪 Как меряем качество тестов
 
 [English](../en/QUALITY.md) | Русский

@@ -1,3 +1,4 @@
+<!-- file version 2.2.0-dev.1 -->
 # 📜 How the kit appeared and why it is the way it is
 
 English | [Русский](../ru/HISTORY.md)

@@ -1,3 +1,4 @@
+<!-- file version 2.2.0-dev.1 -->
 # ⚙️ How to run the kit
 
 English | [Русский](../ru/HOW-TO-RUN-KIT.md)
@@ -144,8 +145,9 @@ where - [PROJECT-STRUCTURE.md](PROJECT-STRUCTURE.md).
 ### Documents folder: where the value comes from
 
 The first one found:
-1. in the install command (**example:** `/tests-install ~/code/my-project backend docs=doc`);
-2. in the project's `docs/documents.md` - if the kit is already installed there;
+1. in the install command (**example:** `/tests-install ~/code/my-project backend docs=doc`); a nested one is
+   fine too - `docs=code-writing/tests`;
+2. in the project's `documents.md` - if the kit is already installed there: the install finds the folder itself;
 3. by default - `docs`.
 
 The coverage norms are not install settings but the goals of a work: the work asks for them
@@ -186,8 +188,10 @@ In one list, each with the recommended option. "As you suggest" - it takes that 
   question or ask.
 - **Tools** - what the machine lacks for the build and the tests (**example:** JDK, Node, Docker, Playwright): AI names
   it in one list before the analysis. You install it, or AI after your "yes".
-- **Claude Code permissions** - without them Claude Code asks about every command. "Yes" - AI shows the ready block,
-  you add it to `.claude/settings.local.json` yourself. Not needed in auto mode.
+- **Claude Code permissions** - without them Claude Code asks about every command. AI checks them itself at every
+  start, it takes about 10 minutes, and shows the ready block. You add it to `.claude/settings.local.json`.
+  The check is needed in auto mode too: Claude Code asks about the commands from the company's rules (**example:**
+  `curl`) there as well.
 - **Only e2e:**
   - **environment** - an own one is always needed; a shared one - you decide;
   - **test data** - is there enough of it for the main paths; not enough - it asks.
@@ -200,7 +204,8 @@ After the analysis - two more:
   (**example:** there is no login - access rights tests are not needed). You decide together.
 
 **You leave for the night** - say so at once: all questions come before the analysis, then - no stops until the end.
-Without you AI runs only the commands that pass without a question.
+Wait until AI says that everything is checked and you can go. Without you it runs only the commands that pass without
+a question.
 
 ## 4. What AI does
 

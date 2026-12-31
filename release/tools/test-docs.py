@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# file version 2.1.1
+# file version 2.2.0-dev.1
 """Test documents with a date in the name (plans, violations reports, quality) and work folders: names, renames
 and totals, the same way in every project.
 
@@ -32,6 +32,10 @@ Usage:
       recount the total row of the plan tables: time with AI / actually spent, tests new / changed / deleted, files
   python3 -I test-docs.py steps <base>
       tests new / changed / deleted per step, summed over the done rows of all plans of the base
+  python3 -I test-docs.py progress <base>
+      for the report to the human: hours and tests per step - done (the done rows of all plans of the base) and left
+      in the active plan (its rows not done yet), then the rows of the active plan. What is left outside the plans is
+      in the main file ("Next"), it is not counted here
   python3 -I test-docs.py issues <file>
       project issues: sort the open issues by criticality (critical, high, medium, low; unknown last) and rebuild
       the two tables between the "Open" heading and the first issue: a summary by criticality and the list
@@ -58,7 +62,13 @@ CLOSED = ("success", "invalid")
 # as its first line. Run from the kit sources (no such line) - no mark.
 HEADER = Path(__file__).read_text(encoding="utf-8")[:3000]
 VERSION = next(iter(re.findall(r"^# file version (\S+)$", HEADER, re.MULTILINE)), "")
-HEAD = {"time": ("время", "time"), "tests": ("тесты", "tests"), "files": ("файлов", "files"), "step": ("шаг", "step")}
+HEAD = {
+    "time": ("время", "time"),
+    "tests": ("тесты", "tests"),
+    "files": ("файлов", "files"),
+    "step": ("шаг", "step"),
+    "what": ("что делаем", "what we do"),
+}
 
 
 def fail(msg):
@@ -441,6 +451,84 @@ def cmd_steps(pos, opt):
     print(f"total\t{' / '.join(str(x) for x in total)}")
 
 
+def plan_rows(path):
+    """The counted rows of a plan: done, number, what, step, hours estimated and spent (None - not given), tests."""
+    out, found = [], False
+    lines = read(path).replace("\r\n", "\n").split("\n")
+    for head, rows in tables(lines):
+        t, ts, s, w = (col(head, key) for key in ("time", "tests", "step", "what"))
+        if t is None:
+            continue
+        found = True
+        for r in rows:
+            c = cells(lines[r])
+            if not is_row(c):
+                continue
+            c += [""] * (len(head) - len(c))
+            parts = c[t].split("/")
+            tests = triple(c[ts]) if ts is not None else None
+            if any(num(x) is None and not empty(x) for x in parts):
+                warn(f"{path}, row {c[1]}: time not read: {c[t]}")
+            if ts is not None and tests is None and not all(empty(x) for x in c[ts].split("/")):
+                warn(f"{path}, row {c[1]}: tests not read: {c[ts]}")
+            out.append(
+                {
+                    "done": c[0].lower() == "[x]",
+                    "n": c[1],
+                    "what": c[w] if w is not None else "",
+                    "step": c[s] if s is not None and not empty(c[s]) else "-",
+                    "estimate": num(parts[0]),
+                    "spent": num(parts[1]) if len(parts) > 1 else None,
+                    "tests": tests or [0, 0, 0],
+                }
+            )
+    if not found:
+        warn(f"no table with a time column: {path}")
+    return out
+
+
+def cmd_progress(pos, opt):
+    all_docs = docs(pos[0])
+    if not all_docs:
+        fail(f"no documents {pos[0]}-<date>.md")
+    current = active(pos[0])
+    if len(current) > 1:
+        fail("more than one active document: " + ", ".join(current))
+    sums, plan = {}, []
+    for _, _, state, path in all_docs:
+        rows = plan_rows(path)
+        if not state:
+            plan = rows
+        for row in rows:
+            if not row["done"] and state:
+                continue  # moved into the next plan or into "Next"
+            s = sums.setdefault(row["step"], {"spent": 0, "left": 0, "done": [0, 0, 0], "todo": [0, 0, 0]})
+            spent = row["spent"]
+            if row["done"] and spent is None and row["estimate"] is not None:
+                warn(f"{path}, row {row['n']}: done, but no hours spent - the estimate is counted")
+                spent = row["estimate"]
+            s["spent"] += spent or 0
+            if not row["done"]:
+                if row["estimate"] is None:
+                    warn(f"{path}, row {row['n']}: not done and no hours - what is left is not known")
+                s["left"] += max(0, (row["estimate"] or 0) - (spent or 0))
+            key = "done" if row["done"] else "todo"
+            s[key] = [x + y for x, y in zip(s[key], row["tests"])]
+    triples = lambda v: " / ".join(str(x) for x in v)
+    print("step\thours spent\thours left in the plan\ttests done: new / changed / deleted\ttests left in the plan")
+    for k in sorted(sums, key=lambda k: (not k.isdigit(), int(k) if k.isdigit() else 0, k)):
+        s = sums[k]
+        print(f"{k}\t{fmt(s['spent'])}\t{fmt(s['left'])}\t{triples(s['done'])}\t{triples(s['todo'])}")
+    spent, left = (fmt(sum(s[key] for s in sums.values())) for key in ("spent", "left"))
+    done, todo = ([sum(s[key][i] for s in sums.values()) for i in range(3)] for key in ("done", "todo"))
+    print(f"total\t{spent}\t{left}\t{triples(done)}\t{triples(todo)}")
+    print(f"\nplan\t{current[0] if current else 'none is active'}")
+    for row in plan:
+        hours = " / ".join(fmt(x) if x is not None else "-" for x in (row["estimate"], row["spent"]))
+        mark = "[x]" if row["done"] else "[ ]"
+        print(f"{mark}\t{row['n']}\t{row['what']}\tstep {row['step']}\t{hours}\t{triples(row['tests'])}")
+
+
 LEVELS = ["critical", "high", "medium", "low"]
 FIELDS = {
     "crit": ("Критичность", "Criticality"),
@@ -599,6 +687,7 @@ COMMANDS = {
     "keep": (cmd_keep, 2),
     "total": (cmd_total, 1),
     "steps": (cmd_steps, 1),
+    "progress": (cmd_progress, 1),
     "issues": (cmd_issues, 1),
     "work-new": (cmd_work_new, 2),
     "work-active": (cmd_work_active, 2),

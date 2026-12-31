@@ -1,4 +1,4 @@
-<!-- file version 2.1.1 -->
+<!-- file version 2.2.0-dev.1 -->
 # Frontend tests - how to reach the goal
 
 The goal - `RULES` ("Frontend tests - how it should be"), terms - `TERMS`; document keys and their paths -
@@ -173,22 +173,10 @@ How we plan the work - "3.3". One is active - without `-success` and `-invalid`.
   installs it, or AI after their "yes".
 - **Long runs** - the last step ("3.1") and the quality check ("4"): one error at a time in a copy of the code. How
   long - AI estimates it; after the first errors - make it exact in the main file. The human decides before the start:
-  do it without them or wait for "yes".
-- **Claude Code permissions** - [`frontend-permissions.md`](frontend-permissions.md): without them Claude Code asks
-  about every command. Ask the human whether to add them; yes -> AI shows the ready block with the project's paths, the
-  human adds it to `.claude/settings.local.json` (own) or `.claude/settings.json` (shared) - before the work starts. AI
-  does not change its own permissions.
-- **The human leaves, AI works alone** -> right away, before the analysis, all questions and permissions in one list,
-  each with the recommended option; the Claude Code permissions - the first question. What is not known without the
-  analysis - ask in advance as a permission "if it is needed" (**example:** new packages for the tests, long runs). The
-  goals of a new work - here too: "Agreed" - as "Initial"? One question - one permission, no questions with several
-  ticks.
-  While the human is here - do everything that needs a confirmation: network and stand checks, clones, installing
-  packages. Without the human - only commands that pass without a question: one at a time, without variables and
-  chains (`$S`, `&&`, `&`, `$(...)`). Commands the organization's rules always ask about (**example:** `curl`) - not
-  without the human: needed - do them before the human leaves.
-  Then - no stops until the end of all steps, the report - at the end; stop only when the human asks for it
-  directly. A message of the human in the middle of the work - answer it and go on.
+  do it without them or wait for "yes". The check after a plan ("3.4") is short, we do not ask about it.
+- **Permissions and working without the human** - [`frontend-permissions.md`](frontend-permissions.md). At every start,
+  before the analysis: open the file and do "1. Check at the start". The human leaves -> also "2. The human leaves".
+  After the context is compacted - read it again.
 
 ## 2. Analysis
 
@@ -277,7 +265,7 @@ main paths, critical first: if time runs out, the important part is done.
 - How: in a copy of the code (a clone of the repository) put in one error at a time, the tests after each: all of them
   or only those that run the code with the error (which ones - AI decides). No test failed -> fix an existing test, if
   that is simpler, or add one new test that catches it; the coverage does not drop.
-  Which errors - only these:
+  Those caught after the plans ("3.4") count and are not repeated. Which errors - only these:
   - mutants - 2 in each critical file from `KEY-PARTS`, the kinds - in the quality method (criterion 14);
   - common to all screens - one error on each screen of the main paths: the links at the top of the page, the
     "please wait" sign, the protection from sending twice, a request error; errors also in the screen markup
@@ -328,6 +316,33 @@ The plan file - skill, creating, renaming, deleting - "0.7".
 - **A step is done as a whole** - when nothing of it is left in "Next" and the coverage numbers ("2. Analysis" -> 2)
   are checked after a full run.
 
+### 3.4 After a plan - do its tests catch errors
+
+The plan is done -> before the full run and the commit we put in errors one at a time, after each - the tests of this
+plan. So a weak test is seen at once, not at the last step ("3.1").
+
+- **It can be checked fast** (seconds, without a rebuild) -> as many errors as AI finds useful.
+- **A heavy restart or a rebuild is needed** -> only the most critical and suspicious places. Suspicious - AI itself is
+  not sure that the test will catch the error, the code is complex or there have been bugs here already.
+- **First we look for a fast way.**
+  Here this is a run of only the test files of the plan, without building the application: the script - in the quality
+  method (criterion 14, "After a plan").
+- **Which errors and how to run them - AI decides:** from the list of the last step or its own, non-standard ones; with
+  our script, in its own way or with a tool that is already in the project. It sees no point (**example:** the tests
+  were only renamed or moved) -> it skips the check.
+- **Time - about 15 minutes per plan.** A bit more is fine: what was started is finished. Not enough time -> to the last
+  step.
+- **Not caught** -> one attempt: fix the test or add one, the same error - once more. Again not -> a line in "Next" of
+  the main file ("0.1"), go on.
+- **Errors - only in a copy of the code** or in the replaced response; the working copy is not touched.
+- **Result** - in the plan under the table: what we broke, how many were caught, how long it took and **did it help**:
+  which weak tests were found and fixed. Skipped - why.
+- **AI changes the next plans by the result:**
+  - many not caught -> more errors in the next plan, check similar tests of the past plans too;
+  - a weakness repeats (**example:** boundaries are not checked) -> into "How we write tests here" of the main file
+    ("0.1"), new tests are written with it from the start;
+  - several plans in a row everything is caught -> fewer errors, only the suspicious places.
+
 ## 4. Checking quality
 
 The work is finished - all steps are done, the last one too ("3.1"), the goals are reached -> the quality analysis
@@ -340,7 +355,8 @@ Skill `/tests-quality frontend <file>`, a new file ("0.6").
 - Errors in the code (criterion 14) - two lists:
   - the same as at "before" - a comparison at the same places;
   - a new one - chosen by a separate agent or a new session that did not write the tests: by the code, without
-    opening the tests, not from the "before" list and not from the last step ("3.1").
+    opening the tests, not from the "before" list, not from the checks after the plans ("3.4") and not from the last
+    step ("3.1").
 
   The score - by the new list; the same one - a line next to it.
 - The check is the last thing: not caught (a surviving mutant, an old bug) -> into the result and into "what to do
@@ -352,3 +368,14 @@ Skill `/tests-quality frontend <file>`, a new file ("0.6").
 - There were no tests at the start -> there is no "before": only "with rules".
 - The measurement is done, not started too early -> the work is finished: in the main file - "Finished", the work
   folder - `-success` ("0.2").
+
+## 5. Report to the human
+
+Skill `/tests-report frontend` - on the screen: how much is done of the whole work and of the step, hours, tests,
+coverage, what we work on, questions. There is no document.
+
+- **When** - every time AI stops: the work is finished; it cannot go on without the human's answer. Also - when the
+  human asks how it is going.
+- **A question came up and the human is not here** -> write it into the active plan ("Questions", skill `/tests-plan`)
+  with the recommended option and do what does not depend on the answer. Stop only when nothing more can be done
+  without the answers.

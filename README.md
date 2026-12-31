@@ -1,3 +1,4 @@
+<!-- file version 2.2.0-dev.1 -->
 # 🧪 AI Test Kit
 
 English | [Русский](README.ru.md)
@@ -74,6 +75,9 @@ In a project, without a work by the flow:
 - 🧪 `/tests-quality backend` - measure the test quality by [16 criteria](release/test-quality-criteria.md) and
   compare it with the last measurement ([more](doc/en/QUALITY.md)).
 
+During a work, at any moment:
+- ☀️ `/tests-report backend` - a report on the screen: how many % are done, hours, tests, coverage, questions to you.
+
 ## 🛠️ Not everything suits you - make it your own
 
 - 🧩 Make your own test kind.
@@ -87,15 +91,11 @@ In a project, without a work by the flow:
 
 ## 🔭 Plans: what we will improve in the kit
 
-1. The morning report - as a nice table.
-2. Go over the form of the plan and the other reports again - make them nicer.
-3. Go over the rules of all three kinds again and regroup them: the same structure, handy numbering, above all for
+1. Go over the form of the plan and the other reports again - make them nicer.
+2. Go over the rules of all three kinds again and regroup them: the same structure, handy numbering, above all for
    the groups - the big items, so that we refer mostly to them everywhere.
-4. Check more often whether the tests catch errors: not only at the end of the work but after every plan - a few errors
-   in a copy of the code and only the tests of that plan, so that it is fast. Now weak tests are seen only at the last
-   step.
-5. Separate security tests - only for the backend for now, hard and deep, only security. Still deciding how: build them
-   into the current flow or make a separate one.
+3. Version 3.0: separate security tests - only for the backend for now, hard and deep, only security. Still deciding
+   how: build them into the current flow or make a separate one.
 
 ## 📄 License
 

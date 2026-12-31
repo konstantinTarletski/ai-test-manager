@@ -1,3 +1,4 @@
+<!-- file version 2.2.0-dev.1 -->
 # 🔍 Со стороны: новая сессия
 
 [English](../../en/backend-tests-results-v1.0/outside-view.md) | Русский

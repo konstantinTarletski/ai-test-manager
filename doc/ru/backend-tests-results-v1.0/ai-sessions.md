@@ -1,3 +1,4 @@
+<!-- file version 2.2.0-dev.1 -->
 # 🤖 Мнения сессий AI
 
 [English](../../en/backend-tests-results-v1.0/ai-sessions.md) | Русский

@@ -1,3 +1,4 @@
+<!-- file version 2.2.0-dev.1 -->
 # 📊 Фронтенд-тесты: как проверяли и что получилось
 
 [English](../../en/frontend-tests-results-v2.0/README.md) | Русский
