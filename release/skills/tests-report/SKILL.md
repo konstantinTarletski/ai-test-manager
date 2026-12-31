@@ -31,8 +31,9 @@ the result: AI finds the cause, fixes it and runs again.
   analysis) - from "Steps" of the main file.
 - **Done, %** - by hours: spent / (spent + left); a finished step - 100%. Not by the number of tests: they differ in
   size.
-- **Coverage** - the last full run, with its date, from the main file. "About now" - to the covered lines add the size
-  of the plan rows done after that run. E2e - the main paths passed, they are counted exactly.
+- **Coverage** - the last full run, with its date, from the main file; "Start" - the measurement at the start of the
+  work, from the same place. "About now" - to the covered lines add the size of the plan rows done after that run.
+  E2e - the main paths passed, they are counted exactly.
 - **Catch errors** - the sum of the checks after the plans (the results under the tables of the plans): how many were
   caught, how many weak tests were found and fixed, how much time it took.
 - **Quality** - only when the work is finished: the average score "before" and "with rules" from the quality file
@@ -78,11 +79,11 @@ block of questions).
 >
 > **Coverage**
 >
-> | | Last run, 29.12 23:40 | About now | Goal |
-> |---|---|---|---|
-> | All tests | 74% | ~78% | - |
-> | Business logic | 81% | 81% | 80% ✅ |
-> | Key parts | 72% | ~76% | 80% |
+> | | Start | Last run, 29.12 23:40 | About now | Goal |
+> |---|---|---|---|---|
+> | All tests | 46% | 74% | ~78% | - |
+> | Business logic | 52% | 81% | 81% | 80% ✅ |
+> | Key parts | 41% | 72% | ~76% | 80% |
 >
 > 🎯 **Catch errors:** 14 of 15; the checks found 4 weak tests, 3 are fixed; took 35 minutes
 > 🐞 **New issues:** 4, critical 1 - `<link to the list>`
